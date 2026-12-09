@@ -47,7 +47,7 @@ npm test
 
 ## Deploy
 
-O build é estático (`dist/`). Qualquer hospedagem de SPA serve, desde que redirecione todas as rotas para `index.html` (Vercel, Netlify, Cloudflare Pages).
+Hospedado na Vercel (projeto `receitas-site`), ligado a este repositório: cada push na `main` publica em produção e cada branch gera uma prévia. O `vercel.json` redireciona as rotas da SPA para `index.html`.
 
 ## Compliance
 
