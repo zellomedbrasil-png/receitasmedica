@@ -1,73 +1,54 @@
-# Welcome to your Lovable project
+# receitas.site
 
-## Project info
+Plataforma de telemedicina para renovação de receitas médicas de uso contínuo, com receita digital assinada em ICP-Brasil. Também emite laudo médico para retirada de fralda geriátrica pela Farmácia Popular e vende o e-book "O Código da Farmácia".
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+Site: https://receitas.site
+Responsável técnico: Dr. Roberto Arcanjo — CRM-CE 26.155
 
-## How can I edit this code?
+## Stack
 
-There are several ways of editing your application.
+- Vite + React 18 + TypeScript
+- Tailwind CSS + shadcn/ui (Radix)
+- React Router (SPA)
+- Framer Motion
+- Google Tag Manager (GTM-5QZF57J6) e Meta Pixel
 
-**Use Lovable**
+## Rotas
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+| Rota | Página | Arquivo |
+|---|---|---|
+| `/` | Home (renovação de receita) | `src/pages/IndexV2.tsx` |
+| `/v-b` | Variante B da home (teste A/B) | `src/pages/IndexVB.tsx` |
+| `/v1` | Home antiga | `src/pages/Index.tsx` |
+| `/fralda` | Laudo para fralda geriátrica | `src/pages/Fralda.tsx` |
+| `/funil` | Funil da fralda | `src/pages/Funil.tsx` |
+| `/ebook` | E-book O Código da Farmácia | `src/pages/Ebook.tsx` |
+| `/membros` | Área de membros (noindex) | `src/pages/Membros.tsx` |
+| `/pagamento` | Checkout PIX/cartão (noindex) | `src/pages/Pagamento.tsx` |
 
-Changes made via Lovable will be committed automatically to this repo.
+## Rodar localmente
 
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Requer Node.js 18 ou superior.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+npm install
+npm run dev      # http://localhost:8080
+npm run build    # gera dist/
+npm run preview  # serve o build
+npm run lint
+npm test
 ```
 
-**Edit a file directly in GitHub**
+## SEO
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+- Metatags por página: hook `useSeo` em `src/lib/seo.ts` (título, descrição, canonical, Open Graph, JSON-LD, noindex).
+- Arquivos estáticos em `public/`: `sitemap.xml`, `robots.txt`, `llms.txt`, `og-image.jpg`, `og-fralda.jpg`.
+- Ao criar uma rota nova: registrar em `src/App.tsx` (acima da rota `*`), chamar `useSeo` na página e incluir no `sitemap.xml` se for pública.
 
-**Use GitHub Codespaces**
+## Deploy
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+Hospedado na Vercel (projeto `receitas-site`), ligado a este repositório: cada push na `main` publica em produção e cada branch gera uma prévia. O `vercel.json` redireciona as rotas da SPA para `index.html`.
 
-## What technologies are used for this project?
+## Compliance
 
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Publicidade médica segue a Res. CFM 2.336/2023 e a telemedicina a Res. CFM 2.314/2022. Toda página pública deve exibir nome e CRM do responsável técnico, sem promessa de resultado e sem uso de "grátis" para serviço médico.

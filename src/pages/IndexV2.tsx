@@ -224,7 +224,7 @@ const securityItems = [
   },
   {
     Icon: Building2,
-    title: "Regulamentado pelo CFM",
+    title: "Conforme a Res. CFM 2.314/2022",
     desc: "Operamos em conformidade com a Resolução CFM nº 2.314/2022, que regulamenta os serviços de telemedicina no Brasil.",
   },
   {

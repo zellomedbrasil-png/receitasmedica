@@ -1535,7 +1535,7 @@ export default function IndexVB() {
                   <span className="block font-semibold mb-0.5" style={{ color: TEXT_MUTED }}>
                     Responsável Técnico
                   </span>
-                  Dr. [Nome] — CRM [número]
+                  Dr. Roberto Arcanjo — CRM-CE 26.155
                 </p>
               </div>
             </div>
