@@ -8,6 +8,7 @@ type SeoOptions = {
   ogType?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   jsonLdId?: string;
+  noindex?: boolean;
 };
 
 const upsertMeta = (attr: "name" | "property", key: string, content: string) => {
@@ -38,6 +39,7 @@ export const useSeo = ({
   ogType = "website",
   jsonLd,
   jsonLdId,
+  noindex = false,
 }: SeoOptions) => {
   useEffect(() => {
     document.title = title;
@@ -55,6 +57,7 @@ export const useSeo = ({
       upsertMeta("property", "og:image", image);
       upsertMeta("name", "twitter:image", image);
     }
+    upsertMeta("name", "robots", noindex ? "noindex, nofollow" : "index, follow");
     upsertCanonical(canonical);
 
     const id = jsonLdId ?? "ld-page";
@@ -66,5 +69,5 @@ export const useSeo = ({
       s.text = JSON.stringify(jsonLd);
       document.head.appendChild(s);
     }
-  }, [title, description, canonical, image, ogType, jsonLd, jsonLdId]);
+  }, [title, description, canonical, image, ogType, jsonLd, jsonLdId, noindex]);
 };
