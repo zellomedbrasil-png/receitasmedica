@@ -1,6 +1,6 @@
 # receitas.site · código
 
-Site do receitas.site: renovação de receita por telemedicina, laudo de fralda geriátrica e e-book. Vite + React 18 + TypeScript + Tailwind + shadcn/ui, SPA com React Router. Hospedado na Vercel: **push na `main` publica no ar em 1 a 2 minutos.**
+Site do receitas.site: renovação de receita por telemedicina e e-book. Também hospeda as páginas do laudo de fralda geriátrica (`/fralda`, `/funil`), que pertencem a outro negócio no cofre. Vite + React 18 + TypeScript + Tailwind + shadcn/ui, SPA com React Router. Hospedado na Vercel: **push na `main` publica no ar em 1 a 2 minutos.**
 
 ## Onde está o resto
 Este repositório é só o código. Estratégia, marca, COPs e especificação das páginas ficam no cofre do Agency-Machine:
@@ -8,6 +8,7 @@ Este repositório é só o código. Estratégia, marca, COPs e especificação d
 - Projeto: `C:/Users/1/Agency-Machine/02-Projetos/Receitas-Site/P.OF-Receitas-Site/`
 - Página por página: `.../P.OF-Receitas-Site/3-Estrategia/Funis/<funil>/Paginas/`
 - Copy aprovada, quando existir: `.../P.OF-Receitas-Site/4-Entregas/Paginas/` (entra palavra por palavra)
+- **`/fralda` e `/funil`:** negócio `C:/Users/1/Agency-Machine/02-Projetos/Fralda-Geriatrica/` (projeto `P.OF-Laudo-Fralda`). Leia as regras de lá antes de mexer nessas páginas.
 
 ## Rotas
 | Rota | Arquivo | Observação |
@@ -15,8 +16,8 @@ Este repositório é só o código. Estratégia, marca, COPs e especificação d
 | `/` | `src/pages/IndexV2.tsx` | home atual |
 | `/v-b` | `src/pages/IndexVB.tsx` | variante de teste |
 | `/v1` | `src/pages/Index.tsx` | home antiga |
-| `/fralda` | `src/pages/Fralda.tsx` | laudo de fralda |
-| `/funil` | `src/pages/Funil.tsx` | funil da fralda |
+| `/fralda` | `src/pages/Fralda.tsx` | laudo de fralda (negócio Fralda-Geriatrica) |
+| `/funil` | `src/pages/Funil.tsx` | funil da fralda (negócio Fralda-Geriatrica) |
 | `/ebook` | `src/pages/Ebook.tsx` | e-book |
 | `/membros` | `src/pages/Membros.tsx` | noindex |
 | `/pagamento` | `src/pages/Pagamento.tsx` | noindex |
