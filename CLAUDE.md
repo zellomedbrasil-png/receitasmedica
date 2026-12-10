@@ -1,0 +1,39 @@
+# receitas.site · código
+
+Site do receitas.site: renovação de receita por telemedicina, laudo de fralda geriátrica e e-book. Vite + React 18 + TypeScript + Tailwind + shadcn/ui, SPA com React Router. Hospedado na Vercel: **push na `main` publica no ar em 1 a 2 minutos.**
+
+## Onde está o resto
+Este repositório é só o código. Estratégia, marca, COPs e especificação das páginas ficam no cofre do Agency-Machine:
+- Negócio: `C:/Users/1/Agency-Machine/02-Projetos/Receitas-Site/CLAUDE.md` (leia as regras do dono antes de mexer em texto)
+- Projeto: `C:/Users/1/Agency-Machine/02-Projetos/Receitas-Site/P.OF-Receitas-Site/`
+- Página por página: `.../P.OF-Receitas-Site/3-Estrategia/Funis/<funil>/Paginas/`
+- Copy aprovada, quando existir: `.../P.OF-Receitas-Site/4-Entregas/Paginas/` (entra palavra por palavra)
+
+## Rotas
+| Rota | Arquivo | Observação |
+|---|---|---|
+| `/` | `src/pages/IndexV2.tsx` | home atual |
+| `/v-b` | `src/pages/IndexVB.tsx` | variante de teste |
+| `/v1` | `src/pages/Index.tsx` | home antiga |
+| `/fralda` | `src/pages/Fralda.tsx` | laudo de fralda |
+| `/funil` | `src/pages/Funil.tsx` | funil da fralda |
+| `/ebook` | `src/pages/Ebook.tsx` | e-book |
+| `/membros` | `src/pages/Membros.tsx` | noindex |
+| `/pagamento` | `src/pages/Pagamento.tsx` | noindex |
+
+Rota nova: registrar em `src/App.tsx` acima da rota `*`, chamar `useSeo` (`src/lib/seo.ts`) na página e, se for pública, incluir em `public/sitemap.xml`. Variação de teste (v2, v3): `noindex: true` e canonical `https://receitas.site/`.
+
+## Comandos
+`npm install` · `npm run dev` (http://localhost:8080) · `npm run build` · `npm run lint` · `npm test`
+
+## Regras que não mudam (CFM)
+- Toda página pública mostra o responsável técnico: Dr. Roberto Arcanjo, CRM-CE 26.155.
+- Nunca "grátis" para serviço médico (a fralda é gratuita pelo programa; o laudo é pago).
+- Sem promessa de resultado ou prazo garantido; sem "especialista"; sem "regulamentado pelo CFM" (use "conforme a Res. CFM 2.314/2022").
+- Não renovar controle especial nem antibiótico.
+
+## Como trabalhar
+- Mudança pequena e aprovada: commit e push na `main`, com o ok do dono.
+- Teste ou variação: branch própria. O push gera uma prévia na Vercel com link no GitHub.
+- Rode `npm run build` antes de qualquer push.
+- Não reintroduzir nada do Lovable (`lovable-tagger`, `.lovable/`, imagens hospedadas no Lovable).
