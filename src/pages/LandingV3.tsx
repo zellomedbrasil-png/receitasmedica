@@ -21,7 +21,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { CtaButton, LpFooter, LpHeader } from "@/components/lp/LpShell";
+import { CtaButton, Eyebrow, LpFooter, LpHeader, Reveal } from "@/components/lp/LpShell";
 import { useSeo } from "@/lib/seo";
 import {
   PRECO_ASSINATURA,
@@ -30,7 +30,6 @@ import {
   WA_ASSINATURA,
   WA_AVULSA,
   WA_RENOVAR,
-  track,
 } from "@/lib/receitas";
 
 /*
@@ -155,23 +154,37 @@ const faqs: { q: string; a: string }[] = [
 
 const Secao = ({
   id,
-  className = "",
   children,
 }: {
   id?: string;
-  className?: string;
   children: React.ReactNode;
 }) => (
-  <section id={id} className={`px-5 py-16 md:py-20 ${className}`}>
+  <section id={id} className="border-t border-white/[0.08] px-5 py-20 md:px-8 md:py-24">
     <div className="mx-auto max-w-5xl">{children}</div>
   </section>
 );
 
 const Titulo = ({ children }: { children: React.ReactNode }) => (
-  <h2 className="text-balance text-2xl font-bold leading-tight text-slate-900 md:text-4xl">
+  <h2 className="text-balance text-3xl font-extrabold leading-tight tracking-tighter text-white md:text-4xl">
     {children}
   </h2>
 );
+
+const Cartao = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
+  <div
+    className={`rounded-3xl border border-white/[0.08] bg-white/[0.04] p-7 transition-colors hover:border-emerald-500/30 ${className}`}
+  >
+    {children}
+  </div>
+);
+
+const IconeBox = ({ Icon }: { Icon: React.ComponentType<{ className?: string }> }) => (
+  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/10">
+    <Icon className="h-5 w-5 text-emerald-500" aria-hidden="true" />
+  </span>
+);
+
+const Seta = () => <ArrowRight className="h-4 w-4" aria-hidden="true" />;
 
 export default function LandingV3() {
   useSeo({
@@ -193,46 +206,83 @@ export default function LandingV3() {
   });
 
   return (
-    <div className="min-h-screen bg-white font-sans text-slate-800 antialiased">
+    <div className="min-h-screen overflow-x-hidden bg-[#0F1115] font-sans text-white antialiased">
       <LpHeader
         cta={
-          <CtaButton href={WA_RENOVAR} local="header" className="hidden px-4 py-2 text-sm sm:inline-flex">
+          <CtaButton href={WA_RENOVAR} local="header" className="hidden rounded-xl px-5 py-2.5 sm:inline-flex">
             Solicitar renovação
+            <Seta />
           </CtaButton>
         }
       />
 
       <main>
         {/* 1. Hero */}
-        <section className="bg-gradient-to-b from-emerald-50 to-white px-5 pb-16 pt-14 md:pb-24 md:pt-20">
-          <div className="mx-auto max-w-3xl text-center">
-            <h1 className="text-balance text-3xl font-bold leading-tight text-slate-900 md:text-5xl">
-              Sua receita está vencendo? Resolva isso sem sair de casa.
-            </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-600">
-              Continue seu tratamento com mais praticidade. Solicite a renovação da sua receita médica
-              pelo celular, passe por uma avaliação com um médico e receba sua receita digital
-              diretamente no WhatsApp, caso a emissão seja indicada.
-            </p>
-            <div className="mt-8">
+        <section className="relative overflow-hidden px-5 pb-28 pt-20 text-center md:px-8">
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{ background: "radial-gradient(ellipse 90% 55% at 50% 0%, rgba(16,185,129,0.14), transparent)" }}
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute left-1/2 top-48 h-[280px] w-[700px] -translate-x-1/2 rounded-full bg-emerald-500/[0.07] opacity-60 blur-3xl"
+            aria-hidden="true"
+          />
+          <div className="relative mx-auto max-w-4xl">
+            <Reveal>
+              <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/[0.12] px-4 py-2 text-xs font-bold text-emerald-500">
+                <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                Atendimento online · Médico com CRM ativo
+              </div>
+            </Reveal>
+            <Reveal delay={0.08}>
+              <h1 className="mb-6 text-balance text-4xl font-extrabold leading-[1.05] tracking-tighter text-white sm:text-5xl md:text-6xl">
+                Sua receita está vencendo?{" "}
+                <br className="hidden sm:block" />
+                <span className="text-emerald-500">Resolva isso sem sair de casa.</span>
+              </h1>
+            </Reveal>
+            <Reveal delay={0.15}>
+              <p className="mx-auto mb-10 max-w-2xl text-base leading-relaxed text-white/55 md:text-lg">
+                Continue seu tratamento com mais praticidade. Solicite a renovação da sua receita médica
+                pelo celular, passe por uma avaliação com um médico e receba sua receita digital
+                diretamente no WhatsApp, caso a emissão seja indicada.
+              </p>
+            </Reveal>
+            <Reveal delay={0.22}>
               <CtaButton href={WA_RENOVAR} local="hero" className="w-full sm:w-auto">
                 Solicitar renovação de receita
-                <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                <Seta />
               </CtaButton>
-            </div>
-            <p className="mt-5 text-sm text-slate-500">
-              Atendimento online · Médico com CRM ativo · Receita digital com assinatura ICP-Brasil.
-            </p>
+            </Reveal>
+            <Reveal delay={0.28}>
+              <div className="mt-12 flex flex-wrap justify-center gap-3" aria-label="Selos do serviço">
+                {[
+                  { Icon: Smartphone, label: "Atendimento online" },
+                  { Icon: BadgeCheck, label: "Médico com CRM ativo" },
+                  { Icon: ShieldCheck, label: "Receita digital com assinatura ICP-Brasil" },
+                ].map(({ Icon, label }) => (
+                  <span
+                    key={label}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white/55"
+                  >
+                    <Icon className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
+                    {label}
+                  </span>
+                ))}
+              </div>
+            </Reveal>
           </div>
         </section>
 
         {/* 2. Identificação */}
         <Secao>
-          <div className="mx-auto max-w-3xl">
+          <Reveal className="mx-auto max-w-3xl">
+            <Eyebrow>Tratamento contínuo</Eyebrow>
             <Titulo>
               Quem faz tratamento contínuo não deveria ter que começar tudo de novo a cada renovação.
             </Titulo>
-            <div className="mt-6 space-y-4 text-lg leading-relaxed text-slate-600">
+            <div className="mt-6 space-y-4 text-lg leading-relaxed text-white/55">
               <p>
                 Você já conhece seu medicamento. Sabe os horários, acompanha seu tratamento e mantém
                 uma rotina de cuidados.
@@ -249,99 +299,117 @@ export default function LandingV3() {
                 A Receitas oferece uma alternativa: um atendimento médico online para avaliar a
                 possibilidade de renovação da sua receita, sem a necessidade de deslocamento.
               </p>
-              <p className="font-semibold text-slate-900">
+              <p className="font-semibold text-white">
                 Mais praticidade para uma necessidade que já faz parte da sua vida.
               </p>
             </div>
             <div className="mt-8">
               <CtaButton href={WA_RENOVAR} local="identificacao" variant="outline">
                 Solicitar renovação de receita
+                <Seta />
               </CtaButton>
             </div>
-          </div>
+          </Reveal>
         </Secao>
 
         {/* 3. Solução */}
-        <Secao id="como-funciona" className="bg-slate-50">
-          <Titulo>Sua solicitação começa pelo celular. A avaliação é feita por um médico.</Titulo>
-          <p className="mt-4 max-w-3xl text-lg text-slate-600">
-            Com a Receitas, você não precisa enfrentar o processo tradicional para solicitar uma
-            renovação de receita de uso contínuo.
-          </p>
-          <p className="mt-2 text-lg text-slate-600">Todo o atendimento acontece online, em três etapas:</p>
-          <ol className="mt-10 grid gap-6 md:grid-cols-3">
-            {passos.map(({ n, Icon, titulo, texto }) => (
-              <li key={n} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div className="flex items-center gap-3">
-                  <span className="text-3xl font-bold text-emerald-600">{n}.</span>
-                  <Icon className="h-6 w-6 text-emerald-600" aria-hidden="true" />
+        <Secao id="como-funciona">
+          <Reveal>
+            <Eyebrow>Como funciona</Eyebrow>
+            <Titulo>Sua solicitação começa pelo celular. A avaliação é feita por um médico.</Titulo>
+            <p className="mt-4 max-w-3xl text-lg text-white/55">
+              Com a Receitas, você não precisa enfrentar o processo tradicional para solicitar uma
+              renovação de receita de uso contínuo.
+            </p>
+            <p className="mt-2 text-lg text-white/55">Todo o atendimento acontece online, em três etapas:</p>
+          </Reveal>
+          <div className="mt-12 grid gap-5 md:grid-cols-3" role="list">
+            {passos.map(({ n, Icon, titulo, texto }, i) => (
+              <Reveal key={n} delay={i * 0.08}>
+                <div className="h-full" role="listitem">
+                  <Cartao className="h-full">
+                    <div className="flex items-center justify-between">
+                      <span className="text-4xl font-extrabold tracking-tighter text-emerald-500/80">{n}</span>
+                      <IconeBox Icon={Icon} />
+                    </div>
+                    <h3 className="mt-5 text-lg font-bold text-white">{titulo}</h3>
+                    <p className="mt-2 leading-relaxed text-white/55">{texto}</p>
+                  </Cartao>
                 </div>
-                <h3 className="mt-4 text-lg font-semibold text-slate-900">{titulo}</h3>
-                <p className="mt-2 leading-relaxed text-slate-600">{texto}</p>
-              </li>
+              </Reveal>
             ))}
-          </ol>
-          <p className="mt-8 text-center text-slate-600">Tudo pelo celular, sem deslocamentos desnecessários.</p>
-          <div className="mt-6 text-center">
-            <CtaButton href={WA_RENOVAR} local="solucao">
-              Quero solicitar minha receita
-              <ArrowRight className="h-5 w-5" aria-hidden="true" />
-            </CtaButton>
           </div>
+          <Reveal className="mt-10 text-center">
+            <p className="text-white/55">Tudo pelo celular, sem deslocamentos desnecessários.</p>
+            <CtaButton href={WA_RENOVAR} local="solucao" className="mt-6">
+              Quero solicitar minha receita
+              <Seta />
+            </CtaButton>
+          </Reveal>
         </Secao>
 
         {/* 4. Benefícios */}
         <Secao>
-          <Titulo>Mais facilidade para cuidar de algo que não pode ficar esquecido.</Titulo>
-          <div className="mt-10 grid gap-6 sm:grid-cols-2">
-            {beneficios.map(({ Icon, titulo, texto }) => (
-              <div key={titulo} className="flex gap-4 rounded-2xl border border-slate-200 p-6">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50">
-                  <Icon className="h-5 w-5 text-emerald-700" aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="text-lg font-semibold text-slate-900">{titulo}</h3>
-                  <p className="mt-1 leading-relaxed text-slate-600">{texto}</p>
-                </div>
-              </div>
+          <Reveal>
+            <Eyebrow>Benefícios</Eyebrow>
+            <Titulo>Mais facilidade para cuidar de algo que não pode ficar esquecido.</Titulo>
+          </Reveal>
+          <div className="mt-12 grid gap-5 sm:grid-cols-2">
+            {beneficios.map(({ Icon, titulo, texto }, i) => (
+              <Reveal key={titulo} delay={(i % 2) * 0.08}>
+                <Cartao className="flex h-full gap-4">
+                  <IconeBox Icon={Icon} />
+                  <div>
+                    <h3 className="text-lg font-bold text-white">{titulo}</h3>
+                    <p className="mt-1 leading-relaxed text-white/55">{texto}</p>
+                  </div>
+                </Cartao>
+              </Reveal>
             ))}
           </div>
-          <div className="mt-10 text-center">
+          <Reveal className="mt-10 text-center">
             <CtaButton href={WA_RENOVAR} local="beneficios" variant="outline">
               Solicitar renovação de receita
+              <Seta />
             </CtaButton>
-          </div>
+          </Reveal>
         </Secao>
 
         {/* 5. Para quem é */}
-        <Secao className="bg-slate-50">
-          <Titulo>Uma alternativa para quem já possui um tratamento estabelecido.</Titulo>
-          <p className="mt-4 max-w-3xl text-lg text-slate-600">
-            A Receitas foi pensada para pessoas que precisam de acompanhamento e utilizam medicamentos
-            de uso contínuo.
-          </p>
-          <div className="mt-10 grid gap-6 sm:grid-cols-2">
-            {publicos.map(({ Icon, titulo, texto }) => (
-              <div key={titulo} className="rounded-2xl border border-slate-200 bg-white p-6">
-                <Icon className="h-6 w-6 text-emerald-600" aria-hidden="true" />
-                <h3 className="mt-3 text-lg font-semibold text-slate-900">{titulo}</h3>
-                <p className="mt-1 leading-relaxed text-slate-600">{texto}</p>
-              </div>
+        <Secao>
+          <Reveal>
+            <Eyebrow>Para quem é</Eyebrow>
+            <Titulo>Uma alternativa para quem já possui um tratamento estabelecido.</Titulo>
+            <p className="mt-4 max-w-3xl text-lg text-white/55">
+              A Receitas foi pensada para pessoas que precisam de acompanhamento e utilizam medicamentos
+              de uso contínuo.
+            </p>
+          </Reveal>
+          <div className="mt-12 grid gap-5 sm:grid-cols-2">
+            {publicos.map(({ Icon, titulo, texto }, i) => (
+              <Reveal key={titulo} delay={(i % 2) * 0.08}>
+                <Cartao className="h-full">
+                  <IconeBox Icon={Icon} />
+                  <h3 className="mt-4 text-lg font-bold text-white">{titulo}</h3>
+                  <p className="mt-1 leading-relaxed text-white/55">{texto}</p>
+                </Cartao>
+              </Reveal>
             ))}
           </div>
-          <div className="mt-10 text-center">
+          <Reveal className="mt-10 text-center">
             <CtaButton href={WA_RENOVAR} local="para_quem">
               Solicitar renovação de receita
-              <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              <Seta />
             </CtaButton>
-          </div>
+          </Reveal>
         </Secao>
 
         {/* 6. Transparência */}
         <Secao>
-          <div className="mx-auto max-w-3xl rounded-3xl border-2 border-emerald-100 bg-emerald-50/50 p-8 md:p-10">
+          <Reveal className="mx-auto max-w-3xl rounded-3xl border border-emerald-500/20 bg-emerald-500/[0.06] p-8 md:p-12">
+            <Eyebrow>Transparência</Eyebrow>
             <Titulo>Nem toda receita pode ser renovada online. E isso é importante.</Titulo>
-            <div className="mt-6 space-y-4 text-lg leading-relaxed text-slate-700">
+            <div className="mt-6 space-y-4 text-lg leading-relaxed text-white/60">
               <p>Nosso compromisso é oferecer um atendimento responsável.</p>
               <p>
                 O serviço é destinado à avaliação de solicitações de renovação de tratamentos
@@ -359,163 +427,191 @@ export default function LandingV3() {
             <div className="mt-8">
               <CtaButton href="/quiz" local="transparencia_quiz" variant="outline">
                 Ver se meu remédio pode ser avaliado online
+                <Seta />
               </CtaButton>
             </div>
-          </div>
+          </Reveal>
         </Secao>
 
         {/* 7. Planos */}
-        <Secao id="planos" className="bg-slate-50">
-          <Titulo>Escolha a opção que faz mais sentido para sua rotina.</Titulo>
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-            <div className="flex flex-col rounded-3xl border border-slate-200 bg-white p-8">
-              <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">Consulta avulsa</p>
-              <p className="mt-2 text-4xl font-bold text-slate-900">{PRECO_AVULSA}</p>
-              <p className="mt-2 text-slate-600">Para quem precisa solicitar uma renovação pontual.</p>
-              <ul className="mt-6 flex-1 space-y-3">
-                {[
-                  "Uma teleconsulta com médico CRM ativo.",
-                  "Avaliação individual.",
-                  "Receita digital, se indicada pelo médico.",
-                  "Assinatura digital ICP-Brasil.",
-                  "Envio pelo WhatsApp ou e-mail.",
-                  "Suporte pós-consulta pelo WhatsApp.",
-                ].map((item) => (
-                  <li key={item} className="flex gap-2">
-                    <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <CtaButton href={WA_AVULSA} local="plano_avulsa" variant="outline" className="mt-8">
-                Contratar consulta avulsa
-              </CtaButton>
-              <p className="mt-3 text-center text-sm text-slate-500">Pagamento único. Sem compromisso mensal.</p>
-            </div>
+        <Secao id="planos">
+          <Reveal className="text-center">
+            <Eyebrow>Planos</Eyebrow>
+            <Titulo>Escolha a opção que faz mais sentido para sua rotina.</Titulo>
+          </Reveal>
+          <div className="mt-12 grid gap-6 md:grid-cols-2">
+            <Reveal>
+              <div className="flex h-full flex-col rounded-3xl border border-white/[0.08] bg-white/[0.04] p-8">
+                <p className="text-xs font-bold uppercase tracking-widest text-white/40">Consulta avulsa</p>
+                <p className="mt-3 text-5xl font-extrabold tracking-tighter text-white">{PRECO_AVULSA}</p>
+                <p className="mt-3 text-white/55">Para quem precisa solicitar uma renovação pontual.</p>
+                <ul className="mt-6 flex-1 space-y-3 text-white/70">
+                  {[
+                    "Uma teleconsulta com médico CRM ativo.",
+                    "Avaliação individual.",
+                    "Receita digital, se indicada pelo médico.",
+                    "Assinatura digital ICP-Brasil.",
+                    "Envio pelo WhatsApp ou e-mail.",
+                    "Suporte pós-consulta pelo WhatsApp.",
+                  ].map((item) => (
+                    <li key={item} className="flex gap-2.5">
+                      <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" aria-hidden="true" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <CtaButton href={WA_AVULSA} local="plano_avulsa" variant="outline" className="mt-8">
+                  Contratar consulta avulsa
+                </CtaButton>
+                <p className="mt-3 text-center text-xs text-white/40">Pagamento único. Sem compromisso mensal.</p>
+              </div>
+            </Reveal>
 
-            <div className="flex flex-col rounded-3xl border-2 border-emerald-600 bg-white p-8 shadow-lg">
-              <p className="text-sm font-semibold uppercase tracking-wide text-emerald-700">Assinatura mensal</p>
-              <p className="mt-2 text-4xl font-bold text-slate-900">
-                {PRECO_ASSINATURA}
-                <span className="text-lg font-medium text-slate-500">/mês</span>
-              </p>
-              <p className="mt-2 text-slate-600">
-                Para quem deseja mais praticidade na gestão das renovações do tratamento contínuo.
-              </p>
-              <ul className="mt-6 flex-1 space-y-3">
-                {[
-                  "Solicitações de renovação incluídas, sujeitas à avaliação médica.",
-                  "Alertas de vencimento de receitas.",
-                  "Informações sobre interações e medicamentos.",
-                  "Suporte prioritário pelo WhatsApp.",
-                  "Conteúdo informativo exclusivo.",
-                ].map((item) => (
-                  <li key={item} className="flex gap-2">
-                    <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <CtaButton href={WA_ASSINATURA} local="plano_assinatura" className="mt-8">
-                Quero assinar por R$ 29/mês
-              </CtaButton>
-              <p className="mt-3 text-center text-sm text-slate-500">
-                Cancele quando quiser, conforme as condições da assinatura.
-              </p>
-            </div>
+            <Reveal delay={0.08}>
+              <div className="relative flex h-full flex-col rounded-3xl border-[1.5px] border-emerald-500/50 bg-emerald-500/[0.06] p-8 shadow-[0_0_60px_rgba(16,185,129,0.12)]">
+                <p className="text-xs font-bold uppercase tracking-widest text-emerald-500">Assinatura mensal</p>
+                <p className="mt-3 text-5xl font-extrabold tracking-tighter text-white">
+                  {PRECO_ASSINATURA}
+                  <span className="text-lg font-semibold tracking-normal text-white/40">/mês</span>
+                </p>
+                <p className="mt-3 text-white/55">
+                  Para quem deseja mais praticidade na gestão das renovações do tratamento contínuo.
+                </p>
+                <ul className="mt-6 flex-1 space-y-3 text-white/70">
+                  {[
+                    "Solicitações de renovação incluídas, sujeitas à avaliação médica.",
+                    "Alertas de vencimento de receitas.",
+                    "Informações sobre interações e medicamentos.",
+                    "Suporte prioritário pelo WhatsApp.",
+                    "Conteúdo informativo exclusivo.",
+                  ].map((item) => (
+                    <li key={item} className="flex gap-2.5">
+                      <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" aria-hidden="true" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <CtaButton href={WA_ASSINATURA} local="plano_assinatura" className="mt-8">
+                  Quero assinar por R$ 29/mês
+                  <Seta />
+                </CtaButton>
+                <p className="mt-3 text-center text-xs text-white/40">
+                  Cancele quando quiser, conforme as condições da assinatura.
+                </p>
+              </div>
+            </Reveal>
           </div>
         </Secao>
 
         {/* 8. Segurança */}
-        <Secao>
-          <Titulo>Sua saúde exige responsabilidade. Seus dados também.</Titulo>
-          <div className="mt-6 max-w-3xl space-y-3 text-lg leading-relaxed text-slate-600">
-            <p>A praticidade do atendimento digital precisa caminhar junto com a segurança.</p>
-            <p>
-              Na Receitas, o atendimento é realizado por médicos habilitados e segue as diretrizes
-              aplicáveis à telemedicina.
-            </p>
-          </div>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {seguranca.map(({ Icon, texto }) => (
-              <li key={texto} className="flex items-center gap-3 rounded-xl border border-slate-200 p-4">
-                <Icon className="h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
-                <span>{texto}</span>
-              </li>
+        <Secao id="seguranca">
+          <Reveal>
+            <Eyebrow>Segurança</Eyebrow>
+            <Titulo>Sua saúde exige responsabilidade. Seus dados também.</Titulo>
+            <div className="mt-6 max-w-3xl space-y-3 text-lg leading-relaxed text-white/55">
+              <p>A praticidade do atendimento digital precisa caminhar junto com a segurança.</p>
+              <p>
+                Na Receitas, o atendimento é realizado por médicos habilitados e segue as diretrizes
+                aplicáveis à telemedicina.
+              </p>
+            </div>
+          </Reveal>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
+            {seguranca.map(({ Icon, texto }, i) => (
+              <Reveal key={texto} delay={(i % 3) * 0.06}>
+                <div role="listitem" className="flex h-full items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.04] p-4 text-white/70">
+                  <Icon className="h-5 w-5 shrink-0 text-emerald-500" aria-hidden="true" />
+                  <span>{texto}</span>
+                </div>
+              </Reveal>
             ))}
-          </ul>
-          <div className="mt-10 text-center">
+          </div>
+          <Reveal className="mt-10 text-center">
             <CtaButton href={WA_RENOVAR} local="seguranca" variant="outline">
               Solicitar renovação de receita
+              <Seta />
             </CtaButton>
-          </div>
+          </Reveal>
         </Secao>
 
         {/* 9. FAQ */}
-        <Secao id="faq" className="bg-slate-50">
-          <Titulo>Perguntas frequentes</Titulo>
-          <Accordion type="single" collapsible className="mt-8 rounded-2xl border border-slate-200 bg-white px-6">
-            {faqs.map((f, i) => (
-              <AccordionItem key={f.q} value={`faq-${i}`}>
-                <AccordionTrigger className="text-left text-base font-semibold text-slate-900">
-                  {f.q}
-                </AccordionTrigger>
-                <AccordionContent className="text-base leading-relaxed text-slate-600">
-                  {f.a}
-                  {i === faqs.length - 1 &&
-                    (REEMBOLSO_URL ? (
-                      <>
-                        {" "}
-                        <a href={REEMBOLSO_URL} className="text-emerald-700 underline">
-                          Ver política de reembolso
-                        </a>
-                        .
-                      </>
-                    ) : (
-                      " [PENDENTE: link da política de reembolso]"
-                    ))}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+        <Secao id="faq">
+          <Reveal>
+            <Eyebrow>Dúvidas</Eyebrow>
+            <Titulo>Perguntas frequentes</Titulo>
+          </Reveal>
+          <Reveal>
+            <Accordion type="single" collapsible className="mt-10 space-y-3">
+              {faqs.map((f, i) => (
+                <AccordionItem
+                  key={f.q}
+                  value={`faq-${i}`}
+                  className="rounded-2xl border border-white/[0.08] bg-white/[0.04] px-6"
+                >
+                  <AccordionTrigger className="text-left text-base font-semibold text-white hover:no-underline">
+                    {f.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-base leading-relaxed text-white/55">
+                    {f.a}
+                    {i === faqs.length - 1 &&
+                      (REEMBOLSO_URL ? (
+                        <>
+                          {" "}
+                          <a href={REEMBOLSO_URL} className="text-emerald-500 underline">
+                            Ver política de reembolso
+                          </a>
+                          .
+                        </>
+                      ) : (
+                        " [PENDENTE: link da política de reembolso]"
+                      ))}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </Reveal>
         </Secao>
 
         {/* 10. CTA final */}
-        <section className="bg-emerald-700 px-5 py-16 text-center text-white md:py-20">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="text-balance text-2xl font-bold leading-tight md:text-4xl">
-              Não deixe a renovação da sua receita virar mais uma preocupação na sua rotina.
+        <section className="relative overflow-hidden border-t border-white/[0.08] px-5 py-24 text-center md:px-8">
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{ background: "radial-gradient(ellipse 70% 60% at 50% 100%, rgba(16,185,129,0.16), transparent)" }}
+            aria-hidden="true"
+          />
+          <Reveal className="relative mx-auto max-w-3xl">
+            <h2 className="text-balance text-3xl font-extrabold leading-tight tracking-tighter text-white md:text-5xl">
+              Não deixe a renovação da sua receita virar{" "}
+              <span className="text-emerald-500">mais uma preocupação na sua rotina.</span>
             </h2>
-            <p className="mt-5 text-lg text-emerald-50">
+            <p className="mx-auto mt-6 max-w-2xl text-lg text-white/55">
               Solicite seu atendimento online, passe por uma avaliação médica e descubra se sua
               receita pode ser renovada digitalmente.
             </p>
-            <a
-              href={WA_RENOVAR}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => track("cta_click", { local: "cta_final", pagina: window.location.pathname })}
-              className="mt-8 inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-4 text-base font-semibold text-emerald-800 shadow-md hover:bg-emerald-50"
-            >
+            <CtaButton href={WA_RENOVAR} local="cta_final" className="mt-10">
               Solicitar minha renovação
-              <ArrowRight className="h-5 w-5" aria-hidden="true" />
-            </a>
-            <p className="mt-6 text-sm text-emerald-100">
+              <Seta />
+            </CtaButton>
+            <p className="mt-8 text-sm text-white/40">
               Receitas: mais praticidade para cuidar da continuidade do seu tratamento.
             </p>
-          </div>
+          </Reveal>
         </section>
       </main>
 
       <LpFooter />
 
       {/* Botão fixo no celular */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 p-3 backdrop-blur sm:hidden">
-        <CtaButton href={WA_RENOVAR} local="fixo_mobile" className="w-full py-3">
+      <div
+        className="fixed inset-x-0 bottom-0 z-40 px-4 pb-4 pt-3 sm:hidden"
+        style={{ background: "linear-gradient(to top, rgba(15,17,21,0.98) 70%, transparent)" }}
+      >
+        <CtaButton href={WA_RENOVAR} local="fixo_mobile" className="w-full">
           Solicitar renovação de receita
+          <Seta />
         </CtaButton>
       </div>
-      <div className="h-16 sm:hidden" aria-hidden="true" />
+      <div className="h-20 sm:hidden" aria-hidden="true" />
     </div>
   );
 }
