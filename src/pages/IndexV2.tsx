@@ -556,7 +556,6 @@ export default function IndexV2() {
                 <VslPlayer
                   src="/vsl/vsl-receitas.mp4"
                   poster="/vsl/vsl-receitas-poster.webp"
-                  label="Assista: 2 min 40 s"
                   accent={EMERALD}
                 />
               </div>
