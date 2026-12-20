@@ -271,6 +271,7 @@ const faqs = [
 
 /* ════════════════════════════════════════════════════════════════════ */
 import { useSeo } from "@/lib/seo";
+import VslPlayer from "@/components/landing/VslPlayer";
 export default function IndexV2() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -548,6 +549,16 @@ export default function IndexV2() {
                 uso contínuo. Teleconsulta com médico CRM ativo. Receita digital
                 com assinatura ICP-Brasil. Aceita em qualquer farmácia do Brasil.
               </p>
+            </SR>
+
+            <SR delay={0.18}>
+              <div className="max-w-3xl mx-auto mb-12">
+                <VslPlayer
+                  src="/vsl/vsl-receitas.mp4"
+                  poster="/vsl/vsl-receitas-poster.webp"
+                  accent={EMERALD}
+                />
+              </div>
             </SR>
 
             <SR delay={0.22}>
