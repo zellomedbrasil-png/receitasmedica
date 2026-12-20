@@ -24,6 +24,8 @@ import {
 import { CtaButton, Eyebrow, LpFooter, LpHeader, Reveal } from "@/components/lp/LpShell";
 import { useSeo } from "@/lib/seo";
 import VslPlayer from "@/components/landing/VslPlayer";
+import PlanosPremium from "@/components/landing/PlanosPremium";
+import { Bell, Pill, Phone, BookOpen } from "lucide-react";
 import {
   PRECO_ASSINATURA,
   PRECO_AVULSA,
@@ -31,6 +33,7 @@ import {
   WA_ASSINATURA,
   WA_AVULSA,
   WA_RENOVAR,
+  track,
 } from "@/lib/receitas";
 
 /*
@@ -448,67 +451,50 @@ export default function LandingV3({ video = false }: { video?: boolean }) {
             <Eyebrow>Planos</Eyebrow>
             <Titulo>Escolha a opção que faz mais sentido para sua rotina.</Titulo>
           </Reveal>
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
-            <Reveal>
-              <div className="flex h-full flex-col rounded-3xl border border-white/[0.08] bg-white/[0.04] p-8">
-                <p className="text-xs font-bold uppercase tracking-widest text-white/40">Consulta avulsa</p>
-                <p className="mt-3 text-5xl font-extrabold tracking-tighter text-white">{PRECO_AVULSA}</p>
-                <p className="mt-3 text-white/55">Para quem precisa solicitar uma renovação pontual.</p>
-                <ul className="mt-6 flex-1 space-y-3 text-white/70">
-                  {[
-                    "Uma teleconsulta com médico CRM ativo.",
-                    "Avaliação individual.",
-                    "Receita digital, se indicada pelo médico.",
-                    "Assinatura digital ICP-Brasil.",
-                    "Envio pelo WhatsApp ou e-mail.",
-                    "Suporte pós-consulta pelo WhatsApp.",
-                  ].map((item) => (
-                    <li key={item} className="flex gap-2.5">
-                      <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" aria-hidden="true" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-                <CtaButton href={WA_AVULSA} local="plano_avulsa" variant="outline" className="mt-8">
-                  Contratar consulta avulsa
-                </CtaButton>
-                <p className="mt-3 text-center text-xs text-white/40">Pagamento único. Sem compromisso mensal.</p>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.08}>
-              <div className="relative flex h-full flex-col rounded-3xl border-[1.5px] border-emerald-500/50 bg-emerald-500/[0.06] p-8 shadow-[0_0_60px_rgba(16,185,129,0.12)]">
-                <p className="text-xs font-bold uppercase tracking-widest text-emerald-500">Assinatura mensal</p>
-                <p className="mt-3 text-5xl font-extrabold tracking-tighter text-white">
-                  {PRECO_ASSINATURA}
-                  <span className="text-lg font-semibold tracking-normal text-white/40">/mês</span>
-                </p>
-                <p className="mt-3 text-white/55">
-                  Para quem deseja mais praticidade na gestão das renovações do tratamento contínuo.
-                </p>
-                <ul className="mt-6 flex-1 space-y-3 text-white/70">
-                  {[
-                    "Solicitações de renovação incluídas, sujeitas à avaliação médica.",
-                    "Alertas de vencimento de receitas.",
-                    "Informações sobre interações e medicamentos.",
-                    "Suporte prioritário pelo WhatsApp.",
-                    "Conteúdo informativo exclusivo.",
-                  ].map((item) => (
-                    <li key={item} className="flex gap-2.5">
-                      <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" aria-hidden="true" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-                <CtaButton href={WA_ASSINATURA} local="plano_assinatura" className="mt-8">
-                  Quero assinar por R$ 29/mês
-                  <Seta />
-                </CtaButton>
-                <p className="mt-3 text-center text-xs text-white/40">
-                  Cancele quando quiser, conforme as condições da assinatura.
-                </p>
-              </div>
-            </Reveal>
+          <div className="mt-16">
+            <PlanosPremium
+              avulsa={{
+                nome: "Consulta avulsa",
+                valor: PRECO_AVULSA.replace("R$ ", "").split(",")[0],
+                sufixo: "," + PRECO_AVULSA.split(",")[1],
+                descricao: "Para quem precisa solicitar uma renovação pontual.",
+                itens: [
+                  "Uma teleconsulta com médico CRM ativo.",
+                  "Avaliação individual.",
+                  "Receita digital, se indicada pelo médico.",
+                  "Assinatura digital ICP-Brasil.",
+                  "Envio pelo WhatsApp ou e-mail.",
+                  "Suporte pós-consulta pelo WhatsApp.",
+                ].map((texto) => ({ texto })),
+                cta: {
+                  texto: "Contratar consulta avulsa",
+                  href: WA_AVULSA,
+                  onClick: () => track("cta_click", { local: "plano_avulsa", pagina: window.location.pathname }),
+                },
+                rodape: "Pagamento único. Sem compromisso mensal.",
+              }}
+              assinatura={{
+                nome: "Assinatura mensal",
+                valor: PRECO_ASSINATURA.replace("R$ ", "").split(",")[0],
+                sufixo: "/mês",
+                descricao:
+                  "Para quem deseja mais praticidade na gestão das renovações do tratamento contínuo.",
+                itens: [
+                  { texto: "Solicitações de renovação incluídas, sujeitas à avaliação médica.", Icon: CalendarClock },
+                  { texto: "Alertas de vencimento de receitas.", Icon: Bell },
+                  { texto: "Informações sobre interações e medicamentos.", Icon: Pill },
+                  { texto: "Suporte prioritário pelo WhatsApp.", Icon: Phone },
+                  { texto: "Conteúdo informativo exclusivo.", Icon: BookOpen },
+                ],
+                cta: {
+                  texto: "Quero assinar por R$ 29/mês",
+                  href: WA_ASSINATURA,
+                  onClick: () =>
+                    track("cta_click", { local: "plano_assinatura", pagina: window.location.pathname }),
+                },
+                rodape: "Cancele quando quiser, conforme as condições da assinatura.",
+              }}
+            />
           </div>
         </Secao>
 
