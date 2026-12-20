@@ -1,8 +1,8 @@
 /**
  * Dados compartilhados da LP nova (/v3) e do quiz (/quiz).
  *
- * Os campos marcados como PENDENTE aparecem na página entre colchetes até
- * serem preenchidos. Não publique na main com marcador visível.
+ * Campo opcional vazio (registro da empresa no CRM, reembolso, Instagram)
+ * simplesmente não aparece na página.
  */
 
 export const WHATSAPP_NUMBER = "5585991275429";
@@ -22,24 +22,21 @@ export const RESPONSAVEL_TECNICO = "Dr. Roberto Arcanjo, CRM-CE 26.155";
 
 /**
  * Identificação da empresa exigida pela Res. CFM 2.336/2023 (arts. 5º e 6º).
- * Preencher com os dados reais. Enquanto estiver vazio, a página mostra o
- * marcador "[PENDENTE: ...]".
+ * Dados informados pelo Dr. Roberto em 20/12/2026.
  */
 export const EMPRESA = {
-  razaoSocial: "",
-  cnpj: "",
-  registroCrm: "", // ex.: "CRM-CE nº 0000"
-  diretorTecnico: "", // ex.: "Dr. Fulano de Tal, CRM-CE 00.000"
+  razaoSocial: "Clínica Dr. Roberto Arcanjo Ltda - ME",
+  cnpj: "55.409.706/0001-01",
+  /** Número de inscrição da empresa no CRM, quando houver. Vazio esconde o campo. */
+  registroCrm: "",
+  diretorTecnico: RESPONSAVEL_TECNICO,
 };
 
 /** Endereço do Instagram da marca. Vazio esconde o link do rodapé. */
 export const INSTAGRAM_URL = "";
 
-/** Página da política de reembolso. Vazio mostra o marcador na FAQ. */
+/** Página da política de reembolso. Vazio: a FAQ mostra só o texto, sem link. */
 export const REEMBOLSO_URL = "";
-
-export const pendente = (valor: string, rotulo: string) =>
-  valor.trim() ? valor : `[PENDENTE: ${rotulo}]`;
 
 type DataLayerWindow = Window & { dataLayer?: Record<string, unknown>[] };
 

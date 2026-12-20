@@ -548,18 +548,15 @@ export default function LandingV3({ video = false }: { video?: boolean }) {
                   </AccordionTrigger>
                   <AccordionContent className="text-base leading-relaxed text-white/55">
                     {f.a}
-                    {i === faqs.length - 1 &&
-                      (REEMBOLSO_URL ? (
-                        <>
-                          {" "}
-                          <a href={REEMBOLSO_URL} className="text-emerald-500 underline">
-                            Ver política de reembolso
-                          </a>
-                          .
-                        </>
-                      ) : (
-                        " [PENDENTE: link da política de reembolso]"
-                      ))}
+                    {i === faqs.length - 1 && REEMBOLSO_URL && (
+                      <>
+                        {" "}
+                        <a href={REEMBOLSO_URL} className="text-emerald-500 underline">
+                          Ver política de reembolso
+                        </a>
+                        .
+                      </>
+                    )}
                   </AccordionContent>
                 </AccordionItem>
               ))}

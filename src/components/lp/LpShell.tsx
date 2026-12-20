@@ -5,7 +5,6 @@ import {
   EMPRESA,
   INSTAGRAM_URL,
   RESPONSAVEL_TECNICO,
-  pendente,
   track,
 } from "@/lib/receitas";
 
@@ -122,16 +121,23 @@ export const LpFooter = () => (
         role="note"
         aria-label="Informações de conformidade médica e regulatória"
       >
+        {EMPRESA.diretorTecnico === RESPONSAVEL_TECNICO ? (
+          <p>
+            <strong className="text-white/60">Responsável e diretor técnico:</strong> {RESPONSAVEL_TECNICO}
+          </p>
+        ) : (
+          <>
+            <p>
+              <strong className="text-white/60">Responsável técnico:</strong> {RESPONSAVEL_TECNICO}
+            </p>
+            <p>
+              <strong className="text-white/60">Diretor técnico:</strong> {EMPRESA.diretorTecnico}
+            </p>
+          </>
+        )}
         <p>
-          <strong className="text-white/60">Responsável técnico:</strong> {RESPONSAVEL_TECNICO}
-        </p>
-        <p>
-          <strong className="text-white/60">Diretor técnico:</strong>{" "}
-          {pendente(EMPRESA.diretorTecnico, "diretor técnico e CRM")}
-        </p>
-        <p>
-          {pendente(EMPRESA.razaoSocial, "razão social")} · CNPJ {pendente(EMPRESA.cnpj, "CNPJ")} ·
-          Inscrição no CRM {pendente(EMPRESA.registroCrm, "registro da empresa no CRM")}
+          {EMPRESA.razaoSocial} · CNPJ {EMPRESA.cnpj}
+          {EMPRESA.registroCrm && <> · Inscrição no CRM {EMPRESA.registroCrm}</>}
         </p>
         <p className="pt-2">
           Atendimento por telemedicina conforme a Res. CFM 2.314/2022, exclusivo para avaliação de
