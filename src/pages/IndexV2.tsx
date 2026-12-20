@@ -1172,78 +1172,102 @@ export default function IndexV2() {
               </div>
             </SR>
 
-            <div className="grid md:grid-cols-2 gap-6 items-start max-w-3xl mx-auto">
+            <div className="grid md:grid-cols-2 gap-6 md:gap-8 items-stretch max-w-4xl mx-auto">
               {/* Avulso */}
-              <SR delay={0.1}>
+              <SR delay={0.1} className="order-2 md:order-1 h-full">
                 <article
-                  className="rounded-3xl p-8 h-full"
+                  className="relative h-full flex flex-col rounded-[28px] p-8 md:p-10 transition-colors hover:border-white/20"
                   style={{
-                    background: CARD_BG,
+                    background:
+                      "linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)",
                     border: `1px solid ${CARD_BORDER}`,
                   }}
                   aria-label="Plano Consulta Avulsa — R$ 39,00"
                 >
-                  <p
-                    className="text-xs font-bold uppercase tracking-widest mb-1"
-                    style={{ color: TEXT_MUTED }}
-                  >
-                    Consulta Avulsa
-                  </p>
-                  <div className="flex items-baseline gap-1 mt-4 mb-8">
+                  <div className="flex items-center justify-between gap-3 h-7">
+                    <p
+                      className="text-xs font-bold uppercase tracking-[0.18em]"
+                      style={{ color: "rgba(255,255,255,0.75)" }}
+                    >
+                      Consulta Avulsa
+                    </p>
                     <span
-                      className="text-sm font-semibold"
+                      className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold"
+                      style={{
+                        background: "rgba(255,255,255,0.06)",
+                        border: "1px solid rgba(255,255,255,0.10)",
+                        color: TEXT_MUTED,
+                      }}
+                    >
+                      Pagamento único
+                    </span>
+                  </div>
+
+                  <div className="flex items-start gap-1.5 mt-8">
+                    <span
+                      className="text-lg font-semibold mt-2"
                       style={{ color: TEXT_MUTED }}
                     >
                       R$
                     </span>
                     <span
-                      className="text-6xl font-extrabold tracking-tighter"
+                      className="text-7xl font-extrabold tracking-tighter leading-none"
                       style={{ color: "white" }}
                     >
                       39
                     </span>
                     <span
-                      className="text-sm"
+                      className="text-lg font-semibold mt-2"
                       style={{ color: TEXT_MUTED }}
                     >
                       ,00
                     </span>
                   </div>
-                  <ul className="space-y-4 mb-8" role="list">
+                  <div className="hidden md:block h-9 mt-4" aria-hidden="true" />
+
+                  <div
+                    className="h-px my-8"
+                    style={{ background: CARD_BORDER }}
+                    aria-hidden="true"
+                  />
+
+                  <ul className="space-y-4 mb-10 flex-1" role="list">
                     {avulsoItems.map((item) => (
                       <li
                         key={item}
-                        className="flex items-center gap-3 text-sm"
-                        style={{ color: TEXT_MUTED }}
+                        className="flex items-start gap-3 text-[15px] leading-snug"
+                        style={{ color: "rgba(255,255,255,0.72)" }}
                       >
-                        <div
-                          className="w-5 h-5 rounded-full flex items-center justify-center shrink-0"
-                          style={{ background: "rgba(16,185,129,0.12)" }}
+                        <span
+                          className="mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0"
+                          style={{ background: "rgba(255,255,255,0.08)" }}
                           aria-hidden="true"
                         >
                           <Check
                             className="w-3 h-3"
-                            style={{ color: EMERALD }}
+                            strokeWidth={3}
+                            style={{ color: "rgba(255,255,255,0.8)" }}
                           />
-                        </div>
+                        </span>
                         {item}
                       </li>
                     ))}
                   </ul>
+
                   <a
                     href={WA_LINK}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-sm font-bold transition-all hover:-translate-y-0.5"
+                    className="group w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-[15px] font-bold transition-all hover:-translate-y-0.5 hover:bg-white/[0.12]"
                     style={{
-                      background: "rgba(255,255,255,0.08)",
-                      border: "1px solid rgba(255,255,255,0.14)",
+                      background: "rgba(255,255,255,0.07)",
+                      border: "1px solid rgba(255,255,255,0.16)",
                       color: "white",
                     }}
                   >
                     Contratar Consulta Avulsa
                     <ArrowRight
-                      className="w-4 h-4"
+                      className="w-4 h-4 transition-transform group-hover:translate-x-1"
                       aria-hidden="true"
                     />
                   </a>
@@ -1257,92 +1281,106 @@ export default function IndexV2() {
               </SR>
 
               {/* Assinatura */}
-              <SR delay={0.18}>
-                <article
-                  className="relative rounded-3xl p-8 overflow-hidden"
+              <SR delay={0.18} className="order-1 md:order-2 h-full">
+                <div
+                  className="relative h-full rounded-[28px] p-px"
                   style={{
-                    background: "rgba(16,185,129,0.06)",
-                    border: "1px solid rgba(16,185,129,0.32)",
+                    background:
+                      "linear-gradient(160deg, rgba(52,211,153,0.9) 0%, rgba(16,185,129,0.35) 45%, rgba(16,185,129,0.12) 100%)",
+                    boxShadow:
+                      "0 30px 80px -20px rgba(16,185,129,0.35), 0 0 0 1px rgba(16,185,129,0.08)",
                   }}
-                  aria-label="Plano Assinatura Mensal — R$ 29,00 por mês"
                 >
                   <div
-                    className="absolute top-0 right-0 w-72 h-72 rounded-full blur-3xl pointer-events-none opacity-60"
-                    style={{ background: "rgba(16,185,129,0.10)" }}
-                    aria-hidden="true"
-                  />
-                  <div className="relative z-10">
-                    <div className="flex items-center gap-2 mb-5">
-                      <div
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
-                        style={{ background: EMERALD, color: "#0F1115" }}
+                    className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap"
+                    style={{
+                      background: "linear-gradient(90deg, #34D399, #10B981)",
+                      color: "#06281D",
+                      boxShadow: "0 6px 20px rgba(16,185,129,0.45)",
+                    }}
+                  >
+                    <Crown className="w-3.5 h-3.5" aria-hidden="true" />
+                    Recomendado
+                  </div>
+                  <article
+                    className="relative h-full flex flex-col rounded-[27px] p-8 md:p-10 overflow-hidden"
+                    style={{
+                      background:
+                        "radial-gradient(120% 70% at 100% 0%, rgba(16,185,129,0.16) 0%, rgba(16,185,129,0) 60%), linear-gradient(180deg, #0F1A17 0%, #0D1412 100%)",
+                    }}
+                    aria-label="Plano Assinatura Mensal — R$ 29,00 por mês"
+                  >
+                    <div className="flex items-center h-7">
+                      <p
+                        className="text-xs font-bold uppercase tracking-[0.18em]"
+                        style={{ color: "#34D399" }}
                       >
-                        <Crown
-                          className="w-3 h-3"
-                          aria-hidden="true"
-                        />
-                        Recomendado
-                      </div>
+                        Assinatura Mensal
+                      </p>
                     </div>
 
-                    <p
-                      className="text-xs font-bold uppercase tracking-widest mb-1"
-                      style={{ color: EMERALD }}
-                    >
-                      Assinatura Mensal
-                    </p>
-                    <div className="flex items-baseline gap-1 mt-4 mb-2">
+                    <div className="flex items-start gap-1.5 mt-8">
                       <span
-                        className="text-sm font-semibold"
-                        style={{ color: TEXT_MUTED }}
+                        className="text-lg font-semibold mt-2"
+                        style={{ color: "rgba(255,255,255,0.65)" }}
                       >
                         R$
                       </span>
                       <span
-                        className="text-6xl font-extrabold tracking-tighter"
+                        className="text-7xl font-extrabold tracking-tighter leading-none"
                         style={{ color: "white" }}
                       >
                         29
                       </span>
                       <span
-                        className="text-sm"
-                        style={{ color: TEXT_MUTED }}
+                        className="text-lg font-semibold self-end mb-1.5"
+                        style={{ color: "rgba(255,255,255,0.65)" }}
                       >
                         /mês
                       </span>
                     </div>
-                    <div
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold mb-8"
-                      style={{
-                        background: "rgba(16,185,129,0.12)",
-                        color: EMERALD,
-                      }}
-                    >
-                      Equivalente a menos de R$&nbsp;1 por dia
+                    <div className="h-9 mt-4 flex items-center">
+                      <span
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold"
+                        style={{
+                          background: "rgba(16,185,129,0.14)",
+                          border: "1px solid rgba(16,185,129,0.28)",
+                          color: "#6EE7B7",
+                        }}
+                      >
+                        Equivalente a menos de R$&nbsp;1 por dia
+                      </span>
                     </div>
 
-                    <ul className="space-y-4 mb-8" role="list">
+                    <div
+                      className="h-px my-8"
+                      style={{
+                        background:
+                          "linear-gradient(90deg, rgba(16,185,129,0.35), rgba(16,185,129,0.05))",
+                      }}
+                      aria-hidden="true"
+                    />
+
+                    <ul className="space-y-4 mb-10 flex-1" role="list">
                       {assinaturaItems.map(({ icon: Icon, text }) => (
                         <li
                           key={text}
-                          className="flex items-center gap-3 text-sm"
+                          className="flex items-start gap-3 text-[15px] leading-snug"
                         >
-                          <div
-                            className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0"
+                          <span
+                            className="w-8 h-8 -mt-1 rounded-xl flex items-center justify-center shrink-0"
                             style={{
                               background: "rgba(16,185,129,0.12)",
-                              border: "1px solid rgba(16,185,129,0.22)",
+                              border: "1px solid rgba(16,185,129,0.25)",
                             }}
                             aria-hidden="true"
                           >
                             <Icon
-                              className="w-3.5 h-3.5"
-                              style={{ color: EMERALD }}
+                              className="w-4 h-4"
+                              style={{ color: "#34D399" }}
                             />
-                          </div>
-                          <span
-                            style={{ color: "rgba(255,255,255,0.82)" }}
-                          >
+                          </span>
+                          <span style={{ color: "rgba(255,255,255,0.88)" }}>
                             {text}
                           </span>
                         </li>
@@ -1353,51 +1391,60 @@ export default function IndexV2() {
                       href={WA_PLAN}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-sm font-bold transition-all hover:-translate-y-1"
+                      className="group w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-[15px] font-bold transition-all hover:-translate-y-0.5 hover:brightness-110"
                       style={{
-                        background: EMERALD,
-                        color: "#0F1115",
-                        boxShadow: "0 8px 32px rgba(16,185,129,0.42)",
+                        background: "linear-gradient(90deg, #34D399, #10B981)",
+                        color: "#06281D",
+                        boxShadow: "0 10px 30px -6px rgba(16,185,129,0.6)",
                       }}
                     >
                       Assinar Agora — R$&nbsp;29/mês
                       <ArrowRight
-                        className="w-4 h-4"
+                        className="w-4 h-4 transition-transform group-hover:translate-x-1"
                         aria-hidden="true"
                       />
                     </a>
                     <div
-                      className="flex items-center justify-center gap-2 mt-5 text-xs"
-                      style={{ color: TEXT_DIM }}
+                      className="flex items-center justify-center gap-2 mt-4 text-xs"
+                      style={{ color: "rgba(255,255,255,0.45)" }}
                     >
                       <ShieldCheck
                         className="w-3.5 h-3.5"
-                        style={{ color: EMERALD }}
+                        style={{ color: "#34D399" }}
                         aria-hidden="true"
                       />
                       Cancele a qualquer momento · Sem multa
                     </div>
-                  </div>
-                </article>
+                  </article>
+                </div>
               </SR>
             </div>
 
             {/* Reembolso strip */}
             <SR delay={0.25}>
               <div
-                className="mt-8 flex items-center justify-center gap-3 py-5 px-6 rounded-2xl text-sm max-w-3xl mx-auto"
+                className="mt-10 flex flex-col sm:flex-row items-center sm:items-center justify-center gap-4 py-5 px-6 rounded-2xl text-sm max-w-4xl mx-auto text-center sm:text-left"
                 style={{
-                  background: CARD_BG,
-                  border: `1px solid ${CARD_BORDER}`,
+                  background:
+                    "linear-gradient(90deg, rgba(16,185,129,0.08), rgba(255,255,255,0.03))",
+                  border: "1px solid rgba(16,185,129,0.18)",
                 }}
                 role="note"
               >
-                <ShieldCheck
-                  className="w-5 h-5 shrink-0"
-                  style={{ color: EMERALD }}
+                <span
+                  className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+                  style={{
+                    background: "rgba(16,185,129,0.14)",
+                    border: "1px solid rgba(16,185,129,0.3)",
+                  }}
                   aria-hidden="true"
-                />
-                <span style={{ color: TEXT_MUTED }}>
+                >
+                  <ShieldCheck
+                    className="w-5 h-5"
+                    style={{ color: "#34D399" }}
+                  />
+                </span>
+                <span style={{ color: "rgba(255,255,255,0.7)" }}>
                   <strong style={{ color: "white" }}>
                     Reembolso integral
                   </strong>{" "}
