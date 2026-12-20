@@ -271,6 +271,7 @@ const faqs = [
 
 /* ════════════════════════════════════════════════════════════════════ */
 import { useSeo } from "@/lib/seo";
+import PlanosPremium from "@/components/landing/PlanosPremium";
 import VslPlayer from "@/components/landing/VslPlayer";
 /** video=false gera a variante de teste /sem-video (noindex). */
 export default function IndexV2({ video = true }: { video?: boolean }) {
@@ -1176,239 +1177,32 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
               </div>
             </SR>
 
-            <div className="grid md:grid-cols-2 gap-6 items-start max-w-3xl mx-auto">
-              {/* Avulso */}
-              <SR delay={0.1}>
-                <article
-                  className="rounded-3xl p-8 h-full"
-                  style={{
-                    background: CARD_BG,
-                    border: `1px solid ${CARD_BORDER}`,
-                  }}
-                  aria-label="Plano Consulta Avulsa — R$ 39,00"
-                >
-                  <p
-                    className="text-xs font-bold uppercase tracking-widest mb-1"
-                    style={{ color: TEXT_MUTED }}
-                  >
-                    Consulta Avulsa
-                  </p>
-                  <div className="flex items-baseline gap-1 mt-4 mb-8">
-                    <span
-                      className="text-sm font-semibold"
-                      style={{ color: TEXT_MUTED }}
-                    >
-                      R$
-                    </span>
-                    <span
-                      className="text-6xl font-extrabold tracking-tighter"
-                      style={{ color: "white" }}
-                    >
-                      39
-                    </span>
-                    <span
-                      className="text-sm"
-                      style={{ color: TEXT_MUTED }}
-                    >
-                      ,00
-                    </span>
-                  </div>
-                  <ul className="space-y-4 mb-8" role="list">
-                    {avulsoItems.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-center gap-3 text-sm"
-                        style={{ color: TEXT_MUTED }}
-                      >
-                        <div
-                          className="w-5 h-5 rounded-full flex items-center justify-center shrink-0"
-                          style={{ background: "rgba(16,185,129,0.12)" }}
-                          aria-hidden="true"
-                        >
-                          <Check
-                            className="w-3 h-3"
-                            style={{ color: EMERALD }}
-                          />
-                        </div>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                  <a
-                    href={WA_LINK}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-sm font-bold transition-all hover:-translate-y-0.5"
-                    style={{
-                      background: "rgba(255,255,255,0.08)",
-                      border: "1px solid rgba(255,255,255,0.14)",
-                      color: "white",
-                    }}
-                  >
-                    Contratar Consulta Avulsa
-                    <ArrowRight
-                      className="w-4 h-4"
-                      aria-hidden="true"
-                    />
-                  </a>
-                  <p
-                    className="text-center text-xs mt-4"
-                    style={{ color: TEXT_DIM }}
-                  >
-                    Pagamento único · Sem compromisso mensal
-                  </p>
-                </article>
-              </SR>
-
-              {/* Assinatura */}
-              <SR delay={0.18}>
-                <article
-                  className="relative rounded-3xl p-8 overflow-hidden"
-                  style={{
-                    background: "rgba(16,185,129,0.06)",
-                    border: "1px solid rgba(16,185,129,0.32)",
-                  }}
-                  aria-label="Plano Assinatura Mensal — R$ 29,00 por mês"
-                >
-                  <div
-                    className="absolute top-0 right-0 w-72 h-72 rounded-full blur-3xl pointer-events-none opacity-60"
-                    style={{ background: "rgba(16,185,129,0.10)" }}
-                    aria-hidden="true"
-                  />
-                  <div className="relative z-10">
-                    <div className="flex items-center gap-2 mb-5">
-                      <div
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
-                        style={{ background: EMERALD, color: "#0F1115" }}
-                      >
-                        <Crown
-                          className="w-3 h-3"
-                          aria-hidden="true"
-                        />
-                        Recomendado
-                      </div>
-                    </div>
-
-                    <p
-                      className="text-xs font-bold uppercase tracking-widest mb-1"
-                      style={{ color: EMERALD }}
-                    >
-                      Assinatura Mensal
-                    </p>
-                    <div className="flex items-baseline gap-1 mt-4 mb-2">
-                      <span
-                        className="text-sm font-semibold"
-                        style={{ color: TEXT_MUTED }}
-                      >
-                        R$
-                      </span>
-                      <span
-                        className="text-6xl font-extrabold tracking-tighter"
-                        style={{ color: "white" }}
-                      >
-                        29
-                      </span>
-                      <span
-                        className="text-sm"
-                        style={{ color: TEXT_MUTED }}
-                      >
-                        /mês
-                      </span>
-                    </div>
-                    <div
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold mb-8"
-                      style={{
-                        background: "rgba(16,185,129,0.12)",
-                        color: EMERALD,
-                      }}
-                    >
-                      Equivalente a menos de R$&nbsp;1 por dia
-                    </div>
-
-                    <ul className="space-y-4 mb-8" role="list">
-                      {assinaturaItems.map(({ icon: Icon, text }) => (
-                        <li
-                          key={text}
-                          className="flex items-center gap-3 text-sm"
-                        >
-                          <div
-                            className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0"
-                            style={{
-                              background: "rgba(16,185,129,0.12)",
-                              border: "1px solid rgba(16,185,129,0.22)",
-                            }}
-                            aria-hidden="true"
-                          >
-                            <Icon
-                              className="w-3.5 h-3.5"
-                              style={{ color: EMERALD }}
-                            />
-                          </div>
-                          <span
-                            style={{ color: "rgba(255,255,255,0.82)" }}
-                          >
-                            {text}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <a
-                      href={WA_PLAN}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-sm font-bold transition-all hover:-translate-y-1"
-                      style={{
-                        background: EMERALD,
-                        color: "#0F1115",
-                        boxShadow: "0 8px 32px rgba(16,185,129,0.42)",
-                      }}
-                    >
-                      Assinar Agora — R$&nbsp;29/mês
-                      <ArrowRight
-                        className="w-4 h-4"
-                        aria-hidden="true"
-                      />
-                    </a>
-                    <div
-                      className="flex items-center justify-center gap-2 mt-5 text-xs"
-                      style={{ color: TEXT_DIM }}
-                    >
-                      <ShieldCheck
-                        className="w-3.5 h-3.5"
-                        style={{ color: EMERALD }}
-                        aria-hidden="true"
-                      />
-                      Cancele a qualquer momento · Sem multa
-                    </div>
-                  </div>
-                </article>
-              </SR>
-            </div>
-
-            {/* Reembolso strip */}
-            <SR delay={0.25}>
-              <div
-                className="mt-8 flex items-center justify-center gap-3 py-5 px-6 rounded-2xl text-sm max-w-3xl mx-auto"
-                style={{
-                  background: CARD_BG,
-                  border: `1px solid ${CARD_BORDER}`,
-                }}
-                role="note"
-              >
-                <ShieldCheck
-                  className="w-5 h-5 shrink-0"
-                  style={{ color: EMERALD }}
-                  aria-hidden="true"
-                />
-                <span style={{ color: TEXT_MUTED }}>
-                  <strong style={{ color: "white" }}>
-                    Reembolso integral
-                  </strong>{" "}
+            <PlanosPremium
+              avulsa={{
+                nome: "Consulta Avulsa",
+                valor: "39",
+                sufixo: ",00",
+                etiqueta: "Pagamento único",
+                itens: avulsoItems.map((texto) => ({ texto })),
+                cta: { texto: "Contratar Consulta Avulsa", href: WA_LINK },
+                rodape: "Pagamento único · Sem compromisso mensal",
+              }}
+              assinatura={{
+                nome: "Assinatura Mensal",
+                valor: "29",
+                sufixo: "/mês",
+                destaquePreco: <>Equivalente a menos de R$&nbsp;1 por dia</>,
+                itens: assinaturaItems.map(({ icon, text }) => ({ texto: text, Icon: icon })),
+                cta: { texto: <>Assinar Agora — R$&nbsp;29/mês</>, href: WA_PLAN },
+                rodape: "Cancele a qualquer momento · Sem multa",
+              }}
+              garantia={
+                <>
+                  <strong className="text-white">Reembolso integral</strong>{" "}
                   caso o médico não possa renovar sua receita. Sem burocracia.
-                </span>
-              </div>
-            </SR>
+                </>
+              }
+            />
           </div>
         </section>
 
