@@ -382,7 +382,7 @@ export default function IndexV2() {
           <div className="max-w-6xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between">
             {/* Logo */}
             <a
-              href="/v2"
+              href="/"
               className="flex items-center gap-2.5 group"
               aria-label="receitas.site — página inicial"
             >
@@ -1553,7 +1553,7 @@ export default function IndexV2() {
               {/* Brand */}
               <div>
                 <a
-                  href="/v2"
+                  href="/"
                   className="flex items-center gap-2.5 mb-4"
                   aria-label="receitas.site"
                 >

@@ -16,6 +16,8 @@ Este repositório é só o código. Estratégia, marca, COPs e especificação d
 | `/` | `src/pages/IndexV2.tsx` | home atual |
 | `/v-b` | `src/pages/IndexVB.tsx` | variante de teste |
 | `/v1` | `src/pages/Index.tsx` | home antiga |
+| `/v3` | `src/pages/LandingV3.tsx` | LP nova do consultor, teste A/B (noindex) |
+| `/quiz` | `src/pages/Quiz.tsx` | quiz de elegibilidade; regras em `src/lib/elegibilidade.ts` |
 | `/fralda` | `src/pages/Fralda.tsx` | laudo de fralda (negócio Fralda-Geriatrica) |
 | `/funil` | `src/pages/Funil.tsx` | funil da fralda (negócio Fralda-Geriatrica) |
 | `/ebook` | `src/pages/Ebook.tsx` | e-book |
