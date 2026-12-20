@@ -1,33 +1,38 @@
 /**
- * Regras do quiz de elegibilidade (/quiz).
+ * Regras do quiz (/quiz).
  *
- * Fonte das regras fixas: CLAUDE.md do repositório (não renovar controle
- * especial nem antibiótico; serviço só para tratamento contínuo já
- * estabelecido). A lista completa de elegibilidade ainda depende de decisão do
- * Dr. Roberto: para mudar o que entra ou sai, edite as opções e `avaliar`.
+ * O quiz não dispensa ninguém: toda resposta leva a agendar a consulta online,
+ * com uma exceção de segurança (sintoma novo ou piora vai para orientação de
+ * atendimento presencial ou SAMU, sem checkout).
+ *
+ * Regras fixas do site (CLAUDE.md): não renovar controle especial nem
+ * antibiótico. Quem usa esses remédios ainda pode agendar, mas a página avisa
+ * antes do pagamento que eles não são prescritos no atendimento online.
  */
 
 export type Resposta = string;
 
+export type PerguntaId = "uso" | "tipo" | "sintomas";
+
 export type Pergunta = {
-  id: "uso" | "tipo" | "sintomas";
+  id: PerguntaId;
   texto: string;
   dica?: string;
   opcoes: { valor: Resposta; rotulo: string }[];
 };
 
-export const PERGUNTAS: Pergunta[] = [
-  {
+export const PERGUNTAS: Record<PerguntaId, Pergunta> = {
+  uso: {
     id: "uso",
-    texto: "Você já usa esse remédio, com receita de um médico que avaliou o seu caso?",
+    texto: "Você já toma o remédio de que precisa?",
     opcoes: [
-      { valor: "ja_uso", rotulo: "Sim, já uso e tenho ou tive receita" },
-      { valor: "primeira_vez", rotulo: "Não, seria a primeira vez" },
+      { valor: "ja_uso", rotulo: "Sim, já tomo e preciso renovar a receita" },
+      { valor: "primeira_vez", rotulo: "Não, ainda não tomo. Preciso de uma consulta" },
     ],
   },
-  {
+  tipo: {
     id: "tipo",
-    texto: "Para que serve o remédio?",
+    texto: "Para que serve o seu remédio?",
     dica: "Se a caixa tem tarja preta ou a frase “só pode ser vendido com retenção da receita”, marque a opção de receita especial ou antibiótico.",
     opcoes: [
       { valor: "pressao", rotulo: "Pressão alta" },
@@ -44,7 +49,7 @@ export const PERGUNTAS: Pergunta[] = [
       { valor: "nao_sei", rotulo: "Não sei" },
     ],
   },
-  {
+  sintomas: {
     id: "sintomas",
     texto: "Você está com algum sintoma novo ou piora recente?",
     dica: "Por exemplo: dor no peito, falta de ar, desmaio, pressão ou glicemia muito alteradas.",
@@ -53,27 +58,35 @@ export const PERGUNTAS: Pergunta[] = [
       { valor: "sim", rotulo: "Sim" },
     ],
   },
-];
+};
+
+export type Respostas = Partial<Record<PerguntaId, Resposta>>;
+
+/** Sequência de perguntas para as respostas dadas até agora. */
+export const sequencia = (r: Respostas): PerguntaId[] =>
+  r.uso === "primeira_vez" ? ["uso", "sintomas"] : ["uso", "tipo", "sintomas"];
+
+/** Próxima pergunta sem resposta, ou `null` quando o teste terminou. */
+export const proximaPergunta = (r: Respostas): PerguntaId | null =>
+  sequencia(r).find((id) => !r[id]) ?? null;
 
 export type Resultado =
-  | { tipo: "provavel"; ressalva: boolean }
-  | { tipo: "nao_elegivel"; motivo: "controlado" | "antibiotico" | "inicio" }
-  | { tipo: "urgencia" }
-  | { tipo: "duvida" };
+  | { tipo: "renovacao"; ressalva: boolean }
+  | { tipo: "consulta_nova" }
+  | { tipo: "duvida" }
+  | { tipo: "fora_do_escopo"; motivo: "controlado" | "antibiotico" }
+  | { tipo: "urgencia" };
 
-export type Respostas = Partial<Record<Pergunta["id"], Resposta>>;
-
-/**
- * Avalia as respostas dadas até agora. Devolve `null` enquanto faltar
- * resposta e nenhuma das dadas já encerrar o teste.
- * Ordem de prioridade: urgência > não elegível > dúvida > provável.
- */
+/** Resultado final. `null` enquanto faltar resposta. */
 export const avaliar = (r: Respostas): Resultado | null => {
+  if (proximaPergunta(r)) return null;
   if (r.sintomas === "sim") return { tipo: "urgencia" };
-  if (r.tipo === "controlado") return { tipo: "nao_elegivel", motivo: "controlado" };
-  if (r.tipo === "antibiotico") return { tipo: "nao_elegivel", motivo: "antibiotico" };
-  if (r.uso === "primeira_vez") return { tipo: "nao_elegivel", motivo: "inicio" };
-  if (!r.uso || !r.tipo || !r.sintomas) return null;
+  if (r.uso === "primeira_vez") return { tipo: "consulta_nova" };
+  if (r.tipo === "controlado" || r.tipo === "antibiotico")
+    return { tipo: "fora_do_escopo", motivo: r.tipo };
   if (r.tipo === "nao_sei") return { tipo: "duvida" };
-  return { tipo: "provavel", ressalva: r.tipo === "outro_continuo" };
+  return { tipo: "renovacao", ressalva: r.tipo === "outro_continuo" };
 };
+
+/** Todo resultado, menos urgência, segue para agendar a consulta. */
+export const levaAoAgendamento = (r: Resultado) => r.tipo !== "urgencia";

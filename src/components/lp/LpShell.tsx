@@ -140,9 +140,8 @@ export const LpFooter = () => (
           {EMPRESA.registroCrm && <> · Inscrição no CRM {EMPRESA.registroCrm}</>}
         </p>
         <p className="pt-2">
-          Atendimento por telemedicina conforme a Res. CFM 2.314/2022, exclusivo para avaliação de
-          renovação de tratamentos contínuos já estabelecidos. Não substitui o acompanhamento médico
-          regular nem o atendimento de urgência e emergência. Não renovamos medicamentos de controle
+          Atendimento por telemedicina conforme a Res. CFM 2.314/2022. Não substitui o acompanhamento
+          médico regular nem o atendimento de urgência e emergência. Não renovamos medicamentos de controle
           especial nem antibióticos. Dados pessoais tratados conforme a LGPD (Lei 13.709/2018).
         </p>
       </div>

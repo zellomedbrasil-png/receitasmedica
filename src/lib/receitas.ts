@@ -47,3 +47,16 @@ export const track = (event: string, params: Record<string, unknown> = {}) => {
   w.dataLayer = w.dataLayer || [];
   w.dataLayer.push({ event, ...params });
 };
+
+/**
+ * Checkout do agendamento feito pelo quiz.
+ * ATENÇÃO: hoje o único link de pagamento do site é o da InfinitePay usado em
+ * /pagamento ("Renovação de Receita", R$ 29,00). Trocar pelos links certos
+ * quando existirem (consulta avulsa de R$ 39 e consulta nova).
+ */
+const CHECKOUT_INFINITEPAY = "https://pay.infinitepay.io/zellomed/VC1DLTItSQ-2Z2zPWDEXL-29,00";
+export const CHECKOUT_RENOVACAO = CHECKOUT_INFINITEPAY;
+export const CHECKOUT_CONSULTA_NOVA = CHECKOUT_INFINITEPAY;
+
+/** Endpoint que recebe nome e telefone antes do checkout (api/lead.js). */
+export const LEAD_ENDPOINT = "/api/lead";
