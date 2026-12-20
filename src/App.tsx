@@ -11,6 +11,8 @@ import Fralda from "./pages/Fralda";
 import Funil from "./pages/Funil";
 import Membros from "./pages/Membros";
 import Pagamento from "./pages/Pagamento";
+import LandingV3 from "./pages/LandingV3";
+import Quiz from "./pages/Quiz";
 
 import NotFound from "./pages/NotFound";
 
@@ -31,6 +33,10 @@ const App = () => (
           <Route path="/membros" element={<Membros />} />
           <Route path="/pagamento" element={<Pagamento />} />
           <Route path="/v1" element={<Index />} />
+          <Route path="/sem-video" element={<IndexV2 video={false} />} />
+          <Route path="/v3" element={<LandingV3 />} />
+          <Route path="/v3-video" element={<LandingV3 video />} />
+          <Route path="/quiz" element={<Quiz />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

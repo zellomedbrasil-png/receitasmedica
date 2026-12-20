@@ -272,7 +272,8 @@ const faqs = [
 /* ════════════════════════════════════════════════════════════════════ */
 import { useSeo } from "@/lib/seo";
 import VslPlayer from "@/components/landing/VslPlayer";
-export default function IndexV2() {
+/** video=false gera a variante de teste /sem-video (noindex). */
+export default function IndexV2({ video = true }: { video?: boolean }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [stickyVisible, setStickyVisible] = useState(false);
@@ -281,6 +282,7 @@ export default function IndexV2() {
     description:
       "Renove sua receita médica online por telemedicina. Receita digital ICP-Brasil válida em todo o Brasil. Atendimento rápido e seguro.",
     canonical: "https://receitas.site/",
+    noindex: !video,
     jsonLdId: "ld-home",
   });
 
@@ -382,7 +384,7 @@ export default function IndexV2() {
           <div className="max-w-6xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between">
             {/* Logo */}
             <a
-              href="/v2"
+              href="/"
               className="flex items-center gap-2.5 group"
               aria-label="receitas.site — página inicial"
             >
@@ -551,6 +553,7 @@ export default function IndexV2() {
               </p>
             </SR>
 
+            {video && (
             <SR delay={0.18}>
               <div className="max-w-3xl mx-auto mb-12">
                 <VslPlayer
@@ -560,6 +563,7 @@ export default function IndexV2() {
                 />
               </div>
             </SR>
+            )}
 
             <SR delay={0.22}>
               <a
@@ -1553,7 +1557,7 @@ export default function IndexV2() {
               {/* Brand */}
               <div>
                 <a
-                  href="/v2"
+                  href="/"
                   className="flex items-center gap-2.5 mb-4"
                   aria-label="receitas.site"
                 >
