@@ -13,9 +13,13 @@ Este repositório é só o código. Estratégia, marca, COPs e especificação d
 ## Rotas
 | Rota | Arquivo | Observação |
 |---|---|---|
-| `/` | `src/pages/IndexV2.tsx` | home atual |
+| `/` | `src/pages/IndexV2.tsx` | home atual, com a VSL no hero |
+| `/sem-video` | `src/pages/IndexV2.tsx` (`video={false}`) | home sem a VSL, teste A/B (noindex) |
 | `/v-b` | `src/pages/IndexVB.tsx` | variante de teste |
 | `/v1` | `src/pages/Index.tsx` | home antiga |
+| `/v3` | `src/pages/LandingV3.tsx` | LP nova do consultor, sem vídeo, teste A/B (noindex) |
+| `/v3-video` | `src/pages/LandingV3.tsx` (`video`) | LP nova com a VSL no hero, teste A/B (noindex) |
+| `/quiz` | `src/pages/Quiz.tsx` | quiz de elegibilidade; regras em `src/lib/elegibilidade.ts` |
 | `/fralda` | `src/pages/Fralda.tsx` | laudo de fralda (negócio Fralda-Geriatrica) |
 | `/funil` | `src/pages/Funil.tsx` | funil da fralda (negócio Fralda-Geriatrica) |
 | `/ebook` | `src/pages/Ebook.tsx` | e-book |
