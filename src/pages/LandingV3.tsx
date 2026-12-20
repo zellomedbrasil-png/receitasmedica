@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/accordion";
 import { CtaButton, Eyebrow, LpFooter, LpHeader, Reveal } from "@/components/lp/LpShell";
 import { useSeo } from "@/lib/seo";
+import VslPlayer from "@/components/landing/VslPlayer";
 import {
   PRECO_ASSINATURA,
   PRECO_AVULSA,
@@ -186,14 +187,15 @@ const IconeBox = ({ Icon }: { Icon: React.ComponentType<{ className?: string }> 
 
 const Seta = () => <ArrowRight className="h-4 w-4" aria-hidden="true" />;
 
-export default function LandingV3() {
+/** video=true gera a variante /v3-video, com a VSL no hero. */
+export default function LandingV3({ video = false }: { video?: boolean }) {
   useSeo({
     title: "Renove sua receita sem sair de casa | receitas.site",
     description:
       "Solicite a renovação da sua receita de uso contínuo pelo celular, passe por avaliação com médico de CRM ativo e receba a receita digital ICP-Brasil, se a emissão for indicada.",
     canonical: "https://receitas.site/",
     noindex: true,
-    jsonLdId: "ld-v3",
+    jsonLdId: video ? "ld-v3-video" : "ld-v3",
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -249,6 +251,13 @@ export default function LandingV3() {
                 diretamente no WhatsApp, caso a emissão seja indicada.
               </p>
             </Reveal>
+            {video && (
+              <Reveal delay={0.18}>
+                <div className="mx-auto mb-12 max-w-3xl">
+                  <VslPlayer src="/vsl/vsl-receitas.mp4" poster="/vsl/vsl-receitas-poster.webp" />
+                </div>
+              </Reveal>
+            )}
             <Reveal delay={0.22}>
               <CtaButton href={WA_RENOVAR} local="hero" className="w-full sm:w-auto">
                 Solicitar renovação de receita
