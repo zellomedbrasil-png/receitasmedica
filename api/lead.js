@@ -1,5 +1,5 @@
 /**
- * Recebe o cadastro do quiz (nome e telefone) antes do checkout.
+ * Recebe o cadastro do quiz (nome e telefone) antes de abrir o WhatsApp.
  *
  * Encaminha o lead para a URL na variável de ambiente LEAD_WEBHOOK_URL
  * (planilha do Google via Apps Script, Make, Zapier etc.), configurada no

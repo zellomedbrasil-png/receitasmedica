@@ -7,7 +7,6 @@ import {
   CalendarCheck,
   CheckCircle2,
   HelpCircle,
-  Lock,
   MessageCircle,
   RotateCcw,
   ShieldCheck,
@@ -25,13 +24,7 @@ import {
   proximaPergunta,
   sequencia,
 } from "@/lib/elegibilidade";
-import {
-  CHECKOUT_CONSULTA_NOVA,
-  CHECKOUT_RENOVACAO,
-  LEAD_ENDPOINT,
-  track,
-  waLink,
-} from "@/lib/receitas";
+import { LEAD_ENDPOINT, track, waLink } from "@/lib/receitas";
 
 const WA_DUVIDA = waLink("Olá! Fiz o teste no site e quero tirar uma dúvida antes de agendar minha consulta.");
 
@@ -246,7 +239,7 @@ const TelaResultado = ({
   );
 };
 
-/* ─── Cadastro antes do checkout ───────────────────────────────── */
+/* ─── Cadastro antes do WhatsApp ───────────────────────────────── */
 
 const mascaraTelefone = (v: string) => {
   const d = v.replace(/\D/g, "").slice(0, 11);
@@ -270,7 +263,15 @@ const TelaCadastro = ({
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
 
-  const checkout = resultado.tipo === "consulta_nova" ? CHECKOUT_CONSULTA_NOVA : CHECKOUT_RENOVACAO;
+  // Por decisão do Dr. Roberto (20/12/2026), o fechamento é pelo WhatsApp
+  // enquanto não houver links de pagamento por produto.
+  const motivoConsulta: Record<Resultado["tipo"], string> = {
+    renovacao: "renovar minha receita",
+    duvida: "renovar minha receita (não sei o nome do remédio)",
+    consulta_nova: "começar um tratamento (ainda não tomo o remédio)",
+    fora_do_escopo: "avaliar meus remédios (uso remédio controlado ou antibiótico)",
+    urgencia: "atendimento",
+  };
   const aviso = resultado.tipo === "fora_do_escopo" ? conteudo(resultado, respostas).aviso : undefined;
 
   const enviar = async (e: FormEvent) => {
@@ -296,8 +297,17 @@ const TelaCadastro = ({
     }).catch(() => undefined);
     // Não segura o paciente mais de 1,5 s se o envio demorar.
     await Promise.race([envio, new Promise((r) => setTimeout(r, 1500))]);
-    track("quiz_checkout", { resultado: resultado.tipo });
-    window.location.href = checkout;
+    track("quiz_whatsapp", { resultado: resultado.tipo });
+    const remedio = NOME_REMEDIO[respostas.tipo ?? ""];
+    const mensagem = [
+      `Olá! Fiz o teste no site e quero agendar uma consulta online para ${motivoConsulta[resultado.tipo]}.`,
+      remedio ? `Remédio: ${remedio}.` : "",
+      `Nome: ${nome.trim()}`,
+      `WhatsApp: ${telefone}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+    window.location.href = waLink(mensagem);
   };
 
   const campo =
@@ -366,16 +376,17 @@ const TelaCadastro = ({
         disabled={enviando}
         className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-7 py-4 text-base font-bold text-[#0F1115] shadow-[0_8px_32px_rgba(16,185,129,0.35)] transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-60"
       >
-        <Lock className="h-5 w-5" aria-hidden="true" />
-        {enviando ? "Abrindo o pagamento..." : "Ir para o pagamento seguro"}
+        <MessageCircle className="h-5 w-5" aria-hidden="true" />
+        {enviando ? "Abrindo o WhatsApp..." : "Confirmar agendamento no WhatsApp"}
       </button>
-      <p className="mt-3 text-center text-xs text-white/40">Pagamento seguro por PIX ou cartão.</p>
+      <p className="mt-3 text-center text-xs text-white/40">
+        Nossa equipe confirma o horário e o pagamento com você por lá.
+      </p>
 
       <p className="mt-6 text-xs leading-relaxed text-white/35">
         Ao continuar, você concorda que a equipe do receitas.site entre em contato pelo WhatsApp sobre o seu
         atendimento. Seus dados são tratados conforme a LGPD (Lei 13.709/2018).
       </p>
-      <LinkWhatsApp local="quiz_cadastro_whatsapp" />
     </form>
   );
 };
