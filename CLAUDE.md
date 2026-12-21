@@ -23,6 +23,8 @@ Este repositório é só o código. Estratégia, marca, COPs e especificação d
 | `/fralda` | `src/pages/Fralda.tsx` | laudo de fralda (negócio Fralda-Geriatrica) |
 | `/funil` | `src/pages/Funil.tsx` | funil da fralda (negócio Fralda-Geriatrica) |
 | `/ebook` | `src/pages/Ebook.tsx` | e-book |
+| `/app` | `src/app/paciente/PacienteApp.tsx` | app do paciente, **demonstração** (dados no navegador, noindex) |
+| `/app/equipe` | `src/app/equipe/EquipeApp.tsx` | painel da equipe médica, **demonstração** (noindex) |
 | `/membros` | `src/pages/Membros.tsx` | noindex |
 | `/pagamento` | `src/pages/Pagamento.tsx` | noindex |
 

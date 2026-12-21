@@ -1,0 +1,98 @@
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Bot, Send, UserRound } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+import { AcaoChat, acoes, useEstado } from "../dados";
+import { ROTULO_ACAO, responder } from "../assistente";
+
+const Assistente = () => {
+  const e = useEstado();
+  const nav = useNavigate();
+  const pid = e.pacienteLogadoId!;
+  const msgs = e.mensagens.filter((m) => m.pacienteId === pid);
+  const [texto, setTexto] = useState("");
+  const fim = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    fim.current?.scrollIntoView({ behavior: "smooth" });
+  }, [msgs.length]);
+
+  const enviar = (t: string) => {
+    if (!t.trim()) return;
+    acoes.enviarMensagem(pid, "paciente", t.trim());
+    setTexto("");
+    const r = responder(t);
+    setTimeout(() => acoes.enviarMensagem(pid, "assistente", r.texto, r.acoes), 500);
+  };
+
+  const clicarAcao = (a: AcaoChat) => {
+    if (a === "humano") {
+      acoes.enviarMensagem(pid, "paciente", "Quero falar com a equipe.");
+      setTimeout(() => acoes.enviarMensagem(pid, "assistente", "Certo, a equipe já foi avisada e responde aqui em horário comercial."), 400);
+      return;
+    }
+    nav(ROTULO_ACAO[a].rota);
+  };
+
+  return (
+    <div className="flex h-[calc(100vh-200px)] flex-col">
+      <div className="mb-3 flex items-center gap-3">
+        <div className="grid h-10 w-10 place-items-center rounded-full bg-emerald-600 text-white">
+          <Bot className="h-5 w-5" />
+        </div>
+        <div>
+          <p className="font-semibold text-slate-900">Assistente receitas.site</p>
+          <p className="text-xs text-slate-500">Responde na hora · a equipe entra quando precisa</p>
+        </div>
+      </div>
+
+      <div className="flex-1 space-y-3 overflow-y-auto rounded-2xl bg-white p-3 ring-1 ring-slate-200">
+        {msgs.map((m) => (
+          <div key={m.id} className={cn("flex flex-col", m.de === "paciente" ? "items-end" : "items-start")}>
+            {m.de === "equipe" && (
+              <span className="mb-1 flex items-center gap-1 text-[11px] font-medium text-sky-700">
+                <UserRound className="h-3 w-3" /> Equipe
+              </span>
+            )}
+            <div
+              className={cn(
+                "max-w-[85%] rounded-2xl px-3 py-2 text-sm leading-relaxed",
+                m.de === "paciente" ? "rounded-br-sm bg-emerald-600 text-white" : m.de === "equipe" ? "rounded-bl-sm bg-sky-50 text-slate-800" : "rounded-bl-sm bg-slate-100 text-slate-800",
+              )}
+            >
+              {m.texto}
+            </div>
+            {m.acoes && (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {m.acoes.map((a) => (
+                  <button key={a} onClick={() => clicarAcao(a)} className="rounded-full border border-emerald-600 px-3 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50">
+                    {ROTULO_ACAO[a].rotulo}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+        <div ref={fim} />
+      </div>
+
+      <form
+        className="mt-3 flex gap-2"
+        onSubmit={(ev) => {
+          ev.preventDefault();
+          enviar(texto);
+        }}
+      >
+        <Input placeholder="Escreva sua mensagem" value={texto} onChange={(ev) => setTexto(ev.target.value)} className="h-11" />
+        <Button type="submit" size="icon" className="h-11 w-11" aria-label="Enviar">
+          <Send className="h-4 w-4" />
+        </Button>
+      </form>
+      <p className="mt-2 text-center text-[11px] text-slate-400">O assistente não dá orientação médica. Em emergência, ligue 192.</p>
+    </div>
+  );
+};
+
+export default Assistente;
