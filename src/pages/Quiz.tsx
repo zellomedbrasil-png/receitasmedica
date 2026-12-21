@@ -90,6 +90,8 @@ type ConteudoResultado = {
   titulo: ReactNode;
   texto: string[];
   aviso?: string;
+  /** Mostra o aviso de emergência (SAMU 192) acima do botão. */
+  emergencia?: boolean;
   nota?: string;
 };
 
@@ -171,14 +173,20 @@ const conteudo = (r: Resultado, respostas: Respostas): ConteudoResultado => {
       };
     case "urgencia":
       return {
-        Icone: Siren,
-        cor: "text-red-400",
-        titulo: "Sintoma novo ou piora precisa de atendimento agora.",
+        Icone: Stethoscope,
+        cor: "text-emerald-500",
+        titulo: (
+          <>
+            Sintoma novo merece avaliação médica.{" "}
+            <span className="text-emerald-500">Agende sua consulta online.</span>
+          </>
+        ),
         texto: [
-          "Procure um pronto atendimento ou o médico que acompanha você.",
-          "Em caso de emergência, ligue 192 (SAMU).",
-          "Quando estiver estável, volte aqui para cuidar da renovação da sua receita.",
+          "Quando algo muda no corpo, o melhor caminho é conversar com um médico. Na consulta online, ele avalia o que você está sentindo, revisa os seus remédios e orienta o próximo passo, sem você sair de casa.",
+          "Se for indicado, o médico também ajusta o tratamento e emite a receita digital.",
         ],
+        emergencia: true,
+        nota: "A prescrição depende da avaliação do médico na consulta.",
       };
   }
 };
@@ -187,6 +195,16 @@ const Aviso = ({ children }: { children: ReactNode }) => (
   <p className="mt-5 flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-200">
     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
     {children}
+  </p>
+);
+
+const AvisoEmergencia = () => (
+  <p className="mt-5 flex items-start gap-2 rounded-xl border border-red-400/30 bg-red-400/10 p-4 text-sm text-red-200">
+    <Siren className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+    <span>
+      <strong>Se for emergência</strong> (dor no peito, falta de ar, desmaio, fraqueza ou formigamento de um lado do
+      corpo), ligue <strong>192 (SAMU)</strong> ou vá ao pronto atendimento agora.
+    </span>
   </p>
 );
 
@@ -201,8 +219,7 @@ const TelaResultado = ({
   agendar: () => void;
   refazer: () => void;
 }) => {
-  const { Icone, cor, titulo, texto, aviso, nota } = conteudo(resultado, respostas);
-  const urgente = resultado.tipo === "urgencia";
+  const { Icone, cor, titulo, texto, aviso, emergencia, nota } = conteudo(resultado, respostas);
   return (
     <div>
       <Icone className={`h-12 w-12 ${cor}`} aria-hidden="true" />
@@ -215,16 +232,13 @@ const TelaResultado = ({
         ))}
       </div>
       {aviso && <Aviso>{aviso}</Aviso>}
+      {emergencia && <AvisoEmergencia />}
 
-      {!urgente && (
-        <>
-          <PassosAtendimento />
-          <div className="mt-8">
-            <BotaoAgendar onClick={agendar} />
-          </div>
-          <LinkWhatsApp local={`quiz_${resultado.tipo}_whatsapp`} />
-        </>
-      )}
+      <PassosAtendimento />
+      <div className="mt-8">
+        <BotaoAgendar onClick={agendar} />
+      </div>
+      <LinkWhatsApp local={`quiz_${resultado.tipo}_whatsapp`} />
 
       {nota && <p className="mt-6 text-xs text-white/40">{nota}</p>}
       <button
@@ -270,7 +284,7 @@ const TelaCadastro = ({
     duvida: "renovar minha receita (não sei o nome do remédio)",
     consulta_nova: "começar um tratamento (ainda não tomo o remédio)",
     fora_do_escopo: "avaliar meus remédios (uso remédio controlado ou antibiótico)",
-    urgencia: "atendimento",
+    urgencia: "avaliar um sintoma novo",
   };
   const aviso = resultado.tipo === "fora_do_escopo" ? conteudo(resultado, respostas).aviso : undefined;
 
@@ -364,6 +378,7 @@ const TelaCadastro = ({
       </label>
 
       {aviso && <Aviso>{aviso}</Aviso>}
+      {resultado.tipo === "urgencia" && <AvisoEmergencia />}
 
       {erro && (
         <p className="mt-4 text-sm font-semibold text-red-400" role="alert">

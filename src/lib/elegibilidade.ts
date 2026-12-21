@@ -1,9 +1,9 @@
 /**
  * Regras do quiz (/quiz).
  *
- * O quiz não dispensa ninguém: toda resposta leva a agendar a consulta online,
- * com uma exceção de segurança (sintoma novo ou piora vai para orientação de
- * atendimento presencial ou SAMU, sem checkout).
+ * O quiz não dispensa ninguém: toda resposta leva a agendar a consulta online
+ * (decisão do Dr. Roberto, 20/12/2026). Quem marca sintoma novo ou piora
+ * também agenda, mas vê antes o aviso de emergência (SAMU 192).
  *
  * Regras fixas do site (CLAUDE.md): não renovar controle especial nem
  * antibiótico. Quem usa esses remédios ainda pode agendar, mas a página avisa
@@ -88,5 +88,8 @@ export const avaliar = (r: Respostas): Resultado | null => {
   return { tipo: "renovacao", ressalva: r.tipo === "outro_continuo" };
 };
 
-/** Todo resultado, menos urgência, segue para agendar a consulta. */
-export const levaAoAgendamento = (r: Resultado) => r.tipo !== "urgencia";
+/** Todo resultado segue para agendar a consulta. */
+export const levaAoAgendamento = (_r: Resultado) => true;
+
+/** Resultado que mostra o aviso de emergência (SAMU 192) antes do agendamento. */
+export const mostraAvisoEmergencia = (r: Resultado) => r.tipo === "urgencia";

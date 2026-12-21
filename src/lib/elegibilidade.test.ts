@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avaliar, levaAoAgendamento, proximaPergunta } from "./elegibilidade";
+import { avaliar, levaAoAgendamento, mostraAvisoEmergencia, proximaPergunta } from "./elegibilidade";
 
 describe("proximaPergunta", () => {
   it("pula a pergunta do tipo de remédio para quem ainda não toma", () => {
@@ -33,10 +33,11 @@ describe("avaliar", () => {
     });
   });
 
-  it("sintoma novo nunca vai para o pagamento", () => {
+  it("sintoma novo também agenda, com aviso de emergência", () => {
     const r = avaliar({ uso: "primeira_vez", sintomas: "sim" });
     expect(r).toEqual({ tipo: "urgencia" });
-    expect(levaAoAgendamento(r!)).toBe(false);
+    expect(levaAoAgendamento(r!)).toBe(true);
+    expect(mostraAvisoEmergencia(r!)).toBe(true);
     expect(avaliar({ uso: "ja_uso", tipo: "pressao", sintomas: "sim" })).toEqual({ tipo: "urgencia" });
   });
 
