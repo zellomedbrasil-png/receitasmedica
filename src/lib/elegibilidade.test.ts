@@ -9,12 +9,18 @@ describe("proximaPergunta", () => {
     expect(proximaPergunta({ uso: "ja_uso", tipo: "pressao" })).toBe("sintomas");
     expect(proximaPergunta({ uso: "ja_uso", tipo: "pressao", sintomas: "nao" })).toBeNull();
   });
+
+  it("pergunta sobre o humor só para receita branca", () => {
+    expect(proximaPergunta({ uso: "ja_uso", tipo: "receita_branca" })).toBe("humor");
+    expect(proximaPergunta({ uso: "ja_uso", tipo: "receita_branca", humor: "estavel" })).toBe("sintomas");
+    expect(proximaPergunta({ uso: "ja_uso", tipo: "antibiotico" })).toBe("sintomas");
+  });
 });
 
 describe("avaliar", () => {
   it("espera todas as respostas", () => {
     expect(avaliar({ uso: "primeira_vez" })).toBeNull();
-    expect(avaliar({ uso: "ja_uso", tipo: "controlado" })).toBeNull();
+    expect(avaliar({ uso: "ja_uso", tipo: "azul_amarela" })).toBeNull();
   });
 
   it("quem ainda não toma vai para consulta nova, não é dispensado", () => {
@@ -23,14 +29,34 @@ describe("avaliar", () => {
     expect(levaAoAgendamento(r!)).toBe(true);
   });
 
-  it("controle especial e antibiótico seguem para consulta, com aviso", () => {
-    const r = avaliar({ uso: "ja_uso", tipo: "controlado", sintomas: "nao" });
-    expect(r).toEqual({ tipo: "fora_do_escopo", motivo: "controlado" });
-    expect(levaAoAgendamento(r!)).toBe(true);
-    expect(avaliar({ uso: "ja_uso", tipo: "antibiotico", sintomas: "nao" })).toEqual({
-      tipo: "fora_do_escopo",
-      motivo: "antibiotico",
+  it("receita branca (antidepressivo) é avaliada para renovação", () => {
+    expect(avaliar({ uso: "ja_uso", tipo: "receita_branca", humor: "estavel", sintomas: "nao" })).toEqual({
+      tipo: "renovacao",
+      ressalva: false,
     });
+    expect(avaliar({ uso: "ja_uso", tipo: "receita_branca", humor: "piorou", sintomas: "nao" })).toEqual({
+      tipo: "renovacao",
+      ressalva: false,
+      humorPiorou: true,
+    });
+  });
+
+  it("pensamento de se machucar encerra na hora, fora do fluxo comum", () => {
+    const r = avaliar({ uso: "ja_uso", tipo: "receita_branca", humor: "risco" });
+    expect(r).toEqual({ tipo: "apoio_imediato" });
+    expect(levaAoAgendamento(r!)).toBe(false);
+  });
+
+  it("antibiótico é consulta de quadro novo, não renovação", () => {
+    const r = avaliar({ uso: "ja_uso", tipo: "antibiotico", sintomas: "nao" });
+    expect(r).toEqual({ tipo: "antibiotico" });
+    expect(levaAoAgendamento(r!)).toBe(true);
+  });
+
+  it("receita azul ou amarela segue para consulta, com aviso", () => {
+    const r = avaliar({ uso: "ja_uso", tipo: "azul_amarela", sintomas: "nao" });
+    expect(r).toEqual({ tipo: "fora_do_escopo" });
+    expect(levaAoAgendamento(r!)).toBe(true);
   });
 
   it("sintoma novo também agenda, com aviso de emergência", () => {

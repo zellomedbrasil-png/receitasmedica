@@ -6,8 +6,10 @@ import {
   BadgeCheck,
   CalendarCheck,
   CheckCircle2,
+  HeartHandshake,
   HelpCircle,
   MessageCircle,
+  Phone,
   RotateCcw,
   ShieldCheck,
   Siren,
@@ -21,6 +23,7 @@ import {
   Respostas,
   Resultado,
   avaliar,
+  levaAoAgendamento,
   proximaPergunta,
   sequencia,
 } from "@/lib/elegibilidade";
@@ -33,7 +36,14 @@ const NOME_REMEDIO: Record<string, string> = {
   diabetes: "diabetes",
   colesterol: "colesterol",
   tireoide: "tireoide",
+  receita_branca: "depressão, ansiedade ou outro remédio de receita branca",
+  antibiotico: "antibiótico ou infecção",
+  azul_amarela: "remédio de receita azul ou amarela",
 };
+
+const WA_APOIO = waLink(
+  "Preciso de ajuda agora. Fiz o teste no site e marquei que tive pensamentos de me machucar.",
+);
 
 /* ─── Peças visuais ─────────────────────────────────────────────── */
 
@@ -108,10 +118,15 @@ const conteudo = (r: Resultado, respostas: Respostas): ConteudoResultado => {
           </>
         ),
         texto: [
-          nome
-            ? `Remédios para ${nome} estão entre os que o nosso médico avalia para renovação pela telemedicina.`
-            : "O seu tipo de tratamento está entre os que o nosso médico avalia pela telemedicina.",
+          respostas.tipo === "receita_branca"
+            ? "Antidepressivos e outros remédios de receita branca podem ser avaliados para renovação na consulta online, com todo o cuidado que o seu tratamento pede."
+            : nome
+              ? `Remédios para ${nome} estão entre os que o nosso médico avalia para renovação pela telemedicina.`
+              : "O seu tipo de tratamento está entre os que o nosso médico avalia pela telemedicina.",
           ...(r.ressalva ? ["Na consulta, o médico confirma se o seu remédio pode ser renovado online."] : []),
+          ...(r.humorPiorou
+            ? ["Conte ao médico que o seu humor piorou: ele vai avaliar isso com atenção e ajustar o cuidado, se for preciso."]
+            : []),
           "Agende agora e resolva sem fila e sem sair de casa.",
         ],
         nota: "A renovação depende da avaliação do médico na consulta.",
@@ -146,6 +161,23 @@ const conteudo = (r: Resultado, respostas: Respostas): ConteudoResultado => {
         ],
         nota: "A renovação depende da avaliação do médico na consulta.",
       };
+    case "antibiotico":
+      return {
+        Icone: Stethoscope,
+        cor: "text-emerald-500",
+        titulo: (
+          <>
+            Infecção pede avaliação do quadro de agora.{" "}
+            <span className="text-emerald-500">Agende sua consulta online.</span>
+          </>
+        ),
+        texto: [
+          "Antibiótico não se renova: cada infecção é um quadro novo. Na consulta online, o médico pergunta o que você está sentindo, quando começou, se há febre e se você tem alergia a algum remédio.",
+          "Se o antibiótico for indicado, a receita digital chega direto no seu WhatsApp.",
+        ],
+        emergencia: true,
+        nota: "A prescrição depende da avaliação do médico na consulta.",
+      };
     case "fora_do_escopo":
       return {
         Icone: ShieldCheck,
@@ -156,20 +188,26 @@ const conteudo = (r: Resultado, respostas: Respostas): ConteudoResultado => {
             <span className="text-emerald-500">mas você não fica sem atendimento.</span>
           </>
         ),
-        texto:
-          r.motivo === "controlado"
-            ? [
-                "Medicamentos de controle especial não são prescritos no nosso atendimento online.",
-                "Na consulta, o médico avalia e pode renovar seus outros remédios de uso contínuo, como os de pressão, diabetes e colesterol, e orienta o próximo passo do seu tratamento.",
-              ]
-            : [
-                "Antibiótico não é renovado no nosso atendimento online, porque depende da avaliação do quadro atual.",
-                "Na consulta, o médico avalia seus remédios de uso contínuo e orienta o melhor caminho para o seu caso.",
-              ],
-        aviso:
-          r.motivo === "controlado"
-            ? "Importante: nesta consulta não há prescrição de medicamento de controle especial."
-            : "Importante: nesta consulta não há prescrição de antibiótico.",
+        texto: [
+          "Remédios de receita azul ou amarela não são prescritos no nosso atendimento online.",
+          "Na consulta, o médico avalia e pode renovar seus outros remédios de uso contínuo, como os de pressão, diabetes, colesterol e antidepressivos de receita branca, e orienta o próximo passo do seu tratamento.",
+        ],
+        aviso: "Importante: nesta consulta não há prescrição de remédio de receita azul (B) ou amarela (A).",
+      };
+    case "apoio_imediato":
+      return {
+        Icone: HeartHandshake,
+        cor: "text-emerald-500",
+        titulo: (
+          <>
+            Obrigado por contar. <span className="text-emerald-500">Sua segurança vem primeiro.</span>
+          </>
+        ),
+        texto: [
+          "Você não precisa passar por isso sem apoio. Se estiver pensando em se machucar, ligue agora para o CVV no 188, que atende 24 horas por dia, ou para o SAMU no 192.",
+          "Se você estiver em perigo agora, vá ao pronto atendimento mais próximo ou peça a alguém de confiança para ficar com você.",
+          "Você também pode falar agora com a nossa equipe pelo WhatsApp.",
+        ],
       };
     case "urgencia":
       return {
@@ -208,6 +246,35 @@ const AvisoEmergencia = () => (
   </p>
 );
 
+const ApoioImediato = () => (
+  <div className="mt-8 grid gap-3 sm:grid-cols-2">
+    <a
+      href="tel:188"
+      className="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-6 py-4 text-base font-bold text-[#0F1115]"
+    >
+      <Phone className="h-5 w-5" aria-hidden="true" />
+      Ligar para o CVV 188
+    </a>
+    <a
+      href="tel:192"
+      className="inline-flex items-center justify-center gap-2 rounded-2xl border-[1.5px] border-red-400/50 bg-red-400/10 px-6 py-4 text-base font-bold text-red-200"
+    >
+      <Siren className="h-5 w-5" aria-hidden="true" />
+      Ligar para o SAMU 192
+    </a>
+    <a
+      href={WA_APOIO}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={() => track("quiz_apoio_whatsapp")}
+      className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.04] px-6 py-4 text-base font-semibold text-white sm:col-span-2"
+    >
+      <MessageCircle className="h-5 w-5 text-emerald-500" aria-hidden="true" />
+      Falar agora com a equipe no WhatsApp
+    </a>
+  </div>
+);
+
 const TelaResultado = ({
   resultado,
   respostas,
@@ -234,11 +301,17 @@ const TelaResultado = ({
       {aviso && <Aviso>{aviso}</Aviso>}
       {emergencia && <AvisoEmergencia />}
 
-      <PassosAtendimento />
-      <div className="mt-8">
-        <BotaoAgendar onClick={agendar} />
-      </div>
-      <LinkWhatsApp local={`quiz_${resultado.tipo}_whatsapp`} />
+      {levaAoAgendamento(resultado) ? (
+        <>
+          <PassosAtendimento />
+          <div className="mt-8">
+            <BotaoAgendar onClick={agendar} />
+          </div>
+          <LinkWhatsApp local="quiz_resultado_whatsapp" />
+        </>
+      ) : (
+        <ApoioImediato />
+      )}
 
       {nota && <p className="mt-6 text-xs text-white/40">{nota}</p>}
       <button
@@ -283,8 +356,10 @@ const TelaCadastro = ({
     renovacao: "renovar minha receita",
     duvida: "renovar minha receita (não sei o nome do remédio)",
     consulta_nova: "começar um tratamento (ainda não tomo o remédio)",
-    fora_do_escopo: "avaliar meus remédios (uso remédio controlado ou antibiótico)",
+    antibiotico: "avaliar uma infecção (antibiótico)",
+    fora_do_escopo: "avaliar meus remédios (uso remédio de receita azul ou amarela)",
     urgencia: "avaliar um sintoma novo",
+    apoio_imediato: "falar com a equipe agora",
   };
   const aviso = resultado.tipo === "fora_do_escopo" ? conteudo(resultado, respostas).aviso : undefined;
 
@@ -295,7 +370,7 @@ const TelaCadastro = ({
     if (digitos.length < 10) return setErro("Digite o seu WhatsApp com DDD.");
     setErro("");
     setEnviando(true);
-    track("quiz_cadastro", { resultado: resultado.tipo });
+    track("quiz_cadastro");
 
     const envio = fetch(LEAD_ENDPOINT, {
       method: "POST",
@@ -311,11 +386,12 @@ const TelaCadastro = ({
     }).catch(() => undefined);
     // Não segura o paciente mais de 1,5 s se o envio demorar.
     await Promise.race([envio, new Promise((r) => setTimeout(r, 1500))]);
-    track("quiz_whatsapp", { resultado: resultado.tipo });
+    track("quiz_whatsapp");
     const remedio = NOME_REMEDIO[respostas.tipo ?? ""];
     const mensagem = [
       `Olá! Fiz o teste no site e quero agendar uma consulta online para ${motivoConsulta[resultado.tipo]}.`,
       remedio ? `Remédio: ${remedio}.` : "",
+      respostas.humor === "piorou" ? "Meu humor piorou nas últimas semanas." : "",
       `Nome: ${nome.trim()}`,
       `WhatsApp: ${telefone}`,
     ]
@@ -378,7 +454,7 @@ const TelaCadastro = ({
       </label>
 
       {aviso && <Aviso>{aviso}</Aviso>}
-      {resultado.tipo === "urgencia" && <AvisoEmergencia />}
+      {(resultado.tipo === "urgencia" || resultado.tipo === "antibiotico") && <AvisoEmergencia />}
 
       {erro && (
         <p className="mt-4 text-sm font-semibold text-red-400" role="alert">
@@ -441,13 +517,15 @@ export default function Quiz() {
     if (!atual) return;
     interagiu.current = true;
     if (atual === "uso") track("quiz_inicio");
-    // Mudar a primeira resposta muda o caminho: limpa o que vem depois.
-    const novas: Respostas = atual === "uso" ? { uso: valor } : { ...respostas, [atual]: valor };
+    // Uma resposta pode mudar o caminho: limpa tudo o que vem depois dela.
+    const novas: Respostas = {};
+    for (const id of seq.slice(0, indice)) novas[id] = respostas[id];
+    novas[atual] = valor;
     setRespostas(novas);
     const r = avaliar(novas);
     if (r) {
       setEtapa("resultado");
-      track("quiz_resultado", { resultado: r.tipo, motivo: "motivo" in r ? r.motivo : undefined });
+      track("quiz_resultado");
     }
   };
 
@@ -469,7 +547,7 @@ export default function Quiz() {
 
   const agendar = () => {
     interagiu.current = true;
-    track("quiz_agendar", { resultado: resultado?.tipo });
+    track("quiz_agendar");
     setEtapa("cadastro");
   };
 

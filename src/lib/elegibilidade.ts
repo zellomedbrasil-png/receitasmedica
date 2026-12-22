@@ -5,14 +5,20 @@
  * (decisão do Dr. Roberto, 20/12/2026). Quem marca sintoma novo ou piora
  * também agenda, mas vê antes o aviso de emergência (SAMU 192).
  *
- * Regras fixas do site (CLAUDE.md): não renovar controle especial nem
- * antibiótico. Quem usa esses remédios ainda pode agendar, mas a página avisa
- * antes do pagamento que eles não são prescritos no atendimento online.
+ * Regra de remédios do Dr. Roberto (22/12/2026), que substitui a anterior:
+ * - PODE, sempre com avaliação na consulta e sem prometer receita:
+ *   antidepressivos e outros controlados de receita branca, e antibióticos.
+ *   Antibiótico é avaliação de quadro novo, não renovação.
+ * - NÃO PODE: receita azul (B) e amarela (A). Quem usa ainda pode agendar,
+ *   com aviso antes do cadastro de que esses remédios não são prescritos.
+ * Para receita branca (antidepressivo), o quiz pergunta sobre humor e
+ * pensamentos de se machucar; se houver, mostra CVV 188 e SAMU 192 e leva
+ * direto à equipe no WhatsApp, fora do fluxo comum.
  */
 
 export type Resposta = string;
 
-export type PerguntaId = "uso" | "tipo" | "sintomas";
+export type PerguntaId = "uso" | "tipo" | "humor" | "sintomas";
 
 export type Pergunta = {
   id: PerguntaId;
@@ -33,20 +39,33 @@ export const PERGUNTAS: Record<PerguntaId, Pergunta> = {
   tipo: {
     id: "tipo",
     texto: "Para que serve o seu remédio?",
-    dica: "Se a caixa tem tarja preta ou a frase “só pode ser vendido com retenção da receita”, marque a opção de receita especial ou antibiótico.",
+    dica: "Receita azul ou amarela é a notificação colorida que fica retida na farmácia. Antidepressivos costumam usar receita branca em duas vias.",
     opcoes: [
       { valor: "pressao", rotulo: "Pressão alta" },
       { valor: "diabetes", rotulo: "Diabetes" },
       { valor: "colesterol", rotulo: "Colesterol" },
       { valor: "tireoide", rotulo: "Tireoide" },
+      {
+        valor: "receita_branca",
+        rotulo: "Depressão, ansiedade ou outro remédio de receita branca em duas vias (como antidepressivos)",
+      },
       { valor: "outro_continuo", rotulo: "Outro remédio de uso contínuo" },
       { valor: "antibiotico", rotulo: "Antibiótico ou remédio para infecção" },
       {
-        valor: "controlado",
-        rotulo:
-          "Remédio de receita especial (amarela, azul ou branca em duas vias), como calmantes, remédios para dormir, alguns antidepressivos ou anticonvulsivantes",
+        valor: "azul_amarela",
+        rotulo: "Remédio de receita azul ou amarela (como alguns calmantes, remédios para dormir ou para dor forte)",
       },
       { valor: "nao_sei", rotulo: "Não sei" },
+    ],
+  },
+  humor: {
+    id: "humor",
+    texto: "Nas últimas semanas, como está o seu humor?",
+    dica: "Essa pergunta ajuda o médico a cuidar de você com segurança.",
+    opcoes: [
+      { valor: "estavel", rotulo: "Estável, como de costume" },
+      { valor: "piorou", rotulo: "Piorou, mas sem pensamentos de me machucar" },
+      { valor: "risco", rotulo: "Tive pensamentos de me machucar ou de não querer viver" },
     ],
   },
   sintomas: {
@@ -63,33 +82,49 @@ export const PERGUNTAS: Record<PerguntaId, Pergunta> = {
 export type Respostas = Partial<Record<PerguntaId, Resposta>>;
 
 /** Sequência de perguntas para as respostas dadas até agora. */
-export const sequencia = (r: Respostas): PerguntaId[] =>
-  r.uso === "primeira_vez" ? ["uso", "sintomas"] : ["uso", "tipo", "sintomas"];
+export const sequencia = (r: Respostas): PerguntaId[] => {
+  if (r.uso === "primeira_vez") return ["uso", "sintomas"];
+  if (r.tipo === "receita_branca") return ["uso", "tipo", "humor", "sintomas"];
+  return ["uso", "tipo", "sintomas"];
+};
 
 /** Próxima pergunta sem resposta, ou `null` quando o teste terminou. */
 export const proximaPergunta = (r: Respostas): PerguntaId | null =>
   sequencia(r).find((id) => !r[id]) ?? null;
 
 export type Resultado =
-  | { tipo: "renovacao"; ressalva: boolean }
+  | { tipo: "renovacao"; ressalva: boolean; humorPiorou?: boolean }
   | { tipo: "consulta_nova" }
+  | { tipo: "antibiotico" }
   | { tipo: "duvida" }
-  | { tipo: "fora_do_escopo"; motivo: "controlado" | "antibiotico" }
-  | { tipo: "urgencia" };
+  | { tipo: "fora_do_escopo" }
+  | { tipo: "urgencia" }
+  | { tipo: "apoio_imediato" };
 
-/** Resultado final. `null` enquanto faltar resposta. */
+/**
+ * Resultado. `null` enquanto faltar resposta. Pensamento de se machucar
+ * encerra o teste na hora, sem esperar as outras perguntas.
+ */
 export const avaliar = (r: Respostas): Resultado | null => {
+  if (r.humor === "risco") return { tipo: "apoio_imediato" };
   if (proximaPergunta(r)) return null;
   if (r.sintomas === "sim") return { tipo: "urgencia" };
   if (r.uso === "primeira_vez") return { tipo: "consulta_nova" };
-  if (r.tipo === "controlado" || r.tipo === "antibiotico")
-    return { tipo: "fora_do_escopo", motivo: r.tipo };
+  if (r.tipo === "antibiotico") return { tipo: "antibiotico" };
+  if (r.tipo === "azul_amarela") return { tipo: "fora_do_escopo" };
   if (r.tipo === "nao_sei") return { tipo: "duvida" };
-  return { tipo: "renovacao", ressalva: r.tipo === "outro_continuo" };
+  return {
+    tipo: "renovacao",
+    ressalva: r.tipo === "outro_continuo",
+    ...(r.humor === "piorou" ? { humorPiorou: true } : {}),
+  };
 };
 
-/** Todo resultado segue para agendar a consulta. */
-export const levaAoAgendamento = (_r: Resultado) => true;
+/**
+ * Todo resultado segue para agendar a consulta, menos pensamento de se
+ * machucar, que vai direto ao CVV 188, ao SAMU 192 e à equipe no WhatsApp.
+ */
+export const levaAoAgendamento = (r: Resultado) => r.tipo !== "apoio_imediato";
 
 /** Resultado que mostra o aviso de emergência (SAMU 192) antes do agendamento. */
 export const mostraAvisoEmergencia = (r: Resultado) => r.tipo === "urgencia";
