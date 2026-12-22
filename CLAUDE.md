@@ -20,13 +20,13 @@ Este repositório é só o código. Estratégia, marca, COPs e especificação d
 | `/quiz` | `src/pages/Quiz.tsx` | quiz de elegibilidade; regras em `src/lib/elegibilidade.ts` |
 | `/fralda` | `src/pages/Fralda.tsx` | laudo de fralda (negócio Fralda-Geriatrica) |
 | `/funil` | `src/pages/Funil.tsx` | funil da fralda (negócio Fralda-Geriatrica) |
-| `/ebook` | `src/pages/Ebook.tsx` | e-book |
+| `/ebook` | `src/pages/Ebook.tsx` | venda do e-book; preço e link de compra em `src/lib/ebook.ts` |
 | `/membros` | `src/pages/Membros.tsx` | noindex |
 | `/privacidade`, `/termos`, `/reembolso` | `src/pages/Legal.tsx` | texto do dono em `src/content/*.md`, palavra por palavra; ao mudar, atualizar a data da versão |
 
 `/pagamento`, `/v1` e `/v-b` saíram do ar em 22/12/2026 e redirecionam para `/` (`vercel.json`).
 
-`/ebook`, `/fralda` e `/funil` estão com a venda suspensa desde 22/12/2026: o código e as rotas continuam aqui, mas o `vercel.json` redireciona para `/`. Para religar, apagar as três linhas de `redirects` e devolver `/ebook` e `/fralda` ao `public/sitemap.xml` e ao `public/llms.txt`. `/membros` continua no ar para quem já comprou.
+`/fralda` e `/funil` estão com a venda suspensa desde 22/12/2026: o código e as rotas continuam aqui, mas o `vercel.json` redireciona para `/`. Para religar, apagar as duas linhas de `redirects` e devolver `/fralda` ao `public/sitemap.xml` e ao `public/llms.txt`. `/membros` continua no ar para quem já comprou.
 
 Tags de medição e anúncio (GTM) só carregam com consentimento: `src/lib/consentimento.ts`. Não recolocar o GTM no `index.html`. No app do paciente (`/app` e `app.receitas.site`) elas nunca carregam e o aviso não aparece; link do site para o app deve ser `<a href>`, não `<Link>`.
 

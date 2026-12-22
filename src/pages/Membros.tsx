@@ -20,7 +20,7 @@ const SR = ({ children, className, delay = 0 }: { children: React.ReactNode; cla
 const chapters = [
   { num: 1, title: "A Anatomia da Receita Médica", desc: "Por que a forma como seu médico escreve a receita determina quanto você paga." },
   { num: 2, title: "Direitos Ocultos", desc: "Os benefícios que existem por lei e que ninguém te oferece." },
-  { num: 3, title: "Farmácia Popular", desc: "A lista completa do que é gratuito ou tem até 90% de desconto pago pelo governo." },
+  { num: 3, title: "Farmácia Popular", desc: "O que o programa oferece de graça e o que levar para retirar." },
   { num: 4, title: "PBMs e Descontos Privados", desc: "Como ativar os descontos dos laboratórios direto no balcão." },
   { num: 5, title: "Estratégias de Balcão", desc: "As frases exatas para nunca mais cair na empurroterapia." },
   { num: 6, title: "Riscos Reais", desc: "Como identificar remédios falsos e por que o \"barato da internet\" pode te custar a vida." },
@@ -29,7 +29,7 @@ const chapters = [
 
 const readingOrder = [
   { icon: "3", label: "Comece pelo Capítulo 3 — Farmácia Popular", desc: "É o capítulo que gera economia mais rápida. Em 10 minutos de leitura, você pode descobrir que já tem direito a remédios 100% gratuitos que está pagando hoje." },
-  { icon: "4", label: "Depois leia o Capítulo 4 — PBMs e o Segredo dos Laboratórios", desc: "Esse é o capítulo que vale o e-book inteiro. Os descontos de 25% a 60% que você vai aprender a ativar pagam o investimento na primeira ida à farmácia." },
+  { icon: "4", label: "Depois leia o Capítulo 4 — PBMs e o Segredo dos Laboratórios", desc: "Esse é o capítulo que vale o e-book inteiro. Nele você aprende a encontrar e ativar os descontos dos laboratórios." },
   { icon: "1–2", label: "Em seguida, leia os Capítulos 1 e 2", desc: "A Anatomia da Receita e os Direitos Ocultos. São o alicerce — sem eles, os outros capítulos perdem força." },
   { icon: "5–7", label: "Por último, Capítulos 5, 6 e 7", desc: "Táticas de balcão, riscos do mercado paralelo e o plano de ação final." },
 ];
@@ -382,7 +382,7 @@ const Membros = () => {
                     <h4 className="text-[12px] uppercase tracking-[0.15em] mb-3 font-medium" style={{ color: "rgba(255,255,255,0.45)" }}>Consulta Avulsa</h4>
                     <p className="text-4xl font-bold leading-none mb-1" style={{ color: "white" }}>R$39</p>
                     <p className="text-[13px] mb-4" style={{ color: "rgba(255,255,255,0.4)" }}>Pagamento único</p>
-                    <p className="text-[14px] leading-snug" style={{ color: "rgba(255,255,255,0.6)" }}>Ideal pra quem precisa renovar a receita uma vez. Uma consulta, uma receita, problema resolvido.</p>
+                    <p className="text-[14px] leading-snug" style={{ color: "rgba(255,255,255,0.6)" }}>Ideal pra quem precisa renovar a receita uma vez. Uma teleconsulta, com receita se o médico considerar seguro e indicado.</p>
                   </div>
                   <div
                     className="flex-1 rounded-2xl p-6 relative"
@@ -438,7 +438,7 @@ const Membros = () => {
             <SR delay={0.05}>
               <div className="space-y-5 text-[17px] leading-relaxed mb-10" style={{ color: "rgba(255,255,255,0.65)" }}>
                 <p>
-                  Eu poderia ter cobrado muito mais por este e-book. O conteúdo aqui economiza, em média, mais de R$1.500 por ano para um paciente com uso contínuo de medicamentos. Mas o preço foi proposital: eu quero que ele chegue na mão de quem precisa, não só de quem pode.
+                  O preço deste e-book foi proposital: eu quero que ele chegue na mão de quem precisa, não só de quem pode.
                 </p>
                 <p>
                   O que eu te peço em troca é simples:{" "}
