@@ -5,7 +5,7 @@
 ## Pages
 
 - [Home](/): Renovação de receita médica online por telemedicina, consulta avulsa (R$ 39); assinatura (R$ 29/mês) em breve.
-- [E-book O Código da Farmácia](/ebook): Guia em PDF sobre Farmácia Popular, programas de desconto e preço de remédios (R$ 19).
+- [E-book O Código da Farmácia](/ebook): Guia em PDF sobre Farmácia Popular, programas de desconto e preço de remédios (R$ 19 no lançamento, até 31/12/2026; R$ 97 depois).
 - [Política de Privacidade](/privacidade)
 - [Termos de Uso](/termos)
 - [Política de Reembolso](/reembolso)

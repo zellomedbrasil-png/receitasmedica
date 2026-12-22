@@ -1,13 +1,18 @@
 import { waLink } from "@/lib/receitas";
 
-/** Preço do e-book: um lugar só para a página, o botão e o Google. */
-export const PRECO_EBOOK = 19;
-export const PRECO_EBOOK_TEXTO = `R$ ${PRECO_EBOOK}`;
-
 /**
- * Link de compra. Enquanto não houver checkout do e-book, a venda é pelo
- * WhatsApp, como os outros fechamentos do site. Ao trocar por um checkout,
- * rever em Ebook.tsx os textos que dizem que o pagamento e a entrega são pelo
- * WhatsApp.
+ * Oferta de lançamento aprovada pelo Dr. Roberto em 22/12/2026: R$ 19 até
+ * 31/12/2026 às 23h59 (Brasília) e R$ 97 depois. A página troca o preço
+ * sozinha. Não prorrogar o prazo sem decisão dele: o contador é uma promessa.
  */
-export const COMPRAR_EBOOK = waLink(`Olá! Quero comprar o e-book O Código da Farmácia por ${PRECO_EBOOK_TEXTO}.`);
+export const FIM_LANCAMENTO = new Date("2027-01-01T00:00:00-03:00").getTime();
+export const PRECO_LANCAMENTO = 19;
+export const PRECO_DEPOIS = 97;
+
+export const emLancamento = (agora = Date.now()) => agora < FIM_LANCAMENTO;
+
+export const precoEbook = (lancamento: boolean) => (lancamento ? PRECO_LANCAMENTO : PRECO_DEPOIS);
+
+/** Compra pelo WhatsApp enquanto não houver link de pagamento. */
+export const comprarEbook = (lancamento: boolean) =>
+  waLink(`Olá! Quero comprar o e-book O Código da Farmácia por R$ ${precoEbook(lancamento)}.`);
