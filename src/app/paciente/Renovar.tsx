@@ -1,21 +1,23 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { AlertTriangle, CheckCircle2, Siren } from "lucide-react";
+import { motion } from "framer-motion";
+import { AlertTriangle, ArrowLeft, CalendarCheck, CheckCircle2, CreditCard, QrCode, Siren } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
-import { PLANO, acoes, reais, useEstado } from "../dados";
-import { Cartao, Titulo } from "../ui";
+import { PLANO, acoes, quandoLongo, reais, useEstado } from "../dados";
+import { r } from "../base";
+import { Cartao, Marca, Opcao, Passos } from "../ui";
+import SeletorHorario from "./SeletorHorario";
 
-const Opcao = ({ ativo, onClick, children }: { ativo: boolean; onClick: () => void; children: React.ReactNode }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className={cn("rounded-xl border px-4 py-3 text-left text-sm font-medium transition", ativo ? "border-emerald-600 bg-emerald-50 text-emerald-900" : "border-slate-200 bg-white text-slate-700")}
-  >
-    {children}
-  </button>
+const SimNao = ({ valor, set, sim = "Sim", nao = "Não" }: { valor: boolean | null; set: (v: boolean) => void; sim?: string; nao?: string }) => (
+  <div className="mt-3 grid grid-cols-2 gap-2">
+    <Opcao ativo={valor === false} onClick={() => set(false)}>
+      {nao}
+    </Opcao>
+    <Opcao ativo={valor === true} onClick={() => set(true)}>
+      {sim}
+    </Opcao>
+  </div>
 );
 
 const Renovar = () => {
@@ -23,150 +25,214 @@ const Renovar = () => {
   const nav = useNavigate();
   const p = e.pacientes.find((x) => x.id === e.pacienteLogadoId)!;
   const ass = e.assinaturas.find((a) => a.pacienteId === p.id);
+  const temPlano = ass?.status === "ativa";
+
+  const [passo, setPasso] = useState(0);
   const [sel, setSel] = useState<string[]>(p.medicamentos.map((m) => m.id));
   const [controlado, setControlado] = useState<boolean | null>(null);
   const [sintoma, setSintoma] = useState<boolean | null>(null);
   const [dose, setDose] = useState<boolean | null>(null);
   const [obs, setObs] = useState("");
-  const [horario, setHorario] = useState("Manhã");
-  const [enviado, setEnviado] = useState(false);
+  const [inicio, setInicio] = useState<string | null>(null);
+  const [forma, setForma] = useState<"plano" | "avulsa" | "assinar">(temPlano ? "plano" : "assinar");
+  const [metodo, setMetodo] = useState<"pix" | "cartao">("pix");
+  const [consultaId, setConsultaId] = useState<string | null>(null);
 
-  const pronto = sel.length > 0 && controlado !== null && sintoma !== null && dose !== null;
-
-  if (enviado) {
+  const aberto = e.pedidos.find((x) => x.pacienteId === p.id && x.status === "agendado");
+  if (aberto && !consultaId) {
     return (
-      <Cartao className="mt-6 text-center">
-        <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />
-        <h1 className="mt-3 text-lg font-bold text-slate-900">Pedido enviado</h1>
-        <p className="mt-2 text-sm text-slate-500">
-          A equipe vai marcar a sua teleconsulta e o link do Google Meet aparece em Consultas. A renovação é decidida pelo médico, durante a consulta.
-        </p>
-        <div className="mt-5 flex flex-col gap-2">
-          <Button onClick={() => nav("/app/consultas")}>Ver minhas consultas</Button>
-          <Button variant="outline" onClick={() => nav("/app/assistente")}>
-            Falar com o assistente
-          </Button>
-        </div>
+      <Cartao className="mt-4 text-center">
+        <CalendarCheck className="mx-auto h-12 w-12 text-emerald-500" />
+        <h1 className="mt-3 text-xl font-bold text-slate-900">Você já tem uma consulta marcada</h1>
+        <p className="mt-2 text-slate-500">Para mudar os remédios ou o horário, abra a sala de espera.</p>
+        <Button className="mt-5 h-12 w-full rounded-2xl" onClick={() => nav(r(`/consultas/${aberto.consultaId}`))}>
+          Abrir sala de espera
+        </Button>
       </Cartao>
     );
   }
 
+  if (consultaId) {
+    const c = e.consultas.find((x) => x.id === consultaId);
+    return (
+      <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
+        <Cartao className="mt-4 text-center">
+          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", delay: 0.1 }}>
+            <CheckCircle2 className="mx-auto h-16 w-16 text-emerald-500" />
+          </motion.div>
+          <h1 className="mt-3 text-[1.4em] font-bold text-slate-900">Consulta marcada!</h1>
+          {c && <p className="mt-1 text-lg font-semibold first-letter:uppercase text-emerald-700">{quandoLongo(c.inicio)}</p>}
+          <p className="mt-3 text-[0.95em] text-slate-500">
+            Você recebe um lembrete antes do horário. O link do Google Meet aparece na sala de espera. A renovação é decidida pelo médico, durante a consulta.
+          </p>
+          <div className="mt-6 flex flex-col gap-2">
+            <Button className="h-12 rounded-2xl" onClick={() => nav(r(`/consultas/${consultaId}`))}>
+              Ir para a sala de espera
+            </Button>
+            <Button variant="outline" className="h-12 rounded-2xl" onClick={() => nav(r())}>
+              Voltar ao início
+            </Button>
+          </div>
+        </Cartao>
+      </motion.div>
+    );
+  }
+
+  const podeAvancar = [sel.length > 0, controlado !== null && sintoma !== null && dose !== null, !!inicio, true][passo];
+  const titulos = ["Quais remédios renovar?", "Perguntas de segurança", "Escolha o horário", "Confirmar"];
+
+  const confirmar = () => {
+    if (!inicio) return;
+    if (forma === "assinar") acoes.assinarPlano(p.id, metodo);
+    const id = acoes.criarPedido({
+      pacienteId: p.id,
+      medicamentoIds: sel,
+      triagem: { controladoOuAntibiotico: !!controlado, sintomaNovo: !!sintoma, mudouDose: !!dose, observacao: obs.trim() },
+      inicio,
+      pagamento: forma === "avulsa" ? "avulsa" : "plano",
+      metodo,
+    });
+    setConsultaId(id);
+  };
+
   return (
-    <div className="space-y-4">
-      <Titulo sub="Escolha os remédios, responda 3 perguntas e a equipe marca a teleconsulta.">Renovar receita</Titulo>
-
-      <Cartao>
-        <p className="mb-3 font-semibold text-slate-900">1. Quais remédios você quer renovar?</p>
-        <div className="space-y-2">
-          {p.medicamentos.map((m) => (
-            <label key={m.id} className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3">
-              <Checkbox
-                checked={sel.includes(m.id)}
-                onCheckedChange={(v) => setSel((s) => (v ? [...s, m.id] : s.filter((x) => x !== m.id)))}
-                className="mt-0.5"
-              />
-              <span>
-                <span className="block text-sm font-semibold text-slate-900">{m.nome}</span>
-                <span className="block text-xs text-slate-500">
-                  {m.posologia} · {m.condicao}
-                </span>
-              </span>
-            </label>
-          ))}
-        </div>
-        <Link to="/app/perfil" className="mt-3 block text-xs text-emerald-700 underline">
-          O remédio não está na lista? Adicione em Perfil.
-        </Link>
-      </Cartao>
-
-      <Cartao>
-        <p className="font-semibold text-slate-900">2. Algum deles é de receita especial ou antibiótico?</p>
-        <p className="mt-1 text-xs text-slate-500">Receita amarela, azul ou branca em duas vias, tarja preta ou “venda sob retenção da receita”.</p>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <Opcao ativo={controlado === false} onClick={() => setControlado(false)}>
-            Não
-          </Opcao>
-          <Opcao ativo={controlado === true} onClick={() => setControlado(true)}>
-            Sim
-          </Opcao>
-        </div>
-        {controlado && (
-          <div className="mt-3 flex gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
-            <AlertTriangle className="h-5 w-5 shrink-0" />
-            Esses não são renovados online. O médico avalia os outros remédios na consulta. Para o controlado ou antibiótico, procure o médico que acompanha você.
-          </div>
+    <div>
+      <div className="mb-4 flex items-center justify-between">
+        {passo === 0 ? (
+          <Link to={r()} className="flex items-center gap-1 text-sm font-medium text-slate-500">
+            <ArrowLeft className="h-4 w-4" /> Início
+          </Link>
+        ) : (
+          <button onClick={() => setPasso(passo - 1)} className="flex items-center gap-1 text-sm font-medium text-slate-500">
+            <ArrowLeft className="h-4 w-4" /> Voltar
+          </button>
         )}
-      </Cartao>
+        <span className="text-xs font-semibold text-slate-400">Etapa {passo + 1} de 4</span>
+      </div>
+      <Passos total={4} atual={passo} />
+      <h1 className="mb-4 text-[1.6em] font-bold leading-tight tracking-tight text-slate-900">{titulos[passo]}</h1>
 
-      <Cartao>
-        <p className="font-semibold text-slate-900">3. Está com algum sintoma novo ou piora recente?</p>
-        <p className="mt-1 text-xs text-slate-500">Dor no peito, falta de ar, desmaio, pressão ou glicemia muito alteradas.</p>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <Opcao ativo={sintoma === false} onClick={() => setSintoma(false)}>
-            Não, estou como sempre
-          </Opcao>
-          <Opcao ativo={sintoma === true} onClick={() => setSintoma(true)}>
-            Sim
-          </Opcao>
-        </div>
-        {sintoma && (
-          <div className="mt-3 flex gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-800">
-            <Siren className="h-5 w-5 shrink-0" />
-            <span>
-              Se for dor no peito, falta de ar, desmaio ou fraqueza de um lado do corpo, ligue agora para o <strong>SAMU (192)</strong> ou vá ao pronto-socorro. Se não for urgente, siga com o pedido e conte ao médico na consulta.
-            </span>
-          </div>
+      <motion.div key={passo} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }} className="space-y-3">
+        {passo === 0 && (
+          <>
+            {p.medicamentos.map((m) => {
+              const ativo = sel.includes(m.id);
+              return (
+                <Opcao key={m.id} ativo={ativo} onClick={() => setSel((s) => (ativo ? s.filter((x) => x !== m.id) : [...s, m.id]))} className="flex w-full items-start gap-3">
+                  <Marca ativo={ativo} />
+                  <span>
+                    <span className="block text-slate-900">{m.nome}</span>
+                    <span className="block text-sm font-normal text-slate-500">
+                      {m.posologia} · {m.condicao}
+                    </span>
+                  </span>
+                </Opcao>
+              );
+            })}
+            <Link to={r("/perfil")} className="block pt-1 text-sm font-medium text-emerald-700 underline">
+              Falta algum remédio? Adicione no Perfil.
+            </Link>
+          </>
         )}
-      </Cartao>
 
-      <Cartao>
-        <p className="font-semibold text-slate-900">4. Algum médico mudou a dose desde a última receita?</p>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <Opcao ativo={dose === false} onClick={() => setDose(false)}>
-            Não
-          </Opcao>
-          <Opcao ativo={dose === true} onClick={() => setDose(true)}>
-            Sim
-          </Opcao>
-        </div>
-        <Textarea className="mt-3" placeholder="Quer contar algo para o médico? (opcional)" value={obs} onChange={(ev) => setObs(ev.target.value)} />
-      </Cartao>
+        {passo === 1 && (
+          <>
+            <Cartao>
+              <p className="font-semibold text-slate-900">Algum é de receita especial ou antibiótico?</p>
+              <p className="mt-1 text-sm text-slate-500">Receita amarela, azul ou branca em duas vias, tarja preta ou “venda sob retenção da receita”.</p>
+              <SimNao valor={controlado} set={setControlado} />
+              {controlado && (
+                <div className="mt-3 flex gap-2 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">
+                  <AlertTriangle className="h-5 w-5 shrink-0" />
+                  Esses não são renovados online. O médico avalia os outros na consulta. Para o controlado ou antibiótico, procure o médico que acompanha você.
+                </div>
+              )}
+            </Cartao>
+            <Cartao>
+              <p className="font-semibold text-slate-900">Está com algum sintoma novo ou piora recente?</p>
+              <p className="mt-1 text-sm text-slate-500">Dor no peito, falta de ar, desmaio, pressão ou glicemia muito alteradas.</p>
+              <SimNao valor={sintoma} set={setSintoma} nao="Não, estou bem" />
+              {sintoma && (
+                <div className="mt-3 flex gap-2 rounded-2xl bg-red-50 p-3 text-sm text-red-800">
+                  <Siren className="h-5 w-5 shrink-0" />
+                  <span>
+                    Se for dor no peito, falta de ar, desmaio ou fraqueza de um lado do corpo, ligue agora para o <strong>SAMU (192)</strong>. Se não for urgente, siga e conte ao médico na consulta.
+                  </span>
+                </div>
+              )}
+            </Cartao>
+            <Cartao>
+              <p className="font-semibold text-slate-900">Algum médico mudou a dose desde a última receita?</p>
+              <SimNao valor={dose} set={setDose} />
+              <Textarea className="mt-3 rounded-xl text-base" placeholder="Quer contar algo para o médico? (opcional)" value={obs} onChange={(ev) => setObs(ev.target.value)} />
+            </Cartao>
+          </>
+        )}
 
-      <Cartao>
-        <p className="font-semibold text-slate-900">Melhor horário para a teleconsulta</p>
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          {["Manhã", "Tarde", "Noite"].map((h) => (
-            <Opcao key={h} ativo={horario === h} onClick={() => setHorario(h)}>
-              {h}
-            </Opcao>
-          ))}
-        </div>
-      </Cartao>
+        {passo === 2 && (
+          <Cartao>
+            <SeletorHorario valor={inicio} onChange={setInicio} />
+          </Cartao>
+        )}
 
-      <Cartao className="bg-slate-50">
-        <p className="text-sm text-slate-600">
-          {ass?.status === "ativa"
-            ? "Incluído no seu plano mensal."
-            : `Consulta avulsa: ${reais(PLANO.avulsa)}. Ou assine o plano mensal por ${reais(PLANO.valor)}.`}
-        </p>
-      </Cartao>
+        {passo === 3 && inicio && (
+          <>
+            <Cartao>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Teleconsulta</p>
+              <p className="mt-1 text-lg font-bold first-letter:uppercase text-slate-900">{quandoLongo(inicio)}</p>
+              <p className="text-sm text-slate-500">Pelo Google Meet · cerca de 15 minutos</p>
+              <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-400">Remédios</p>
+              <p className="text-sm text-slate-700">
+                {p.medicamentos
+                  .filter((m) => sel.includes(m.id))
+                  .map((m) => m.nome)
+                  .join(" · ")}
+              </p>
+            </Cartao>
 
-      <Button
-        className="h-12 w-full text-base"
-        disabled={!pronto}
-        onClick={() => {
-          acoes.criarPedido({
-            pacienteId: p.id,
-            tipo: "renovacao",
-            medicamentoIds: sel,
-            triagem: { sintomaNovo: !!sintoma, mudouDose: !!dose, observacao: [controlado ? "Paciente marcou que usa controlado/antibiótico." : "", obs].filter(Boolean).join(" ") },
-            preferenciaHorario: horario,
-          });
-          setEnviado(true);
-        }}
-      >
-        Enviar pedido de renovação
-      </Button>
+            {temPlano ? (
+              <Cartao className="border-emerald-200 bg-emerald-50/60">
+                <p className="font-semibold text-emerald-900">Incluído no seu plano mensal</p>
+                <p className="text-sm text-emerald-800">Nada a pagar agora.</p>
+              </Cartao>
+            ) : (
+              <>
+                <Opcao ativo={forma === "assinar"} onClick={() => setForma("assinar")} className="w-full">
+                  <span className="flex items-center justify-between">
+                    <span>Plano mensal</span>
+                    <span>
+                      {reais(PLANO.valor)}
+                      <span className="text-sm font-normal">/mês</span>
+                    </span>
+                  </span>
+                  <span className="block text-sm font-normal text-slate-500">Cancele quando quiser, direto no app.</span>
+                </Opcao>
+                <Opcao ativo={forma === "avulsa"} onClick={() => setForma("avulsa")} className="w-full">
+                  <span className="flex items-center justify-between">
+                    <span>Só esta consulta</span>
+                    <span>{reais(PLANO.avulsa)}</span>
+                  </span>
+                </Opcao>
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <Opcao ativo={metodo === "pix"} onClick={() => setMetodo("pix")} className="flex items-center justify-center gap-2">
+                    <QrCode className="h-4 w-4" /> Pix
+                  </Opcao>
+                  <Opcao ativo={metodo === "cartao"} onClick={() => setMetodo("cartao")} className="flex items-center justify-center gap-2">
+                    <CreditCard className="h-4 w-4" /> Cartão
+                  </Opcao>
+                </div>
+                <p className="text-center text-xs text-slate-400">Demonstração: nenhum pagamento é cobrado.</p>
+              </>
+            )}
+          </>
+        )}
+      </motion.div>
+
+      <div className="sticky bottom-20 mt-6 bg-gradient-to-t from-slate-50 via-slate-50 pt-3">
+        <Button className="h-14 w-full rounded-2xl text-base font-semibold shadow-lg shadow-emerald-600/20" disabled={!podeAvancar} onClick={() => (passo < 3 ? setPasso(passo + 1) : confirmar())}>
+          {passo < 3 ? "Continuar" : temPlano ? "Confirmar consulta" : `Pagar e confirmar · ${reais(forma === "avulsa" ? PLANO.avulsa : PLANO.valor)}`}
+        </Button>
+      </div>
     </div>
   );
 };

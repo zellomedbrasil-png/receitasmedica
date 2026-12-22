@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PLANO, acoes, dataCurta, reais, useEstado } from "../dados";
 import { Cartao, Selo, Titulo } from "../ui";
+import { r } from "../base";
 
 const Assinatura = () => {
   const e = useEstado();
@@ -16,7 +17,7 @@ const Assinatura = () => {
 
   return (
     <div className="space-y-4">
-      <Titulo sub="Veja e altere o seu plano, o cartão e os pagamentos.">Minha assinatura</Titulo>
+      <Titulo voltar={r("/perfil")} sub="Veja e altere o seu plano, o cartão e os pagamentos.">Assinatura</Titulo>
 
       <Cartao className={ativa ? "border-emerald-200" : ""}>
         <div className="flex items-center justify-between">
@@ -86,6 +87,7 @@ const Assinatura = () => {
               <li key={pg.id} className="flex items-center justify-between py-2 text-sm">
                 <span className="text-slate-600">{dataCurta(pg.em)}</span>
                 <span className="text-slate-900">{reais(pg.valor)}</span>
+                <span className="text-xs text-slate-400">{pg.metodo === "pix" ? "Pix" : "Cartão"}</span>
                 <Selo cor={pg.status === "pago" ? "verde" : "amarelo"}>{pg.status === "pago" ? "Pago" : "Pendente"}</Selo>
               </li>
             ))}

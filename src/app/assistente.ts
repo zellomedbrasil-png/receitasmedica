@@ -8,6 +8,7 @@
  * sempre para o 192).
  */
 import type { AcaoChat } from "./dados";
+import { r } from "./base";
 
 export type Resposta = { texto: string; acoes?: AcaoChat[]; paraEquipe?: boolean };
 
@@ -54,6 +55,9 @@ export const responder = (entrada: string): Resposta => {
   if (tem(t, "atendente", "humano", "pessoa", "equipe", "falar com")) {
     return { texto: "Certo, passei a sua mensagem para a equipe. A resposta chega aqui mesmo, em horário comercial.", paraEquipe: true };
   }
+  if (tem(t, "como funciona", "duvida", "ajuda", "preco", "quanto custa", "valor")) {
+    return { texto: "Na tela Ajuda tem as perguntas mais comuns: como funciona, preços, farmácia e segurança dos dados.", acoes: ["ajuda", "humano"] };
+  }
   if (tem(t, "oi", "ola", "bom dia", "boa tarde", "boa noite")) {
     return { texto: "Olá! Como posso ajudar?", acoes: ["renovar", "consultas", "assinatura", "humano"] };
   }
@@ -65,9 +69,10 @@ export const responder = (entrada: string): Resposta => {
 };
 
 export const ROTULO_ACAO: Record<AcaoChat, { rotulo: string; rota: string }> = {
-  renovar: { rotulo: "Renovar receita", rota: "/app/renovar" },
-  consultas: { rotulo: "Minhas consultas", rota: "/app/consultas" },
-  assinatura: { rotulo: "Minha assinatura", rota: "/app/assinatura" },
-  receitas: { rotulo: "Minhas receitas", rota: "/app/receitas" },
+  renovar: { rotulo: "Renovar receita", rota: r("/renovar") },
+  consultas: { rotulo: "Minhas consultas", rota: r("/consultas") },
+  assinatura: { rotulo: "Minha assinatura", rota: r("/assinatura") },
+  receitas: { rotulo: "Minhas receitas", rota: r("/receitas") },
+  ajuda: { rotulo: "Ajuda", rota: r("/ajuda") },
   humano: { rotulo: "Falar com a equipe", rota: "" },
 };
