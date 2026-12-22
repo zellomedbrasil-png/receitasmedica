@@ -1,7 +1,7 @@
 import { waLink } from "@/lib/receitas";
 
 /** Preço do e-book: um lugar só para a página, o botão e o Google. */
-export const PRECO_EBOOK = 29;
+export const PRECO_EBOOK = 19;
 export const PRECO_EBOOK_TEXTO = `R$ ${PRECO_EBOOK}`;
 
 /**
