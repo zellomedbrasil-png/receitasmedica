@@ -11,7 +11,7 @@ Responsável técnico: Dr. Roberto Arcanjo — CRM-CE 26.155
 - Tailwind CSS + shadcn/ui (Radix)
 - React Router (SPA)
 - Framer Motion
-- Google Tag Manager (GTM-5QZF57J6) e Meta Pixel
+- Google Tag Manager (GTM-5QZF57J6 e GTM-TWLN2TMD) e Meta Pixel
 
 ## Rotas
 
