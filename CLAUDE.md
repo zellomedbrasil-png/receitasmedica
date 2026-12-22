@@ -22,7 +22,7 @@ Este repositório é só o código. Estratégia, marca, COPs e especificação d
 | `/funil` | `src/pages/Funil.tsx` | funil da fralda (negócio Fralda-Geriatrica) |
 | `/ebook` | `src/pages/Ebook.tsx` | e-book |
 | `/membros` | `src/pages/Membros.tsx` | noindex |
-| `/privacidade`, `/termos`, `/reembolso` | `src/pages/Legal.tsx` | texto do dono em `src/content/*.md`, palavra por palavra; `MINUTA = true` mantém o aviso, o noindex e a página fora do sitemap até ele aprovar |
+| `/privacidade`, `/termos`, `/reembolso` | `src/pages/Legal.tsx` | texto do dono em `src/content/*.md`, palavra por palavra; ao mudar, atualizar a data da versão |
 
 `/pagamento`, `/v1` e `/v-b` saíram do ar em 22/12/2026 e redirecionam para `/` (`vercel.json`).
 

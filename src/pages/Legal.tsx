@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { LpFooter, LpHeader } from "@/components/lp/LpShell";
 import privacidade from "@/content/privacidade.md?raw";
 import reembolso from "@/content/reembolso.md?raw";
@@ -8,32 +7,14 @@ import { useSeo } from "@/lib/seo";
 
 /*
  * Privacidade, Termos e Reembolso. O texto é do Dr. Roberto e fica em
- * src/content/*.md, palavra por palavra. Trechos entre [colchetes] estão
- * pendentes e aparecem destacados.
- *
- * Enquanto MINUTA for true, a página mostra o aviso de minuta e fica noindex.
- * Quando o Dr. Roberto aprovar: MINUTA = false e incluir as rotas em
- * public/sitemap.xml.
+ * src/content/*.md, palavra por palavra. Mudou o texto: atualizar a data da
+ * versão no fim de termos.md e privacidade.md.
  */
-const MINUTA = true;
-
 const PAGINAS = {
   privacidade: { titulo: "Política de Privacidade", texto: privacidade },
   termos: { titulo: "Termos de Uso", texto: termos },
   reembolso: { titulo: "Política de Reembolso", texto: reembolso },
 };
-
-/** Destaca os trechos pendentes, escritos entre colchetes. */
-const comPendencias = (texto: string): ReactNode[] =>
-  texto.split(/(\[[^\]]+\])/).map((parte, i) =>
-    parte.startsWith("[") ? (
-      <mark key={i} className="rounded bg-amber-400/20 px-1 text-amber-200">
-        {parte}
-      </mark>
-    ) : (
-      parte
-    ),
-  );
 
 const Tabela = ({ linhas }: { linhas: string[] }) => {
   const [cabecalho, ...corpo] = linhas.map((l) =>
@@ -78,11 +59,11 @@ const Bloco = ({ bloco }: { bloco: string }) => {
     return (
       <ul className="list-disc space-y-2 pl-5">
         {linhas.map((l) => (
-          <li key={l}>{comPendencias(l.slice(2))}</li>
+          <li key={l}>{l.slice(2)}</li>
         ))}
       </ul>
     );
-  return <p>{comPendencias(bloco)}</p>;
+  return <p>{bloco}</p>;
 };
 
 export default function Legal({ pagina }: { pagina: keyof typeof PAGINAS }) {
@@ -91,7 +72,6 @@ export default function Legal({ pagina }: { pagina: keyof typeof PAGINAS }) {
     title: `${titulo} | receitas.site`,
     description: `${titulo} do receitas.site.`,
     canonical: `https://receitas.site/${pagina}`,
-    noindex: MINUTA,
   });
 
   return (
@@ -99,11 +79,6 @@ export default function Legal({ pagina }: { pagina: keyof typeof PAGINAS }) {
       <LpHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-16 md:px-8 md:py-24">
         <h1 className="text-balance text-3xl font-extrabold tracking-tighter md:text-5xl">{titulo}</h1>
-        {MINUTA && (
-          <p className="mt-8 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-5 text-sm font-semibold text-amber-100">
-            [PENDENTE: minuta em revisão, ainda sem validade]
-          </p>
-        )}
         <div className="mt-8 space-y-4 leading-relaxed text-white/70">
           {texto
             .trim()

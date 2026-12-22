@@ -5,4 +5,7 @@
 ## Pages
 
 - [Home](/): Renovação de receita médica online por telemedicina, consulta avulsa (R$ 39); assinatura (R$ 29/mês) em breve.
+- [Política de Privacidade](/privacidade)
+- [Termos de Uso](/termos)
+- [Política de Reembolso](/reembolso)
 - [Área de Membros](/membros): Acesso ao e-book e materiais exclusivos para compradores.

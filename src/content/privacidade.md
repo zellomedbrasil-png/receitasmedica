@@ -15,7 +15,7 @@ O pagamento é combinado pelo WhatsApp. Não pedimos dados de cartão pelo aplic
 
 ## 3. Quem tem acesso
 
-O médico que atende acessa seus dados clínicos. A equipe de apoio acessa só o necessário para agenda, suporte e entrega da receita, sob dever de sigilo. Também usamos estes fornecedores, cada um só com os dados necessários à sua função: Vercel (hospedagem), Supabase (banco de dados e acesso), Hostinger (e-mail), Google (videochamada e, com autorização, medição de visitas), WhatsApp (mensagens), Memed e Mevo (receita digital).
+O médico que atende acessa seus dados clínicos. A equipe de apoio acessa só o necessário para agenda, suporte e entrega da receita, sob dever de sigilo. Também usamos estes fornecedores, cada um só com os dados necessários à sua função: Vercel (hospedagem), Supabase (banco de dados e acesso), Hostinger (e-mail), Google (videochamada), Google Ads e Meta (medição e anúncios, só com autorização), WhatsApp (mensagens), Memed e Mevo (receita digital).
 
 Não vendemos dados. Não enviamos dados de saúde a plataformas de anúncio.
 
@@ -45,4 +45,4 @@ Cookies essenciais mantêm o site funcionando. Os de medição e anúncio só s�
 
 ## 10. Mudanças
 
-Mudanças relevantes são avisadas no site ou no aplicativo. Versão de [data de publicação].
+Mudanças relevantes são avisadas no site ou no aplicativo. Versão de 22 de dezembro de 2026.

@@ -48,4 +48,4 @@ A clínica responde pelos serviços que presta, nos termos da lei. A compra do r
 
 Mudanças relevantes nestes termos são avisadas no site ou no aplicativo antes de valer. Aplica-se a lei brasileira, e o consumidor pode acionar a Justiça no foro do seu domicílio.
 
-Versão de [data de publicação].
+Versão de 22 de dezembro de 2026.
