@@ -1,7 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
-    { "source": "/:pagina(pagamento|v1|v-b)", "destination": "/", "permanent": false }
+    { "source": "/pagamento", "destination": "/", "permanent": false },
+    { "source": "/v1", "destination": "/", "permanent": false },
+    { "source": "/v-b", "destination": "/", "permanent": false }
   ],
   "framework": "vite",
   "buildCommand": "npm run build",
