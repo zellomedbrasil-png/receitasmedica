@@ -37,7 +37,7 @@ Você pode pedir confirmação do uso, acesso, correção, cópia, informação 
 
 ## 8. Segurança
 
-Usamos conexão criptografada, controle de acesso por perfil e registro de acessos. Se houver incidente com risco relevante, avisaremos os pacientes afetados e a ANPD.
+Usamos conexão criptografada e controle de acesso por perfil. Se houver incidente com risco relevante, avisaremos os pacientes afetados e a ANPD.
 
 ## 9. Cookies
 
