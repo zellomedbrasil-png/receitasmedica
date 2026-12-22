@@ -583,7 +583,7 @@ const Ebook = () => {
                   <div className="flex flex-col gap-2 w-full">
                     {[
                       { Icon: GraduationCap, label: "Medicina Baseada em Evidências" },
-                      { Icon: Award, label: "Especialista em Saúde Pública" },
+                      { Icon: Award, label: "Médico · CRM-CE 26.155" },
                       { Icon: FileText, label: "receitas.site — Fundador" },
                     ].map(({ Icon, label }) => (
                       <div
