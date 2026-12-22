@@ -4,7 +4,7 @@
 
 ## Pages
 
-- [Home](/): Renovação de receita médica online por telemedicina, planos avulso (R$ 39) e assinatura (R$ 29/mês).
+- [Home](/): Renovação de receita médica online por telemedicina, consulta avulsa (R$ 39); assinatura (R$ 29/mês) em breve.
 - [Fralda Geriátrica](/fralda): Laudo médico online para fralda geriátrica gratuita pelo SUS (R$ 49).
 - [E-book O Código da Farmácia](/ebook): Guia investigativo para pagar menos em remédios usando programas oficiais e PBMs (R$ 29).
 - [Área de Membros](/membros): Acesso ao e-book e materiais exclusivos para compradores.

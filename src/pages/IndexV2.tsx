@@ -4,7 +4,6 @@ import {
   Check,
   X,
   ShieldCheck,
-  Star,
   ClipboardCheck,
   Video,
   MessageCircle,
@@ -108,8 +107,6 @@ function AnimatedNumber({
 /* ─── Constants ───────────────────────────────────────────────────── */
 const WA_LINK =
   "https://wa.me/5585991275429?text=Gostaria%20de%20renovar%20minha%20receita%20m%C3%A9dica.";
-const WA_PLAN =
-  "https://wa.me/5585991275429?text=Gostaria%20de%20assinar%20o%20plano%20mensal%20de%20renova%C3%A7%C3%A3o%20de%20receitas.";
 
 const EMERALD = "hsl(160,84%,39%)";
 const BG = "#0F1115";
@@ -141,39 +138,13 @@ const steps = [
 ];
 
 
-const testimonials = [
-  {
-    name: "Maria Aparecida S.",
-    city: "São Paulo, SP",
-    condition: "Hipertensão arterial",
-    text: "Renovei a receita de pressão em menos de 20 minutos. Processo simples, seguro e a receita chegou pelo WhatsApp.",
-    rating: 5,
-  },
-  {
-    name: "Carlos Eduardo M.",
-    city: "Belo Horizonte, MG",
-    condition: "Colesterol elevado",
-    text: "O médico foi atencioso e explicou tudo. A teleconsulta foi rápida e a receita já veio com QR Code de verificação.",
-    rating: 5,
-  },
-  {
-    name: "Ana Paula R.",
-    city: "Curitiba, PR",
-    condition: "Anticoncepcional oral",
-    text: "Assino o plano mensal há seis meses. Não me preocupo mais com o vencimento da receita do tratamento contínuo.",
-    rating: 5,
-  },
-];
-
 const renovamos = [
   { label: "Hipertensão arterial", category: "Cardiovascular" },
   { label: "Diabetes tipo 2", category: "Metabólica" },
   { label: "Hipotireoidismo", category: "Endócrina" },
-  { label: "Depressão / ansiedade (uso contínuo)", category: "Saúde Mental" },
   { label: "Colesterol elevado", category: "Cardiovascular" },
   { label: "Anticoncepcional oral", category: "Saúde da Mulher" },
   { label: "Asma / DPOC em fase estável", category: "Respiratória" },
-  { label: "Insônia crônica tratada", category: "Neurologia" },
 ];
 
 const naoRenovamos = [
@@ -205,7 +176,7 @@ const securityItems = [
   {
     Icon: Lock,
     title: "Sigilo Médico Absoluto",
-    desc: "Todos os dados clínicos são criptografados e acessados exclusivamente pelo médico responsável pelo atendimento.",
+    desc: "Todos os dados clínicos são criptografados e acessados somente pelo médico responsável e pela equipe autorizada.",
   },
   {
     Icon: ShieldCheck,
@@ -241,7 +212,7 @@ const faqs = [
   },
   {
     q: "Qual o prazo para receber a receita?",
-    a: "Em média 7 minutos após a teleconsulta. O link da receita digital é enviado via WhatsApp ou e-mail assim que o médico finaliza a assinatura eletrônica. O processo completo de triagem até recebimento leva entre 15 e 30 minutos.",
+    a: "Atendimento de segunda a sexta, das 10h às 20h. Se o médico indicar a renovação na teleconsulta, o link da receita digital é enviado via WhatsApp ou e-mail depois da assinatura eletrônica.",
   },
   {
     q: "O serviço substitui o acompanhamento médico regular?",
@@ -249,7 +220,7 @@ const faqs = [
   },
   {
     q: "Quais medicamentos podem ter a receita renovada?",
-    a: "Renovamos receitas de uso contínuo para condições estáveis já diagnosticadas, como hipertensão, diabetes, hipotireoidismo, dislipidemia, depressão e ansiedade (sem substâncias de alto potencial de abuso), anticoncepcionais e asma/DPOC em fase estável, entre outros. A avaliação é individual e cabe ao médico a decisão final.",
+    a: "Renovamos receitas de uso contínuo para condições estáveis já diagnosticadas, como hipertensão, diabetes, hipotireoidismo, dislipidemia, anticoncepcionais e asma/DPOC em fase estável, entre outros. A avaliação é individual e cabe ao médico a decisão final.",
   },
   {
     q: "O que são receitas de controle especial? Posso renovar?",
@@ -260,12 +231,12 @@ const faqs = [
     a: "Se durante a triagem ou a teleconsulta o médico identificar que não é possível renovar sua receita digitalmente, você recebe reembolso integral do valor pago em até 3 dias úteis, sem questionamentos.",
   },
   {
-    q: "O plano de assinatura renova automaticamente?",
-    a: "Sim, a assinatura é renovada mensalmente. Você pode cancelar a qualquer momento, sem multa e sem burocracia, diretamente pelo WhatsApp ou por e-mail.",
+    q: "Já posso contratar o plano de assinatura?",
+    a: "Ainda não. A assinatura mensal de R$ 29 estará disponível em breve. Por enquanto, o atendimento é pela consulta avulsa de R$ 39.",
   },
   {
     q: "Como meus dados de saúde são protegidos?",
-    a: "Seus dados são tratados com criptografia de ponta a ponta e armazenados em servidores seguros. Seguimos rigorosamente a LGPD (Lei 13.709/2018). Suas informações clínicas são confidenciais e acessadas somente pelo médico responsável pelo seu atendimento.",
+    a: "Seus dados são tratados com criptografia de ponta a ponta e armazenados em servidores seguros. Seguimos rigorosamente a LGPD (Lei 13.709/2018). Suas informações clínicas são confidenciais e acessadas somente pelo médico responsável e pela equipe autorizada.",
   },
 ];
 
@@ -361,7 +332,7 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                 style={{ background: EMERALD }}
                 aria-hidden="true"
               />
-              Médicos disponíveis agora
+              Atendimento de segunda a sexta, das 10h às 20h
             </span>
             <span className="hidden sm:inline opacity-40">·</span>
             <span className="hidden sm:inline">CRM ativo verificado</span>
@@ -525,7 +496,7 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                 }}
               >
                 <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                Médicos disponíveis agora · Receita em minutos
+                Atendimento de segunda a sexta, das 10h às 20h
               </div>
             </SR>
 
@@ -679,7 +650,7 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                   }}
                 >
                   <Clock className="w-3.5 h-3.5" />
-                  Processo completo em menos de 1 hora
+                  Atendimento de segunda a sexta, das 10h às 20h
                 </div>
               </div>
             </SR>
@@ -780,97 +751,6 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                       aria-hidden="true"
                     />
                   </motion.article>
-                </SR>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── Prova Social ────────────────────────────────────────── */}
-        <section
-          className="py-24 px-5 md:px-8"
-          style={{ borderTop: `1px solid ${CARD_BORDER}` }}
-          aria-label="Resultados e depoimentos de pacientes"
-        >
-          <div className="max-w-5xl mx-auto">
-            {/* Testimonials Header */}
-            <SR>
-              <div className="text-center mb-14">
-                <p
-                  className="text-xs font-bold uppercase tracking-widest mb-3"
-                  style={{ color: EMERALD }}
-                  aria-hidden="true"
-                >
-                  O que dizem nossos pacientes
-                </p>
-                <h2
-                  className="text-3xl md:text-4xl font-extrabold tracking-tighter"
-                  style={{ color: "white" }}
-                >
-                  Receita resolvida.{" "}
-                  <span style={{ color: EMERALD }}>Tratamento mantido.</span>
-                </h2>
-                <p className="mt-3 text-base max-w-lg mx-auto" style={{ color: TEXT_MUTED }}>
-                  Relatos verificados de pacientes que utilizaram o serviço para continuidade de tratamentos de uso contínuo.
-                </p>
-              </div>
-            </SR>
-            <div className="grid md:grid-cols-3 gap-5">
-              {testimonials.map((t, i) => (
-                <SR key={t.name} delay={i * 0.1}>
-                  <article
-                    className="rounded-2xl p-6 h-full"
-                    style={{
-                      background: CARD_BG,
-                      border: `1px solid ${CARD_BORDER}`,
-                    }}
-                    aria-label={`Depoimento de ${t.name}`}
-                  >
-                    <div
-                      className="flex gap-1 mb-4"
-                      aria-label={`${t.rating} estrelas`}
-                    >
-                      {Array.from({ length: t.rating }).map((_, j) => (
-                        <Star
-                          key={j}
-                          className="w-4 h-4 fill-current"
-                          style={{ color: EMERALD }}
-                          aria-hidden="true"
-                        />
-                      ))}
-                    </div>
-                    <blockquote>
-                      <p
-                        className="text-sm leading-relaxed mb-5"
-                        style={{ color: TEXT_MUTED }}
-                      >
-                        "{t.text}"
-                      </p>
-                    </blockquote>
-                    <footer>
-                      <p
-                        className="text-sm font-semibold"
-                        style={{ color: "white" }}
-                      >
-                        {t.name}
-                      </p>
-                      <p className="text-xs mt-0.5" style={{ color: TEXT_DIM }}>
-                        {t.city}
-                      </p>
-                      {t.condition && (
-                        <span
-                          className="inline-block mt-2 text-xs font-semibold px-2.5 py-1 rounded-full"
-                          style={{
-                            background: "rgba(16,185,129,0.10)",
-                            color: EMERALD,
-                            border: "1px solid rgba(16,185,129,0.20)",
-                          }}
-                        >
-                          {t.condition}
-                        </span>
-                      )}
-                    </footer>
-                  </article>
                 </SR>
               ))}
             </div>
@@ -1193,8 +1073,7 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                 sufixo: "/mês",
                 destaquePreco: <>Equivalente a menos de R$&nbsp;1 por dia</>,
                 itens: assinaturaItems.map(({ icon, text }) => ({ texto: text, Icon: icon })),
-                cta: { texto: <>Assinar Agora — R$&nbsp;29/mês</>, href: WA_PLAN },
-                rodape: "Cancele a qualquer momento · Sem multa",
+                rodape: "Ainda não disponível para contratação",
               }}
               garantia={
                 <>
@@ -1316,8 +1195,8 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                 className="text-base mb-10 leading-relaxed"
                 style={{ color: TEXT_MUTED }}
               >
-                Médico disponível para avaliação agora. Receita digital emitida
-                em minutos e aceita em qualquer farmácia do Brasil.
+                Atendimento de segunda a sexta, das 10h às 20h. Receita digital
+                aceita em qualquer farmácia do Brasil.
               </p>
               <div className="flex justify-center">
                 <a
@@ -1419,9 +1298,9 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                 </p>
                 <ul className="space-y-2.5 text-sm">
                   {[
-                    ["#", "Política de Privacidade"],
-                    ["#", "Termos de Uso"],
-                    ["#", "Política de Reembolso"],
+                    ["/privacidade", "Política de Privacidade"],
+                    ["/termos", "Termos de Uso"],
+                    ["/reembolso", "Política de Reembolso"],
                   ].map(([href, label]) => (
                     <li key={label}>
                       <a

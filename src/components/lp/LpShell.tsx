@@ -103,6 +103,15 @@ export const LpFooter = () => (
           <a href="/quiz" className="transition-colors hover:text-white">
             Teste de elegibilidade
           </a>
+          <a href="/privacidade" className="transition-colors hover:text-white">
+            Privacidade
+          </a>
+          <a href="/termos" className="transition-colors hover:text-white">
+            Termos
+          </a>
+          <a href="/reembolso" className="transition-colors hover:text-white">
+            Reembolso
+          </a>
           {INSTAGRAM_URL && (
             <a
               href={INSTAGRAM_URL}

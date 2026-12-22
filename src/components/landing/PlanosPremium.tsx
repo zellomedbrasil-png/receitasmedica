@@ -9,6 +9,8 @@ import { ArrowRight, Check, Crown, ShieldCheck, type LucideIcon } from "lucide-r
 
 type Icone = LucideIcon;
 
+type Cta = { texto: ReactNode; href: string; onClick?: () => void };
+
 export type Plano = {
   nome: string;
   /** Parte inteira do preço, ex.: "39". */
@@ -19,7 +21,8 @@ export type Plano = {
   /** Selo pequeno abaixo do preço, ex.: "Equivalente a menos de R$ 1 por dia". */
   destaquePreco?: ReactNode;
   itens: { texto: string; Icon?: Icone }[];
-  cta: { texto: ReactNode; href: string; onClick?: () => void };
+  /** Sem cta, o plano aparece como "Em breve", sem botão de contratar. */
+  cta?: Cta;
   rodape: ReactNode;
   /** Selo no canto do cartão comum, ex.: "Pagamento único". */
   etiqueta?: string;
@@ -85,7 +88,7 @@ const Itens = ({ itens, destaque }: { itens: Plano["itens"]; destaque?: boolean 
   </ul>
 );
 
-const Botao = ({ cta, destaque }: { cta: Plano["cta"]; destaque?: boolean }) => {
+const Botao = ({ cta, destaque }: { cta: Cta; destaque?: boolean }) => {
   const externo = cta.href.startsWith("http");
   return (
     <a
@@ -113,10 +116,10 @@ const Botao = ({ cta, destaque }: { cta: Plano["cta"]; destaque?: boolean }) => 
 export const PlanosPremium = ({
   avulsa,
   assinatura,
-  seloRecomendado = "Recomendado",
+  seloRecomendado = assinatura.cta ? "Recomendado" : "Em breve",
   garantia,
 }: {
-  avulsa: Plano;
+  avulsa: Plano & { cta: Cta };
   assinatura: Plano;
   seloRecomendado?: string;
   /** Faixa opcional abaixo dos cartões (ex.: reembolso). */
@@ -139,7 +142,7 @@ export const PlanosPremium = ({
 
     <div className="relative mx-auto grid max-w-[1000px] items-stretch gap-8 md:grid-cols-[1fr_1.08fr] md:gap-6 lg:gap-8">
       {/* Avulsa */}
-      <Revela delay={0.05} className="order-2 h-full md:order-1 md:py-6">
+      <Revela delay={0.05} className={`h-full md:order-1 md:py-6 ${assinatura.cta ? "order-2" : "order-1"}`}>
         <article
           className="relative flex h-full flex-col rounded-[30px] border border-white/[0.08] bg-gradient-to-b from-white/[0.055] to-white/[0.015] p-8 backdrop-blur-sm transition-colors duration-300 hover:border-white/[0.16] md:p-10"
           aria-label={`Plano ${avulsa.nome}: R$ ${avulsa.valor}${avulsa.sufixo}`}
@@ -159,14 +162,14 @@ export const PlanosPremium = ({
           <div className="my-8 h-px bg-gradient-to-r from-white/15 via-white/[0.06] to-transparent" aria-hidden="true" />
           <Itens itens={avulsa.itens} />
           <div className="mt-10">
-            <Botao cta={avulsa.cta} />
+            <Botao cta={avulsa.cta} destaque={!assinatura.cta} />
             <p className="mt-4 text-center text-xs text-white/35">{avulsa.rodape}</p>
           </div>
         </article>
       </Revela>
 
       {/* Assinatura */}
-      <Revela delay={0.15} className="order-1 h-full md:order-2">
+      <Revela delay={0.15} className={`h-full md:order-2 ${assinatura.cta ? "order-1" : "order-2 mt-4 md:mt-0"}`}>
         <div className="relative h-full rounded-[32px] p-[1.5px] shadow-[0_40px_100px_-30px_rgba(16,185,129,0.55)]">
           {/* Borda com luz girando */}
           <div className="absolute inset-0 overflow-hidden rounded-[32px]" aria-hidden="true">
@@ -214,7 +217,13 @@ export const PlanosPremium = ({
               <div className="my-8 h-px bg-gradient-to-r from-emerald-400/50 via-emerald-400/15 to-transparent" aria-hidden="true" />
               <Itens itens={assinatura.itens} destaque />
               <div className="mt-10">
-                <Botao cta={assinatura.cta} destaque />
+                {assinatura.cta ? (
+                  <Botao cta={assinatura.cta} destaque />
+                ) : (
+                  <p className="rounded-2xl border border-dashed border-emerald-400/30 py-[18px] text-center text-[15px] font-bold text-emerald-200/80">
+                    Em breve
+                  </p>
+                )}
                 <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-white/50">
                   <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden="true" />
                   {assinatura.rodape}

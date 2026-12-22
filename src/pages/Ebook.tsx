@@ -1011,10 +1011,15 @@ const Ebook = () => {
               <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.25)" }}>O Código da Farmácia · Publicação oficial</p>
             </div>
             <div className="flex items-center gap-5">
-              {["Termos de Uso", "Privacidade", "Contato"].map((l) => (
+              {[
+                ["Termos de Uso", "/termos"],
+                ["Privacidade", "/privacidade"],
+                ["Reembolso", "/reembolso"],
+                ["Contato", "#"],
+              ].map(([l, href]) => (
                 <a
                   key={l}
-                  href="#"
+                  href={href}
                   className="text-xs hover:opacity-60 transition-opacity"
                   style={{ color: "rgba(255,255,255,0.30)" }}
                 >

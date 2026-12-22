@@ -25,6 +25,9 @@ Este repositório é só o código. Estratégia, marca, COPs e especificação d
 | `/ebook` | `src/pages/Ebook.tsx` | e-book |
 | `/membros` | `src/pages/Membros.tsx` | noindex |
 | `/pagamento` | `src/pages/Pagamento.tsx` | noindex |
+| `/privacidade`, `/termos`, `/reembolso` | `src/pages/Legal.tsx` | texto pendente do dono; noindex e fora do sitemap até o texto entrar |
+
+Tags de medição e anúncio (GTM) só carregam com consentimento: `src/lib/consentimento.ts`. Não recolocar o GTM no `index.html`.
 
 Rota nova: registrar em `src/App.tsx` acima da rota `*`, chamar `useSeo` (`src/lib/seo.ts`) na página e, se for pública, incluir em `public/sitemap.xml`. Variação de teste (v2, v3): `noindex: true` e canonical `https://receitas.site/`.
 

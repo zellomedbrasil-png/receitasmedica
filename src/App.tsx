@@ -14,13 +14,16 @@ import Pagamento from "./pages/Pagamento";
 import LandingV3 from "./pages/LandingV3";
 import Quiz from "./pages/Quiz";
 
+import Legal from "./pages/Legal";
 import NotFound from "./pages/NotFound";
+import AvisoConsentimento from "./components/AvisoConsentimento";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
+      <AvisoConsentimento />
       <Toaster />
       <Sonner />
       <BrowserRouter>
@@ -37,6 +40,9 @@ const App = () => (
           <Route path="/v3" element={<LandingV3 />} />
           <Route path="/v3-video" element={<LandingV3 video />} />
           <Route path="/quiz" element={<Quiz />} />
+          <Route path="/privacidade" element={<Legal pagina="privacidade" />} />
+          <Route path="/termos" element={<Legal pagina="termos" />} />
+          <Route path="/reembolso" element={<Legal pagina="reembolso" />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -111,7 +111,7 @@ const steps = [
     num: "03",
     Icon: MessageCircle,
     title: "Receita no WhatsApp",
-    desc: "Receita digital com assinatura ICP-Brasil em até 1 hora. Válida em qualquer farmácia do Brasil.",
+    desc: "Receita digital com assinatura ICP-Brasil. Válida em qualquer farmácia do Brasil.",
   },
 ];
 
@@ -122,7 +122,6 @@ const renovamos = [
   "Colesterol alto",
   "Anticoncepcional de uso contínuo",
   "Asma estável",
-  "Depressão e ansiedade (uso contínuo liberado por telemedicina)",
 ];
 
 const naoFazemos = [
@@ -136,15 +135,15 @@ const naoFazemos = [
 const avulsoItems = [
   "1 renovação de receita",
   "Médico com CRM ativo",
-  "Receita digital no WhatsApp em até 1 hora",
+  "Receita digital no WhatsApp",
   "Válida em qualquer farmácia do Brasil",
   "Prescrição pelo princípio ativo",
 ];
 
 const tranquiloBase = [
   { Icon: Pill, text: "Renovações ilimitadas durante o mês" },
-  { Icon: BadgeCheck, text: "Médico com CRM ativo sempre disponível" },
-  { Icon: MessageCircle, text: "Receita digital no WhatsApp em até 1 hora" },
+  { Icon: BadgeCheck, text: "Médico com CRM ativo" },
+  { Icon: MessageCircle, text: "Receita digital no WhatsApp" },
   { Icon: ShieldCheck, text: "Válida em qualquer farmácia do Brasil" },
   { Icon: Leaf, text: "Prescrição pelo princípio ativo" },
 ];
@@ -152,7 +151,6 @@ const tranquiloBase = [
 const tranquiloBonus = [
   { Icon: BookOpen, label: "Bônus 1", text: 'Guia "O Código da Farmácia" (PDF exclusivo)' },
   { Icon: Bell, label: "Bônus 2", text: "Lembrete no WhatsApp 7 dias antes da receita vencer" },
-  { Icon: CalendarDays, label: "Bônus 3", text: "Atendimento também em finais de semana" },
 ];
 
 const faqs = [
@@ -166,7 +164,7 @@ const faqs = [
   },
   {
     q: "Quanto tempo demora?",
-    a: "Na maioria dos casos, você recebe sua receita digital no WhatsApp em até 1 hora após a teleconsulta.",
+    a: "Atendimento de segunda a sexta, das 10h às 20h. Se o médico indicar a renovação, a receita digital chega no seu WhatsApp após a teleconsulta.",
   },
   {
     q: "E se o médico avaliar que não pode renovar minha receita?",
@@ -204,7 +202,7 @@ export default function IndexVB() {
   /* SEO + A/B variant marker */
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = "Renove sua receita médica em até 1 hora | receitas.site";
+    document.title = "Renove sua receita médica online | receitas.site";
 
     const created: HTMLElement[] = [];
     const ensure = (selector: string, build: () => HTMLElement) => {
@@ -297,7 +295,7 @@ export default function IndexVB() {
                 style={{ background: EMERALD }}
                 aria-hidden="true"
               />
-              Médicos disponíveis agora
+              Atendimento de segunda a sexta, das 10h às 20h
             </span>
             <span className="hidden sm:inline opacity-40">·</span>
             <span className="hidden sm:inline">CRM ativo verificado</span>
@@ -458,7 +456,7 @@ export default function IndexVB() {
                 }}
               >
                 <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                Receita digital em até 1 hora · CFM 2.314/2022
+                Atendimento de segunda a sexta, das 10h às 20h
               </div>
             </SR>
 
@@ -957,7 +955,7 @@ export default function IndexVB() {
                       className="text-[10px] font-bold uppercase tracking-widest mb-1"
                       style={{ color: EMERALD }}
                     >
-                      + 3 Bônus exclusivos
+                      + 2 Bônus exclusivos
                     </p>
                     {tranquiloBonus.map((b) => (
                       <div key={b.label} className="flex items-start gap-3">
@@ -1487,18 +1485,18 @@ export default function IndexVB() {
                 </h4>
                 <ul className="space-y-2.5 text-sm" style={{ color: "rgba(255,255,255,0.65)" }}>
                   <li>
-                    <a href="#" className="hover:text-white transition-colors">
+                    <a href="/termos" className="hover:text-white transition-colors">
                       Termos de Uso
                     </a>
                   </li>
                   <li>
-                    <a href="#" className="hover:text-white transition-colors">
+                    <a href="/privacidade" className="hover:text-white transition-colors">
                       Política de Privacidade
                     </a>
                   </li>
                   <li>
-                    <a href="#" className="hover:text-white transition-colors">
-                      LGPD
+                    <a href="/reembolso" className="hover:text-white transition-colors">
+                      Política de Reembolso
                     </a>
                   </li>
                 </ul>

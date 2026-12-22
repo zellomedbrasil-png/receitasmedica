@@ -1,4 +1,4 @@
-import { CheckCircle, XCircle, Heart, Brain, User, Pill, MessageCircle } from "lucide-react";
+import { CheckCircle, XCircle, Heart, User, Pill, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ScrollReveal from "./ScrollReveal";
 
@@ -8,12 +8,6 @@ const categoriasVerdes = [
     title: "Saúde Cardiovascular e Metabólica",
     desc: "Uso contínuo para hipertensão, diabetes, colesterol e ácido úrico.",
     exemplos: "Losartana, Metformina, Glifage, Rosuvastatina",
-  },
-  {
-    icon: Brain,
-    title: "Saúde Mental — Receita Branca 2 Vias",
-    desc: "Antidepressivos, ansiolíticos leves e estabilizadores de humor.",
-    exemplos: "Sertralina, Fluoxetina, Escitalopram, Amitriptilina",
   },
   {
     icon: User,

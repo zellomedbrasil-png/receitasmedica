@@ -18,7 +18,7 @@ const faqData = [
   },
   {
     q: "Quanto tempo demora o atendimento?",
-    a: "O processo todo leva em média 15 a 30 minutos. Após preencher seus dados, você entra em uma fila de espera curta para a validação médica.",
+    a: "Atendimento de segunda a sexta, das 10h às 20h. Após preencher seus dados, você aguarda a avaliação do médico.",
   },
   {
     q: "Posso renovar receita amarela ou azul?",
@@ -30,11 +30,11 @@ const faqData = [
   },
   {
     q: "O atendimento funciona no fim de semana?",
-    a: "Sim! Temos médicos de plantão todos os dias, incluindo sábados, domingos e feriados, das 07h às 23h.",
+    a: "Não. O atendimento é de segunda a sexta, das 10h às 20h.",
   },
   {
     q: "É seguro enviar meus dados?",
-    a: "Totalmente. Seguimos a LGPD e utilizamos criptografia de ponta a ponta. Seus dados médicos são confidenciais e acessados apenas pelo médico responsável.",
+    a: "Totalmente. Seguimos a LGPD e utilizamos criptografia de ponta a ponta. Seus dados médicos são confidenciais e acessados somente pelo médico responsável e pela equipe autorizada.",
   },
 ];
 
