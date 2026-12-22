@@ -3,6 +3,9 @@
  *
  * O Google Tag Manager só é carregado depois do "Aceitar". Sem resposta ou
  * com "Recusar", nenhum contêiner é baixado.
+ *
+ * O app do paciente (/app e app.receitas.site) tem dados de saúde: nele as tags
+ * nunca carregam, nem para quem aceitou no site, e o aviso não aparece.
  */
 
 export const CONTEINERES_GTM = ["GTM-5QZF57J6", "GTM-TWLN2TMD"];
@@ -25,8 +28,14 @@ export const lerConsentimento = (): Consentimento | null => {
   }
 };
 
+/** O endereço pertence ao app do paciente? O React Router não diferencia maiúsculas. */
+export const ehApp = ({ hostname, pathname }: Pick<Location, "hostname" | "pathname">) =>
+  hostname.toLowerCase().startsWith("app.") || /^\/app(\/|$)/i.test(pathname);
+
+export const tagsCarregadas = () => carregado;
+
 const carregarTags = () => {
-  if (carregado) return;
+  if (carregado || ehApp(window.location)) return;
   carregado = true;
   // Descarta o que a página registrou antes do aceite: não pode ser enviado depois.
   const dataLayer: Record<string, unknown>[] = [];
@@ -54,7 +63,7 @@ const apagarCookiesDeMedicao = () => {
     });
 };
 
-/** Chamar uma vez ao abrir o site: carrega as tags só para quem já aceitou. */
+/** Chamar ao abrir uma página do site: carrega as tags só para quem já aceitou. */
 export const iniciarConsentimento = () => {
   if (lerConsentimento() === "aceito") carregarTags();
 };

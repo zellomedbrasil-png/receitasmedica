@@ -20,10 +20,10 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <AvisoConsentimento />
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <AvisoConsentimento />
         <Routes>
           <Route path="/" element={<IndexV2 />} />
           <Route path="/fralda" element={<Fralda />} />

@@ -1,9 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import {
   aoReabrirConsentimento,
+  ehApp,
   iniciarConsentimento,
   lerConsentimento,
   salvarConsentimento,
+  tagsCarregadas,
   type Consentimento,
 } from "@/lib/consentimento";
 
@@ -11,12 +14,18 @@ import {
 const AvisoConsentimento = () => {
   const [aberto, setAberto] = useState(() => lerConsentimento() === null);
 
-  useEffect(() => {
-    iniciarConsentimento();
-    return aoReabrirConsentimento(() => setAberto(true));
-  }, []);
+  const { pathname } = useLocation();
+  const noApp = ehApp({ hostname: window.location.hostname, pathname });
 
-  if (!aberto) return null;
+  useLayoutEffect(() => {
+    if (!noApp) iniciarConsentimento();
+    // Veio do site sem recarregar, com as tags já na página: só reabrir as remove.
+    else if (tagsCarregadas()) window.location.reload();
+  }, [noApp]);
+
+  useEffect(() => aoReabrirConsentimento(() => setAberto(true)), []);
+
+  if (!aberto || noApp) return null;
 
   const responder = (valor: Consentimento) => {
     setAberto(false);
