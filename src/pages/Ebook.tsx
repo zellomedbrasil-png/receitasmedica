@@ -1,3 +1,4 @@
+import DadosEmpresa from "@/components/DadosEmpresa";
 import { useEffect, useRef, useState } from "react";
 import ebookCover from "@/assets/capa-ebook.png";
 import ebookHeroVideo from "@/assets/ebook-hero.mp4";
@@ -11,7 +12,6 @@ import {
   Search,
   BookOpen,
   CheckCircle2,
-  Star,
   ShieldCheck,
   CreditCard,
   Lock,
@@ -211,30 +211,6 @@ const chapters = [
   },
 ];
 
-const testimonials = [
-  {
-    initials: "MA",
-    name: "Maria Aparecida S.",
-    city: "São Paulo, SP",
-    rating: 5,
-    text: "Abriu meus olhos. Economizei R$ 45 já na primeira compra. Nunca soube que o laboratório tinha um programa gratuito — o receitas.site deveria divulgar isso mais.",
-  },
-  {
-    initials: "JR",
-    name: "João Ricardo M.",
-    city: "Recife, PE",
-    rating: 5,
-    text: "Minha mãe gastava R$ 380/mês em remédios. Hoje paga R$ 60. Enviei para toda a família. O receitas.site fez um trabalho investigativo sério aqui.",
-  },
-  {
-    initials: "LS",
-    name: "Luciana S.",
-    city: "Porto Alegre, RS",
-    rating: 5,
-    text: "Linguagem direta, sem enrolação. Uma leitura de 20 minutos que me economizou mais de R$ 300 só no primeiro mês. Impressionante.",
-  },
-];
-
 const faqs = [
   {
     category: "Sobre o conteúdo",
@@ -321,11 +297,6 @@ const Ebook = () => {
           <span className="font-semibold" style={{ color: "hsl(var(--emerald))" }}>receitas.site</span>
         </span>
         <span style={{ color: "rgba(255,255,255,0.25)" }}>·</span>
-        <span className="flex items-center gap-1" style={{ color: "rgba(255,255,255,0.55)" }}>
-          <Star className="w-3 h-3" style={{ fill: "hsl(var(--emerald))", color: "hsl(var(--emerald))" }} />
-          <strong style={{ color: "white" }}>4.9</strong> de 5
-        </span>
-        <span style={{ color: "rgba(255,255,255,0.25)" }}>·</span>
         <span className="flex items-center gap-1 font-medium" style={{ color: "rgba(255, 200, 100, 0.80)" }}>
           <AlertTriangle className="w-3 h-3 shrink-0" />
           Disponibilidade limitada — pode ser removido a qualquer momento
@@ -397,7 +368,7 @@ const Ebook = () => {
                   <ArrowRight className="w-4 h-4 shrink-0" />
                 </a>
                 <p className="text-xs" style={{ color: "rgba(255,255,255,0.35)" }}>
-                  ✔ Acesso imediato no e-mail &nbsp;·&nbsp; ✔ Garantia de 7 dias &nbsp;·&nbsp; ⭐ 4.9/5
+                  ✔ Acesso imediato no e-mail &nbsp;·&nbsp; ✔ Garantia de 7 dias
                 </p>
               </SR>
 
@@ -584,55 +555,6 @@ const Ebook = () => {
         </div>
       </section>
 
-
-      {/* ── 6. SOCIAL PROOF ──────────────────────────────────────────────── */}
-      <section className="py-24" style={{ background: "#0F1115" }}>
-        <div className="max-w-5xl mx-auto px-6">
-          <SR>
-            <h2 className="text-3xl font-extrabold tracking-tight mb-12" style={{ color: "white" }}>
-              O que leitores do receitas.site{" "}
-              <span
-                className="bg-clip-text text-transparent"
-                style={{ backgroundImage: "linear-gradient(90deg, hsl(var(--emerald)), hsl(var(--emerald-glow)))" }}
-              >
-                estão economizando:
-              </span>
-            </h2>
-          </SR>
-
-          <div className="grid md:grid-cols-3 gap-5">
-            {testimonials.map((t, i) => (
-              <SR key={t.name} delay={i * 0.08}>
-                <div
-                  className="rounded-2xl p-6 flex flex-col h-full transition-all duration-300 hover:-translate-y-1"
-                  style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}
-                >
-                  <div className="flex gap-1 mb-4">
-                    {Array.from({ length: t.rating }).map((_, j) => (
-                      <Star key={j} className="w-4 h-4" style={{ fill: "hsl(var(--emerald))", color: "hsl(var(--emerald))" }} />
-                    ))}
-                  </div>
-                  <p className="text-sm leading-relaxed flex-1 mb-5" style={{ color: "rgba(255,255,255,0.5)" }}>
-                    "{t.text}"
-                  </p>
-                  <div className="flex items-center gap-3">
-                    <div
-                      className="w-9 h-9 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0"
-                      style={{ background: "hsl(var(--emerald)/0.2)", color: "hsl(var(--emerald))", border: "1px solid hsl(var(--emerald)/0.3)" }}
-                    >
-                      {t.initials}
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold" style={{ color: "rgba(255,255,255,0.85)" }}>{t.name}</p>
-                      <p className="text-xs" style={{ color: "rgba(255,255,255,0.35)" }}>{t.city}</p>
-                    </div>
-                  </div>
-                </div>
-              </SR>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* ── 7. AUTORIDADE ────────────────────────────────────────────────── */}
       <section className="py-20" style={{ background: "#14181F", borderTop: "1px solid rgba(255,255,255,0.06)", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
@@ -1053,6 +975,8 @@ const Ebook = () => {
               © 2026 receitas.site
             </span>
           </div>
+
+          <DadosEmpresa className="mb-6 space-y-1 text-[11px] leading-relaxed text-white/40" />
 
           {/* Disclaimer jurídico */}
           <p

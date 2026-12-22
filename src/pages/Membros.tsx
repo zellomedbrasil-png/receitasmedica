@@ -1,3 +1,4 @@
+import DadosEmpresa from "@/components/DadosEmpresa";
 import { motion } from "framer-motion";
 import { Download, Diamond, ArrowRight, ShieldCheck, BadgeCheck } from "lucide-react";
 import { useSeo } from "@/lib/seo";
@@ -475,6 +476,7 @@ const Membros = () => {
             © <a href="https://receitas.site" className="transition-colors hover:underline" style={{ color: "hsl(var(--emerald))" }}>receitas.site</a> · Área de membros exclusiva
           </p>
           <p>Conteúdo protegido. Proibida a redistribuição.</p>
+          <DadosEmpresa className="space-y-1 pt-2 text-xs leading-relaxed" />
         </div>
       </footer>
     </div>

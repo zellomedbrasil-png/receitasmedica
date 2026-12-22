@@ -3,14 +3,11 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
 import Ebook from "./pages/Ebook";
 import IndexV2 from "./pages/IndexV2";
-import IndexVB from "./pages/IndexVB";
 import Fralda from "./pages/Fralda";
 import Funil from "./pages/Funil";
 import Membros from "./pages/Membros";
-import Pagamento from "./pages/Pagamento";
 import LandingV3 from "./pages/LandingV3";
 import Quiz from "./pages/Quiz";
 
@@ -29,13 +26,10 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<IndexV2 />} />
-          <Route path="/v-b" element={<IndexVB />} />
           <Route path="/fralda" element={<Fralda />} />
           <Route path="/funil" element={<Funil />} />
           <Route path="/ebook" element={<Ebook />} />
           <Route path="/membros" element={<Membros />} />
-          <Route path="/pagamento" element={<Pagamento />} />
-          <Route path="/v1" element={<Index />} />
           <Route path="/sem-video" element={<IndexV2 video={false} />} />
           <Route path="/v3" element={<LandingV3 />} />
           <Route path="/v3-video" element={<LandingV3 video />} />

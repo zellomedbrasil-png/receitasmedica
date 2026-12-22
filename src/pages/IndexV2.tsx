@@ -138,18 +138,19 @@ const steps = [
 ];
 
 
-const renovamos = [
+const renovamos: { label: string; category: string; aviso?: string }[] = [
   { label: "Hipertensão arterial", category: "Cardiovascular" },
   { label: "Diabetes tipo 2", category: "Metabólica" },
   { label: "Hipotireoidismo", category: "Endócrina" },
+  { label: "Depressão e ansiedade", category: "Saúde Mental" },
   { label: "Colesterol elevado", category: "Cardiovascular" },
   { label: "Anticoncepcional oral", category: "Saúde da Mulher" },
   { label: "Asma / DPOC em fase estável", category: "Respiratória" },
+  { label: "Insônia", category: "Neurologia", aviso: "Remédio de receita azul não é renovado." },
 ];
 
 const naoRenovamos = [
-  "Substâncias de controle especial (Portaria 344/98)",
-  "Receitas amarelas (A) e azuis (B)",
+  "Medicamentos de receita azul (B) e amarela (A)",
   "Primeira consulta sem diagnóstico prévio",
   "Situações de urgência ou emergência médica",
   "Atestados, laudos e relatórios médicos",
@@ -216,19 +217,19 @@ const faqs = [
   },
   {
     q: "O serviço substitui o acompanhamento médico regular?",
-    a: "Não. O receitas.site é exclusivo para a renovação de receitas de tratamentos contínuos já estabelecidos. Não substituímos consultas de rotina, novos diagnósticos ou acompanhamento especializado. Sempre mantenha vínculo com seu médico assistente.",
+    a: "Não. O receitas.site é voltado à renovação de receitas de tratamentos contínuos já estabelecidos. Não substituímos consultas de rotina, novos diagnósticos ou acompanhamento especializado. Sempre mantenha vínculo com seu médico assistente.",
   },
   {
     q: "Quais medicamentos podem ter a receita renovada?",
-    a: "Renovamos receitas de uso contínuo para condições estáveis já diagnosticadas, como hipertensão, diabetes, hipotireoidismo, dislipidemia, anticoncepcionais e asma/DPOC em fase estável, entre outros. A avaliação é individual e cabe ao médico a decisão final.",
+    a: "Renovamos receitas de uso contínuo para condições estáveis já diagnosticadas, como hipertensão, diabetes, hipotireoidismo, dislipidemia, depressão e ansiedade, insônia, anticoncepcionais e asma/DPOC em fase estável, entre outros. Isso inclui antidepressivos e outros controlados de receita branca, mas não os de receita azul ou amarela. Antibióticos podem ser prescritos quando a avaliação na consulta indicar. A avaliação é individual e cabe ao médico a decisão final.",
   },
   {
     q: "O que são receitas de controle especial? Posso renovar?",
-    a: "Não. Receitas amarelas (A) e azuis (B) — como as de benzodiazepínicos de alta potência, opioides e anfetaminas — são de controle especial pela Portaria SVS/MS 344/98 e exigem o talão físico numerado. Esses documentos não podem ser emitidos digitalmente conforme a legislação vigente.",
+    a: "Depende do tipo. São receitas de medicamentos da Portaria SVS/MS 344/98. Os de receita branca, como os antidepressivos, podem ser renovados se o médico considerar seguro e indicado na consulta. Os de receita azul (B) e amarela (A), como benzodiazepínicos, opioides e anfetaminas, não são prescritos neste atendimento.",
   },
   {
     q: "Como funciona o reembolso?",
-    a: "Se durante a triagem ou a teleconsulta o médico identificar que não é possível renovar sua receita digitalmente, você recebe reembolso integral do valor pago em até 3 dias úteis, sem questionamentos.",
+    a: "Se durante a triagem ou a teleconsulta o médico identificar que não é possível renovar sua receita digitalmente, você recebe reembolso integral do valor pago. Solicitamos o estorno em até 2 dias úteis.",
   },
   {
     q: "Já posso contratar o plano de assinatura?",
@@ -236,12 +237,13 @@ const faqs = [
   },
   {
     q: "Como meus dados de saúde são protegidos?",
-    a: "Seus dados são tratados com criptografia de ponta a ponta e armazenados em servidores seguros. Seguimos rigorosamente a LGPD (Lei 13.709/2018). Suas informações clínicas são confidenciais e acessadas somente pelo médico responsável e pela equipe autorizada.",
+    a: "Usamos conexão criptografada, controle de acesso por perfil e registro de acessos. Seguimos rigorosamente a LGPD (Lei 13.709/2018). Suas informações clínicas são confidenciais e acessadas somente pelo médico responsável e pela equipe autorizada.",
   },
 ];
 
 /* ════════════════════════════════════════════════════════════════════ */
 import { useSeo } from "@/lib/seo";
+import DadosEmpresa from "@/components/DadosEmpresa";
 import PlanosPremium from "@/components/landing/PlanosPremium";
 import VslPlayer from "@/components/landing/VslPlayer";
 /** video=false gera a variante de teste /sem-video (noindex). */
@@ -519,7 +521,7 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                 className="text-base md:text-lg max-w-2xl mx-auto mb-10 leading-relaxed"
                 style={{ color: TEXT_MUTED }}
               >
-                Serviço exclusivo para renovação de receitas de medicamentos de
+                Serviço voltado à renovação de receitas de medicamentos de
                 uso contínuo. Teleconsulta com médico CRM ativo. Receita digital
                 com assinatura ICP-Brasil. Aceita em qualquer farmácia do Brasil.
               </p>
@@ -785,7 +787,7 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                   className="mt-3 text-base max-w-xl"
                   style={{ color: TEXT_MUTED }}
                 >
-                  Transparência total. Exclusivo para tratamentos contínuos já
+                  Transparência total. Voltado a tratamentos contínuos já
                   estabelecidos, sujeitos à avaliação médica individual.
                 </p>
               </div>
@@ -846,6 +848,11 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                           >
                             {item.category}
                           </span>
+                          {item.aviso && (
+                            <p className="mt-1 text-xs" style={{ color: TEXT_MUTED }}>
+                              {item.aviso}
+                            </p>
+                          )}
                         </div>
                       </li>
                     ))}
@@ -907,9 +914,11 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                     <strong style={{ color: "#f87171" }}>
                       Aviso legal:
                     </strong>{" "}
-                    Medicamentos de controle especial (Receitas Amarelas A e
-                    Azuis B) são regulamentados pela Portaria SVS/MS 344/98 e
-                    não podem ser prescritos por meio digital.
+                    Medicamentos de receita amarela (A) e azul (B), da Portaria
+                    SVS/MS 344/98, não são prescritos neste atendimento.
+                    Antidepressivos, outros controlados de receita branca e
+                    antibióticos dependem da avaliação do médico na consulta,
+                    sem garantia de receita.
                   </div>
                 </div>
               </SR>
@@ -1014,7 +1023,7 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                   </strong>
                   Este serviço opera em estrita conformidade com a Resolução CFM
                   nº 2.314/2022, que regulamenta a telemedicina no Brasil. O
-                  atendimento é exclusivo para renovação de tratamentos contínuos
+                  atendimento é voltado à renovação de tratamentos contínuos
                   já estabelecidos e não substitui consultas presenciais para
                   novos diagnósticos ou acompanhamento de rotina.
                 </p>
@@ -1351,7 +1360,7 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                   </strong>
                   . Este serviço é{" "}
                   <strong style={{ color: "rgba(255,255,255,0.40)" }}>
-                    exclusivo para renovação de receitas de uso contínuo já
+                    voltado à renovação de receitas de uso contínuo já
                     estabelecidas
                   </strong>{" "}
                   e não substitui consultas presenciais para novos
@@ -1359,15 +1368,16 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                   urgência e emergência.
                 </p>
                 <p>
-                  Medicamentos de controle especial (Receitas Amarelas A e
-                  Azuis B — Portaria SVS/MS 344/98) não podem ser prescritos
-                  digitalmente. Dados pessoais tratados em conformidade com a{" "}
+                  Medicamentos de receita amarela (A) e azul (B), da Portaria
+                  SVS/MS 344/98, não são prescritos neste atendimento. Dados pessoais tratados em conformidade com a{" "}
                   <strong style={{ color: "rgba(255,255,255,0.40)" }}>
                     LGPD (Lei 13.709/2018)
                   </strong>
                   .
                 </p>
               </div>
+
+              <DadosEmpresa className="space-y-1 text-xs leading-relaxed text-white/40" />
 
               <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                 <p
