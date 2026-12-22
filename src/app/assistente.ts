@@ -9,6 +9,7 @@
  */
 import type { AcaoChat } from "./dados";
 import { r } from "./base";
+import { textoMencionaBloqueado } from "./regras";
 
 export type Resposta = { texto: string; acoes?: AcaoChat[]; paraEquipe?: boolean };
 
@@ -27,10 +28,10 @@ export const responder = (entrada: string): Resposta => {
       paraEquipe: true,
     };
   }
-  if (tem(t, "tarja preta", "controlad", "clonazepam", "rivotril", "zolpidem", "antibiotic", "amoxicilina", "azitromicina")) {
+  if (textoMencionaBloqueado(entrada)) {
     return {
       texto:
-        "Remédio de controle especial e antibiótico não são renovados online. Para esses, procure o médico que acompanha o seu tratamento. Posso ajudar com os outros remédios de uso contínuo.",
+        "Pelo app não renovamos remédios de receita azul ou amarela, antidepressivos nem antibióticos. Para esses, procure o médico que acompanha o seu tratamento. Posso ajudar com os outros remédios de uso contínuo, como pressão, diabetes, colesterol e tireoide.",
       acoes: ["renovar", "humano"],
     };
   }

@@ -121,6 +121,7 @@ export type Estado = {
   mensagens: Mensagem[];
   notificacoes: Notificacao[];
   assinaturas: Assinatura[];
+  bloqueios: string[]; // horários que o médico fechou (ISO)
 };
 
 /* ─── Regras de negócio que dependem do Dr. Roberto ─── */
@@ -128,8 +129,10 @@ export const PLANO = {
   nome: "Plano mensal",
   valor: 29,
   avulsa: 39,
-  // PENDENTE: quantas renovações a assinatura cobre.
-  renovacoesIncluidas: "a definir",
+  // Regra do Dr. Roberto (22/12/2026): 1 teleconsulta de renovação por mês,
+  // com todos os remédios contínuos elegíveis na mesma consulta.
+  consultasPorMes: 1,
+  renovacoesIncluidas: "1 teleconsulta de renovação por mês, com todos os seus remédios contínuos elegíveis",
 };
 
 export const MEDICO = {
@@ -139,12 +142,39 @@ export const MEDICO = {
   cnpj: "55.409.706/0001-01",
 };
 
-/** Horários oferecidos para teleconsulta (seg a sáb). PENDENTE: confirmar com o Dr. Roberto. */
+/**
+ * Horários de teleconsulta. Regra do Dr. Roberto (22/12/2026): segunda a
+ * sexta, das 10h às 20h (última consulta às 19h30). O paciente só vê os
+ * horários que o médico deixou abertos (`Estado.bloqueios` guarda os fechados).
+ */
 export const AGENDA = {
-  diasAFrente: 7,
-  horas: ["08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "19:00", "19:30"],
-  sabadoAte: "11:00",
+  diasAFrente: 10,
+  diasDaSemana: [1, 2, 3, 4, 5], // 0 = domingo
+  horas: Array.from({ length: 20 }, (_, i) => `${String(10 + Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`),
   antecedenciaMinutos: 60,
+  // Feriados nacionais fixos (MM-DD). Feriados móveis e locais: o médico fecha o dia no painel.
+  feriados: ["01-01", "04-21", "05-01", "09-07", "10-12", "11-02", "11-15", "11-20", "12-25"],
+};
+
+/** Todos os horários da grade nos próximos dias (abertos ou não). */
+export const gradeAgenda = () => {
+  const dias: { dia: Date; horarios: Date[] }[] = [];
+  for (let i = 0; i <= AGENDA.diasAFrente; i++) {
+    const dia = new Date();
+    dia.setDate(dia.getDate() + i);
+    dia.setHours(0, 0, 0, 0);
+    if (!AGENDA.diasDaSemana.includes(dia.getDay())) continue;
+    const mmdd = `${String(dia.getMonth() + 1).padStart(2, "0")}-${String(dia.getDate()).padStart(2, "0")}`;
+    if (AGENDA.feriados.includes(mmdd)) continue;
+    const horarios = AGENDA.horas.map((h) => {
+      const [hh, mm] = h.split(":").map(Number);
+      const d = new Date(dia);
+      d.setHours(hh, mm, 0, 0);
+      return d;
+    });
+    dias.push({ dia, horarios });
+  }
+  return dias;
 };
 
 /* ─── Utilitários ─── */
@@ -182,29 +212,26 @@ const gerarCodigo = () => {
 /** Horários livres nos próximos dias, agrupados por dia. */
 export const horariosLivres = (e: Estado) => {
   const ocupados = new Set(e.consultas.filter((c) => c.status === "agendada").map((c) => new Date(c.inicio).getTime()));
+  const fechados = new Set(e.bloqueios.map((b) => new Date(b).getTime()));
   const limite = Date.now() + AGENDA.antecedenciaMinutos * 60_000;
-  const dias: { dia: Date; horarios: Date[] }[] = [];
-  for (let i = 0; i <= AGENDA.diasAFrente; i++) {
-    const dia = new Date();
-    dia.setDate(dia.getDate() + i);
-    dia.setHours(0, 0, 0, 0);
-    if (dia.getDay() === 0) continue; // domingo
-    const horarios = AGENDA.horas
-      .filter((h) => dia.getDay() !== 6 || h <= AGENDA.sabadoAte)
-      .map((h) => {
-        const [hh, mm] = h.split(":").map(Number);
-        const d = new Date(dia);
-        d.setHours(hh, mm, 0, 0);
-        return d;
-      })
-      .filter((d) => d.getTime() > limite && !ocupados.has(d.getTime()));
-    if (horarios.length) dias.push({ dia, horarios });
-  }
-  return dias;
+  return gradeAgenda()
+    .map(({ dia, horarios }) => ({ dia, horarios: horarios.filter((d) => d.getTime() > limite && !ocupados.has(d.getTime()) && !fechados.has(d.getTime())) }))
+    .filter((d) => d.horarios.length > 0);
+};
+
+/** Teleconsultas do plano já usadas no mês do horário escolhido (sem contar canceladas). */
+export const consultasDoPlanoNoMes = (e: Estado, pacienteId: string, referencia: string | Date = new Date()) => {
+  const ref = new Date(referencia);
+  return e.pedidos.filter((p) => {
+    if (p.pacienteId !== pacienteId || p.pagamento !== "plano" || p.status === "cancelado") return false;
+    const c = e.consultas.find((x) => x.id === p.consultaId);
+    const d = new Date(c?.inicio ?? p.criadoEm);
+    return d.getMonth() === ref.getMonth() && d.getFullYear() === ref.getFullYear();
+  }).length;
 };
 
 /* ─── Dados de exemplo ─── */
-const VERSAO = 2;
+const VERSAO = 3;
 
 const seed = (): Estado => {
   const p1: Paciente = {
@@ -271,6 +298,18 @@ const seed = (): Estado => {
     codigo: "RX-3H8D-K1PZ",
   };
 
+  // Próximo dia útil (seg a sex) a partir de amanhã, para os exemplos caírem na agenda.
+  const util = (n: number) => {
+    let d = 0;
+    let conta = 0;
+    while (conta < n) {
+      d++;
+      const x = new Date();
+      x.setDate(x.getDate() + d);
+      if (AGENDA.diasDaSemana.includes(x.getDay())) conta++;
+    }
+    return d;
+  };
   const semTriagem: Triagem = { controladoOuAntibiotico: false, sintomaNovo: false, mudouDose: false, observacao: "" };
 
   return {
@@ -294,8 +333,8 @@ const seed = (): Estado => {
       },
     ],
     consultas: [
-      { id: "c_p2", pacienteId: "p2", pedidoId: "ped_p2", inicio: diasAFrente(1, 9), meetLink: "", status: "agendada" },
-      { id: "c_p3", pacienteId: "p3", pedidoId: "ped_p3", inicio: diasAFrente(1, 15), meetLink: "https://meet.google.com/", status: "agendada" },
+      { id: "c_p2", pacienteId: "p2", pedidoId: "ped_p2", inicio: diasAFrente(util(1), 10), meetLink: "", status: "agendada" },
+      { id: "c_p3", pacienteId: "p3", pedidoId: "ped_p3", inicio: diasAFrente(util(1), 15), meetLink: "https://meet.google.com/", status: "agendada" },
     ],
     mensagens: [
       {
@@ -324,6 +363,8 @@ const seed = (): Estado => {
       { pacienteId: "p2", plano: null, status: "sem_plano", pagamentos: [{ id: "pgx", em: diasAtras(0, 8), valor: PLANO.avulsa, descricao: "Consulta avulsa", status: "pago", metodo: "pix" }] },
       { pacienteId: "p3", plano: "mensal", status: "ativa", desde: diasAtras(40), proximaCobranca: diasAFrente(20), cartaoFinal: "1111", pagamentos: [] },
     ],
+    // Exemplo: médico fechou o horário de almoço (13h e 13h30) do próximo dia útil.
+    bloqueios: [diasAFrente(util(1), 13), diasAFrente(util(1), 13, 30)],
   };
 };
 
@@ -554,6 +595,22 @@ export const acoes = {
       ),
       notificacoes: notificar(e, pacienteId, "Plano ativado", "Seu plano mensal está ativo.", "/assinatura"),
     })),
+
+  /** Médico abre ou fecha um horário da agenda. */
+  alternarHorario: (iso: string) =>
+    atualizar((e) => {
+      const t = new Date(iso).getTime();
+      const fechado = e.bloqueios.some((b) => new Date(b).getTime() === t);
+      return { ...e, bloqueios: fechado ? e.bloqueios.filter((b) => new Date(b).getTime() !== t) : [...e.bloqueios, iso] };
+    }),
+
+  /** Abre ou fecha o dia inteiro. */
+  definirDia: (horarios: string[], fechar: boolean) =>
+    atualizar((e) => {
+      const ts = new Set(horarios.map((h) => new Date(h).getTime()));
+      const resto = e.bloqueios.filter((b) => !ts.has(new Date(b).getTime()));
+      return { ...e, bloqueios: fechar ? [...resto, ...horarios] : resto };
+    }),
 
   cancelarPlano: (pacienteId: string) =>
     atualizar((e) => ({ ...e, assinaturas: e.assinaturas.map((a) => (a.pacienteId === pacienteId ? { ...a, status: "cancelada" } : a)) })),

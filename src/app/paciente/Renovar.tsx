@@ -4,7 +4,8 @@ import { motion } from "framer-motion";
 import { AlertTriangle, ArrowLeft, CalendarCheck, CheckCircle2, CreditCard, QrCode, Siren } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { PLANO, acoes, quandoLongo, reais, useEstado } from "../dados";
+import { PLANO, acoes, consultasDoPlanoNoMes, quandoLongo, reais, useEstado } from "../dados";
+import { ROTULO_BLOQUEIO, motivoBloqueio } from "../regras";
 import { r } from "../base";
 import { Cartao, Marca, Opcao, Passos } from "../ui";
 import SeletorHorario from "./SeletorHorario";
@@ -28,13 +29,13 @@ const Renovar = () => {
   const temPlano = ass?.status === "ativa";
 
   const [passo, setPasso] = useState(0);
-  const [sel, setSel] = useState<string[]>(p.medicamentos.map((m) => m.id));
+  const [sel, setSel] = useState<string[]>(p.medicamentos.filter((m) => !motivoBloqueio(m.nome)).map((m) => m.id));
   const [controlado, setControlado] = useState<boolean | null>(null);
   const [sintoma, setSintoma] = useState<boolean | null>(null);
   const [dose, setDose] = useState<boolean | null>(null);
   const [obs, setObs] = useState("");
   const [inicio, setInicio] = useState<string | null>(null);
-  const [forma, setForma] = useState<"plano" | "avulsa" | "assinar">(temPlano ? "plano" : "assinar");
+  const [escolha, setEscolha] = useState<"avulsa" | "assinar">("assinar");
   const [metodo, setMetodo] = useState<"pix" | "cartao">("pix");
   const [consultaId, setConsultaId] = useState<string | null>(null);
 
@@ -78,6 +79,11 @@ const Renovar = () => {
     );
   }
 
+  // Plano cobre 1 teleconsulta de renovação por mês (no mês do horário escolhido).
+  const usadasNoMes = inicio ? consultasDoPlanoNoMes(e, p.id, inicio) : 0;
+  const planoCobre = temPlano && usadasNoMes < PLANO.consultasPorMes;
+  const forma: "plano" | "avulsa" | "assinar" = planoCobre ? "plano" : temPlano ? "avulsa" : escolha;
+
   const podeAvancar = [sel.length > 0, controlado !== null && sintoma !== null && dose !== null, !!inicio, true][passo];
   const titulos = ["Quais remédios renovar?", "Perguntas de segurança", "Escolha o horário", "Confirmar"];
 
@@ -117,6 +123,14 @@ const Renovar = () => {
           <>
             {p.medicamentos.map((m) => {
               const ativo = sel.includes(m.id);
+              const bloqueio = motivoBloqueio(m.nome);
+              if (bloqueio)
+                return (
+                  <div key={m.id} className="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 px-4 py-3 text-slate-500">
+                    <span className="block font-semibold line-through">{m.nome}</span>
+                    <span className="block text-sm">Não renovamos pelo app: {ROTULO_BLOQUEIO[bloqueio]}. Procure o médico que acompanha você.</span>
+                  </div>
+                );
               return (
                 <Opcao key={m.id} ativo={ativo} onClick={() => setSel((s) => (ativo ? s.filter((x) => x !== m.id) : [...s, m.id]))} className="flex w-full items-start gap-3">
                   <Marca ativo={ativo} />
@@ -138,13 +152,13 @@ const Renovar = () => {
         {passo === 1 && (
           <>
             <Cartao>
-              <p className="font-semibold text-slate-900">Algum é de receita especial ou antibiótico?</p>
-              <p className="mt-1 text-sm text-slate-500">Receita amarela, azul ou branca em duas vias, tarja preta ou “venda sob retenção da receita”.</p>
+              <p className="font-semibold text-slate-900">Algum é de receita azul ou amarela, antidepressivo ou antibiótico?</p>
+              <p className="mt-1 text-sm text-slate-500">Tarja preta, receita azul ou amarela, “venda sob retenção da receita”, calmantes, remédios para dormir ou para depressão.</p>
               <SimNao valor={controlado} set={setControlado} />
               {controlado && (
                 <div className="mt-3 flex gap-2 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">
                   <AlertTriangle className="h-5 w-5 shrink-0" />
-                  Esses não são renovados online. O médico avalia os outros na consulta. Para o controlado ou antibiótico, procure o médico que acompanha você.
+                  Esses não são renovados pelo app. O médico avalia os outros remédios na consulta. Para os de receita azul ou amarela, antidepressivos e antibióticos, procure o médico que acompanha você.
                 </div>
               )}
             </Cartao>
@@ -190,14 +204,35 @@ const Renovar = () => {
               </p>
             </Cartao>
 
-            {temPlano ? (
+            {planoCobre ? (
               <Cartao className="border-emerald-200 bg-emerald-50/60">
                 <p className="font-semibold text-emerald-900">Incluído no seu plano mensal</p>
-                <p className="text-sm text-emerald-800">Nada a pagar agora.</p>
+                <p className="text-sm text-emerald-800">É a sua teleconsulta de renovação deste mês, com todos os remédios escolhidos. Nada a pagar agora.</p>
               </Cartao>
+            ) : temPlano ? (
+              <>
+                <Cartao className="border-amber-200 bg-amber-50/70">
+                  <p className="font-semibold text-amber-900">A teleconsulta do plano neste mês já foi usada</p>
+                  <p className="text-sm text-amber-800">O plano cobre 1 teleconsulta de renovação por mês. Você pode marcar esta como avulsa ou escolher um horário no mês que vem.</p>
+                </Cartao>
+                <Opcao ativo onClick={() => undefined} className="w-full">
+                  <span className="flex items-center justify-between">
+                    <span>Consulta avulsa</span>
+                    <span>{reais(PLANO.avulsa)}</span>
+                  </span>
+                </Opcao>
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <Opcao ativo={metodo === "pix"} onClick={() => setMetodo("pix")} className="flex items-center justify-center gap-2">
+                    <QrCode className="h-4 w-4" /> Pix
+                  </Opcao>
+                  <Opcao ativo={metodo === "cartao"} onClick={() => setMetodo("cartao")} className="flex items-center justify-center gap-2">
+                    <CreditCard className="h-4 w-4" /> Cartão
+                  </Opcao>
+                </div>
+              </>
             ) : (
               <>
-                <Opcao ativo={forma === "assinar"} onClick={() => setForma("assinar")} className="w-full">
+                <Opcao ativo={forma === "assinar"} onClick={() => setEscolha("assinar")} className="w-full">
                   <span className="flex items-center justify-between">
                     <span>Plano mensal</span>
                     <span>
@@ -205,9 +240,9 @@ const Renovar = () => {
                       <span className="text-sm font-normal">/mês</span>
                     </span>
                   </span>
-                  <span className="block text-sm font-normal text-slate-500">Cancele quando quiser, direto no app.</span>
+                  <span className="block text-sm font-normal text-slate-500">1 teleconsulta de renovação por mês, com todos os seus remédios elegíveis. Cancele quando quiser.</span>
                 </Opcao>
-                <Opcao ativo={forma === "avulsa"} onClick={() => setForma("avulsa")} className="w-full">
+                <Opcao ativo={forma === "avulsa"} onClick={() => setEscolha("avulsa")} className="w-full">
                   <span className="flex items-center justify-between">
                     <span>Só esta consulta</span>
                     <span>{reais(PLANO.avulsa)}</span>
@@ -230,7 +265,7 @@ const Renovar = () => {
 
       <div className="sticky bottom-20 mt-6 bg-gradient-to-t from-slate-50 via-slate-50 pt-3">
         <Button className="h-14 w-full rounded-2xl text-base font-semibold shadow-lg shadow-emerald-600/20" disabled={!podeAvancar} onClick={() => (passo < 3 ? setPasso(passo + 1) : confirmar())}>
-          {passo < 3 ? "Continuar" : temPlano ? "Confirmar consulta" : `Pagar e confirmar · ${reais(forma === "avulsa" ? PLANO.avulsa : PLANO.valor)}`}
+          {passo < 3 ? "Continuar" : planoCobre ? "Confirmar consulta" : `Pagar e confirmar · ${reais(forma === "avulsa" ? PLANO.avulsa : PLANO.valor)}`}
         </Button>
       </div>
     </div>

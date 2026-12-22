@@ -51,15 +51,19 @@ const PERGUNTAS = [
   },
   {
     p: "Quanto custa?",
-    r: `A consulta avulsa custa ${reais(PLANO.avulsa)}. O plano mensal custa ${reais(PLANO.valor)} por mês e pode ser cancelado no próprio app, na tela Assinatura.`,
+    r: `A consulta avulsa custa ${reais(PLANO.avulsa)}. O plano mensal custa ${reais(PLANO.valor)} por mês e inclui 1 teleconsulta de renovação por mês, com todos os seus remédios contínuos elegíveis na mesma consulta. Pode ser cancelado no próprio app, na tela Assinatura.`,
   },
   {
     p: "Quais remédios vocês renovam?",
-    r: "Remédios de uso contínuo de um tratamento que você já faz, como pressão, diabetes, colesterol e tireoide. Não renovamos remédios de controle especial (receita amarela, azul ou branca em duas vias) nem antibióticos.",
+    r: "Remédios de uso contínuo de um tratamento que você já faz, como pressão, diabetes, colesterol e tireoide. Não renovamos remédios de receita azul (B) ou amarela (A), como calmantes e remédios para dormir, nem antibióticos. Antidepressivos também ficam fora por enquanto.",
   },
   {
     p: "A receita vale na farmácia?",
     r: "A receita sai com assinatura digital ICP-Brasil e QR Code, que a farmácia usa para conferir. Você pode mostrar no celular ou imprimir.",
+  },
+  {
+    p: "Quais são os horários de atendimento?",
+    r: "De segunda a sexta, das 10h às 20h. Na hora de marcar, o app mostra só os horários em que o médico está disponível.",
   },
   {
     p: "Preciso instalar o Google Meet?",

@@ -8,10 +8,13 @@ Código em `src/app/`. Hoje os dados ficam no navegador (`src/app/dados.ts`), pa
 - **Equipe** (`/equipe`): hoje, agenda, atendimento (triagem, link do Meet, emitir receita ou não renovar), pacientes com histórico e mensagens.
 - **Banco pronto para ligar**: `supabase/schema.sql` (tabelas, índices e regras de acesso por paciente/equipe). Testado num Postgres 16 local.
 
+## Regras do Dr. Roberto (22/12/2026), já no código
+- **Plano de R$ 29/mês**: 1 teleconsulta de renovação por mês, com todos os remédios contínuos elegíveis na mesma consulta (`PLANO` e `consultasDoPlanoNoMes` em `src/app/dados.ts`). Se já usou no mês, o app oferece a avulsa.
+- **Atendimento**: segunda a sexta, 10h às 20h (última às 19h30), sem feriados nacionais fixos (`AGENDA`). O paciente só vê horários abertos pelo médico; o médico abre e fecha horários em Equipe > Agenda.
+- **Nunca** receita azul (B) ou amarela (A); antidepressivos fora no lançamento (só depois da receita digital integrada ao SNCR da Anvisa); antibióticos fora. Trava por nome em `src/app/regras.ts`, usada na renovação, no chat e na emissão da receita no painel. A lista não é completa: a decisão final é do médico.
+
 ## Subdomínio
-`src/app/base.ts` detecta `app.` no endereço e abre o app na raiz. O mesmo projeto da Vercel serve os dois endereços; falta só ligar o domínio:
-1. Vercel > projeto `receitas-site` > Settings > Domains > adicionar `app.receitas.site`.
-2. No DNS do domínio: `CNAME app -> cname.vercel-dns.com`.
+`src/app/base.ts` detecta `app.` no endereço e abre o app na raiz. O mesmo projeto da Vercel serve os dois endereços. Domínio já ligado (22/12/2026): `app.receitas.site` no projeto `receitas-site`, CNAME na Hostinger, HTTPS ativo. Enquanto este código não estiver na `main`, o endereço mostra o site principal.
 
 ## O que falta para virar produção
 | Peça | Proposta | Precisa de |
@@ -21,6 +24,6 @@ Código em `src/app/`. Hoje os dados ficam no navegador (`src/app/dados.ts`), pa
 | Receita digital | plataforma de prescrição com ICP-Brasil (Memed ou similar), aberta dentro do atendimento | conta do médico na plataforma e certificado digital |
 | Teleconsulta | Google Agenda cria o evento com link do Meet ao marcar | Google Workspace e autorização da agenda |
 | Lembretes | WhatsApp 24 h e 1 h antes, e 15 dias antes de a receita vencer | o mesmo provedor de WhatsApp |
-| Regras | nº de renovações do plano (`PLANO.renovacoesIncluidas`), horários de atendimento (`AGENDA`), Termos e Política de privacidade | decisão do Dr. Roberto |
+| Termos e Política de privacidade | páginas próprias, linkadas no cadastro | texto aprovado pelo Dr. Roberto |
 
 Variáveis de ambiente previstas (Vercel): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`, `GOOGLE_SERVICE_ACCOUNT_JSON`, `WHATSAPP_TOKEN`.

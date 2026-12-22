@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CheckCircle2, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PLANO, acoes, dataCurta, reais, useEstado } from "../dados";
+import { PLANO, acoes, consultasDoPlanoNoMes, dataCurta, reais, useEstado } from "../dados";
 import { Cartao, Selo, Titulo } from "../ui";
 import { r } from "../base";
 
@@ -30,7 +30,7 @@ const Assinatura = () => {
         </p>
         <ul className="mt-3 space-y-1.5 text-sm text-slate-600">
           {[
-            `Renovações incluídas: ${PLANO.renovacoesIncluidas}`,
+            PLANO.renovacoesIncluidas.charAt(0).toUpperCase() + PLANO.renovacoesIncluidas.slice(1),
             "Teleconsulta pelo Google Meet",
             "Receitas guardadas no app",
             "Assistente e equipe pelo chat",
@@ -44,6 +44,9 @@ const Assinatura = () => {
           <div className="mt-4 space-y-1 rounded-xl bg-slate-50 p-3 text-sm text-slate-600">
             <p>Ativo desde {a?.desde && dataCurta(a.desde)}</p>
             <p>Próxima cobrança: {a?.proximaCobranca && dataCurta(a.proximaCobranca)}</p>
+            <p>
+              Teleconsulta deste mês: {consultasDoPlanoNoMes(e, pid) >= PLANO.consultasPorMes ? "já usada" : "disponível"}
+            </p>
           </div>
         ) : (
           <Button className="mt-4 h-11 w-full" onClick={() => acoes.assinarPlano(pid)}>
