@@ -1,0 +1,192 @@
+import { useEffect } from "react";
+import { Link, NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { Bell, CalendarClock, FileText, Home, Loader2, MessageCircle, User } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useSeo } from "@/lib/seo";
+import { cn } from "@/lib/utils";
+import { useEstado } from "../dados";
+import { acoes } from "../acoes";
+import { NO_SUBDOMINIO, r } from "../base";
+import { AvisoDemo, Logo, Rodape } from "../ui";
+import Entrar from "./Entrar";
+import Inicio from "./Inicio";
+import Renovar from "./Renovar";
+import NovaConsulta from "./NovaConsulta";
+import Assistente from "./Assistente";
+import Assinatura from "./Assinatura";
+import Perfil from "./Perfil";
+import { Consultas, SalaEspera } from "./Consultas";
+import Receitas from "./Receitas";
+import { Ajuda, Notificacoes } from "./Extras";
+
+/** Liga o manifesto do app instalável e o ícone do iPhone só dentro do app. */
+const usePwa = () => {
+  useEffect(() => {
+    const criados: HTMLElement[] = [];
+    const add = (tag: string, attrs: Record<string, string>) => {
+      const el = document.createElement(tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      document.head.appendChild(el);
+      criados.push(el);
+    };
+    add("link", { rel: "manifest", href: NO_SUBDOMINIO ? "/app/app-sub.webmanifest" : "/app/app.webmanifest" });
+    add("link", { rel: "apple-touch-icon", href: "/app/app-apple-180.png" });
+    add("meta", { name: "theme-color", content: "#f8fafc" });
+    add("meta", { name: "apple-mobile-web-app-capable", content: "yes" });
+    add("meta", { name: "apple-mobile-web-app-title", content: "Receitas" });
+    return () => criados.forEach((el) => el.remove());
+  }, []);
+};
+
+/** "Letra maior" aumenta a fonte base de todo o app. */
+const useLetra = (grande: boolean) => {
+  useEffect(() => {
+    document.documentElement.style.fontSize = grande ? "18px" : "";
+    return () => {
+      document.documentElement.style.fontSize = "";
+    };
+  }, [grande]);
+};
+
+const ABAS = [
+  { para: r(), rotulo: "Início", icone: Home, fim: true },
+  { para: r("/receitas"), rotulo: "Receitas", icone: FileText },
+  { para: r("/assistente"), rotulo: "Chat", icone: MessageCircle },
+  { para: r("/consultas"), rotulo: "Consultas", icone: CalendarClock },
+  { para: r("/perfil"), rotulo: "Perfil", icone: User },
+];
+
+const PacienteApp = () => {
+  useSeo({
+    title: "App do paciente | receitas.site",
+    description: "Área do paciente do receitas.site: receitas, teleconsultas, assistente e assinatura.",
+    canonical: "https://receitas.site/",
+    noindex: true,
+  });
+  usePwa();
+  const e = useEstado();
+  useLetra(e.letraGrande);
+  const local = useLocation();
+  const logado = e.pacientes.find((p) => p.id === e.pacienteLogadoId);
+  const naoLidas = logado ? e.notificacoes.filter((n) => n.pacienteId === logado.id && !n.lida).length : 0;
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [local.pathname]);
+
+  // Reservas sem pagamento voltam a ficar livres depois de 2 horas.
+  const comLogin = Boolean(logado);
+  useEffect(() => {
+    if (!comLogin) return;
+    const expirar = () => void acoes.expirarReservas().catch(() => undefined);
+    expirar();
+    const t = setInterval(expirar, 60_000);
+    return () => clearInterval(t);
+  }, [comLogin]);
+
+  if (e.carregando) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-white">
+        <Loader2 className="h-8 w-8 animate-spin text-emerald-600" aria-label="Carregando" />
+      </div>
+    );
+  }
+
+  if (e.equipe && e.modo === "banco") {
+    return (
+      <div className="grid min-h-screen place-items-center bg-white px-6 text-center">
+        <div>
+          <Logo />
+          <p className="mt-6 text-slate-600">Você está com o login da equipe ({e.equipe.nome}).</p>
+          <div className="mt-4 flex justify-center gap-2">
+            <Button asChild>
+              <Link to={r("/equipe")}>Abrir o painel</Link>
+            </Button>
+            <Button variant="outline" onClick={() => void acoes.sairEquipe()}>
+              Sair
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!logado) {
+    return (
+      <div className="min-h-screen bg-white font-sans">
+        <AvisoDemo />
+        <Entrar />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
+      <AvisoDemo />
+      <div className="mx-auto flex min-h-[calc(100dvh-24px)] max-w-md flex-col">
+        <header className="sticky top-0 z-20 flex items-center justify-between bg-slate-50/85 px-5 py-3 backdrop-blur-md print:hidden">
+          <Link to={r()} aria-label="Início">
+            <Logo pequeno />
+          </Link>
+          <Link
+            to={r("/avisos")}
+            aria-label={`Avisos${naoLidas ? `, ${naoLidas} novos` : ""}`}
+            className="relative grid h-10 w-10 place-items-center rounded-full bg-white text-slate-600 shadow-sm ring-1 ring-slate-200"
+          >
+            <Bell className="h-5 w-5" />
+            {naoLidas > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{naoLidas}</span>
+            )}
+          </Link>
+        </header>
+
+        <main className="flex-1 px-5 pb-28 pt-2">
+          <AnimatePresence mode="wait">
+            <motion.div key={local.pathname} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+              <Routes location={local}>
+                <Route index element={<Inicio />} />
+                <Route path="receitas" element={<Receitas />} />
+                <Route path="renovar" element={<Renovar />} />
+                <Route path="nova-consulta" element={<NovaConsulta />} />
+                <Route path="consultas" element={<Consultas />} />
+                <Route path="consultas/:id" element={<SalaEspera />} />
+                <Route path="assistente" element={<Assistente />} />
+                <Route path="assinatura" element={<Assinatura />} />
+                <Route path="perfil" element={<Perfil />} />
+                <Route path="avisos" element={<Notificacoes />} />
+                <Route path="ajuda" element={<Ajuda />} />
+                <Route path="*" element={<Navigate to={r()} replace />} />
+              </Routes>
+            </motion.div>
+          </AnimatePresence>
+          <Rodape />
+        </main>
+
+        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md print:hidden">
+          <div className="mx-auto grid max-w-md grid-cols-5">
+            {ABAS.map(({ para, rotulo, icone: Icone, fim }) => (
+              <NavLink
+                key={para}
+                to={para}
+                end={fim}
+                className={({ isActive }) => cn("flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold", isActive ? "text-emerald-600" : "text-slate-400")}
+              >
+                {({ isActive }) => (
+                  <>
+                    <span className={cn("grid h-8 w-14 place-items-center rounded-full transition", isActive && "bg-emerald-50")}>
+                      <Icone className="h-5 w-5" />
+                    </span>
+                    {rotulo}
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </div>
+        </nav>
+      </div>
+    </div>
+  );
+};
+
+export default PacienteApp;
