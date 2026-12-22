@@ -1,39 +1,79 @@
 import { describe, expect, it } from "vitest";
-import { avaliar } from "./elegibilidade";
+import { avaliar, levaAoAgendamento, mostraAvisoEmergencia, proximaPergunta } from "./elegibilidade";
+
+describe("proximaPergunta", () => {
+  it("pula a pergunta do tipo de remédio para quem ainda não toma", () => {
+    expect(proximaPergunta({})).toBe("uso");
+    expect(proximaPergunta({ uso: "primeira_vez" })).toBe("sintomas");
+    expect(proximaPergunta({ uso: "ja_uso" })).toBe("tipo");
+    expect(proximaPergunta({ uso: "ja_uso", tipo: "pressao" })).toBe("sintomas");
+    expect(proximaPergunta({ uso: "ja_uso", tipo: "pressao", sintomas: "nao" })).toBeNull();
+  });
+
+  it("pergunta sobre o humor só para receita branca", () => {
+    expect(proximaPergunta({ uso: "ja_uso", tipo: "receita_branca" })).toBe("humor");
+    expect(proximaPergunta({ uso: "ja_uso", tipo: "receita_branca", humor: "estavel" })).toBe("sintomas");
+    expect(proximaPergunta({ uso: "ja_uso", tipo: "antibiotico" })).toBe("sintomas");
+  });
+});
 
 describe("avaliar", () => {
-  it("espera todas as respostas quando nada encerra o teste", () => {
-    expect(avaliar({})).toBeNull();
-    expect(avaliar({ uso: "ja_uso" })).toBeNull();
-    expect(avaliar({ uso: "ja_uso", tipo: "pressao" })).toBeNull();
+  it("espera todas as respostas", () => {
+    expect(avaliar({ uso: "primeira_vez" })).toBeNull();
+    expect(avaliar({ uso: "ja_uso", tipo: "azul_amarela" })).toBeNull();
   });
 
-  it("encerra cedo quem quer começar um remédio novo", () => {
-    expect(avaliar({ uso: "primeira_vez" })).toEqual({ tipo: "nao_elegivel", motivo: "inicio" });
+  it("quem ainda não toma vai para consulta nova, não é dispensado", () => {
+    const r = avaliar({ uso: "primeira_vez", sintomas: "nao" });
+    expect(r).toEqual({ tipo: "consulta_nova" });
+    expect(levaAoAgendamento(r!)).toBe(true);
   });
 
-  it("não renova controle especial nem antibiótico", () => {
-    expect(avaliar({ uso: "ja_uso", tipo: "controlado" })).toEqual({
-      tipo: "nao_elegivel",
-      motivo: "controlado",
+  it("receita branca (antidepressivo) é avaliada para renovação", () => {
+    expect(avaliar({ uso: "ja_uso", tipo: "receita_branca", humor: "estavel", sintomas: "nao" })).toEqual({
+      tipo: "renovacao",
+      ressalva: false,
     });
-    expect(avaliar({ uso: "ja_uso", tipo: "antibiotico" })).toEqual({
-      tipo: "nao_elegivel",
-      motivo: "antibiotico",
+    expect(avaliar({ uso: "ja_uso", tipo: "receita_branca", humor: "piorou", sintomas: "nao" })).toEqual({
+      tipo: "renovacao",
+      ressalva: false,
+      humorPiorou: true,
     });
   });
 
-  it("sintoma novo tem prioridade sobre tudo", () => {
-    expect(avaliar({ uso: "ja_uso", tipo: "controlado", sintomas: "sim" })).toEqual({ tipo: "urgencia" });
+  it("pensamento de se machucar encerra na hora, fora do fluxo comum", () => {
+    const r = avaliar({ uso: "ja_uso", tipo: "receita_branca", humor: "risco" });
+    expect(r).toEqual({ tipo: "apoio_imediato" });
+    expect(levaAoAgendamento(r!)).toBe(false);
   });
 
-  it("classifica os casos prováveis e a dúvida", () => {
+  it("antibiótico é consulta de quadro novo, não renovação", () => {
+    const r = avaliar({ uso: "ja_uso", tipo: "antibiotico", sintomas: "nao" });
+    expect(r).toEqual({ tipo: "antibiotico" });
+    expect(levaAoAgendamento(r!)).toBe(true);
+  });
+
+  it("receita azul ou amarela segue para consulta, com aviso", () => {
+    const r = avaliar({ uso: "ja_uso", tipo: "azul_amarela", sintomas: "nao" });
+    expect(r).toEqual({ tipo: "fora_do_escopo" });
+    expect(levaAoAgendamento(r!)).toBe(true);
+  });
+
+  it("sintoma novo também agenda, com aviso de emergência", () => {
+    const r = avaliar({ uso: "primeira_vez", sintomas: "sim" });
+    expect(r).toEqual({ tipo: "urgencia" });
+    expect(levaAoAgendamento(r!)).toBe(true);
+    expect(mostraAvisoEmergencia(r!)).toBe(true);
+    expect(avaliar({ uso: "ja_uso", tipo: "pressao", sintomas: "sim" })).toEqual({ tipo: "urgencia" });
+  });
+
+  it("classifica renovação e dúvida", () => {
     expect(avaliar({ uso: "ja_uso", tipo: "pressao", sintomas: "nao" })).toEqual({
-      tipo: "provavel",
+      tipo: "renovacao",
       ressalva: false,
     });
     expect(avaliar({ uso: "ja_uso", tipo: "outro_continuo", sintomas: "nao" })).toEqual({
-      tipo: "provavel",
+      tipo: "renovacao",
       ressalva: true,
     });
     expect(avaliar({ uso: "ja_uso", tipo: "nao_sei", sintomas: "nao" })).toEqual({ tipo: "duvida" });

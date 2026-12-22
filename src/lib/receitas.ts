@@ -50,3 +50,6 @@ export const track = (event: string, params: Record<string, unknown> = {}) => {
   if (String(seguros.local ?? "").startsWith("quiz_")) seguros.local = "quiz";
   w.dataLayer.push({ event, ...seguros });
 };
+
+/** Endpoint que recebe nome e telefone antes de abrir o WhatsApp (api/lead.js). */
+export const LEAD_ENDPOINT = "/api/lead";
