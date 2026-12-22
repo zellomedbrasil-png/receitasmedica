@@ -68,12 +68,7 @@ export const iniciarConsentimento = () => {
   if (lerConsentimento() === "aceito") carregarTags();
 };
 
-export const salvarConsentimento = (valor: Consentimento) => {
-  try {
-    localStorage.setItem(CHAVE, valor);
-  } catch {
-    // Sem armazenamento (navegação privada): a escolha vale só para esta página.
-  }
+const aplicar = (valor: Consentimento) => {
   if (valor === "aceito") {
     carregarTags();
     return;
@@ -81,6 +76,29 @@ export const salvarConsentimento = (valor: Consentimento) => {
   apagarCookiesDeMedicao();
   // Tag já carregada não descarrega: só uma nova abertura da página a remove.
   if (carregado) window.location.reload();
+};
+
+export const salvarConsentimento = (valor: Consentimento) => {
+  try {
+    localStorage.setItem(CHAVE, valor);
+  } catch {
+    // Sem armazenamento (navegação privada): a escolha vale só para esta página.
+  }
+  aplicar(valor);
+};
+
+/** Escolha feita em outra aba do site: vale também nesta. */
+export const aoMudarEmOutraAba = (fn: () => void) => {
+  const ouvir = (e: StorageEvent) => {
+    const valor = lerConsentimento();
+    if (e.key !== CHAVE || !valor) return;
+    aplicar(valor);
+    fn();
+  };
+  window.addEventListener("storage", ouvir);
+  return () => {
+    window.removeEventListener("storage", ouvir);
+  };
 };
 
 export const reabrirConsentimento = () => window.dispatchEvent(new Event(EVENTO_REABRIR));

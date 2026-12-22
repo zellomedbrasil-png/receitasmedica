@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
+  aoMudarEmOutraAba,
   aoReabrirConsentimento,
   ehApp,
   iniciarConsentimento,
@@ -24,6 +25,7 @@ const AvisoConsentimento = () => {
   }, [noApp]);
 
   useEffect(() => aoReabrirConsentimento(() => setAberto(true)), []);
+  useEffect(() => aoMudarEmOutraAba(() => setAberto(false)), []);
 
   if (!aberto || noApp) return null;
 
