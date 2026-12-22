@@ -11,7 +11,11 @@ export const BASE = NO_SUBDOMINIO ? "" : "/app";
 
 export const r = (caminho = "") => `${BASE}${caminho}` || "/";
 
-/** Endereço público do app, usado em links compartilhados (QR Code, WhatsApp). */
+/** Endereço público do app, usado em links compartilhados (WhatsApp, e-mail). */
 export const URL_APP = typeof window !== "undefined" ? `${window.location.origin}${BASE}` : "https://app.receitas.site";
 
-export const linkVerificacao = (codigo: string) => `${URL_APP}/verificar/${codigo}`;
+/**
+ * Páginas legais do site principal (/termos, /privacidade, /reembolso).
+ * No subdomínio app.receitas.site elas ficam no domínio do site.
+ */
+export const linkLegal = (pagina: "termos" | "privacidade" | "reembolso") => `${NO_SUBDOMINIO ? "https://receitas.site" : ""}/${pagina}`;

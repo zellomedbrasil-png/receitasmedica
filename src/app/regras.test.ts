@@ -1,15 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { motivoBloqueio, textoMencionaBloqueado } from "./regras";
-import { AGENDA, gradeAgenda } from "./dados";
+import { categoria, ehAntibiotico, ehAntidepressivo, motivoBloqueio, textoMencionaAntibiotico, textoMencionaBloqueado } from "./regras";
+import { responder } from "./assistente";
+import { AGENDA, gradeAgenda, partesFortaleza } from "./dados";
 
 describe("remédios fora do app", () => {
-  it("trava receita B, A, antidepressivo e antibiótico", () => {
+  it("trava só receita azul (B) e amarela (A)", () => {
     expect(motivoBloqueio("Clonazepam 2 mg")).toBe("receita_b");
     expect(motivoBloqueio("Zolpidem 10mg")).toBe("receita_b");
     expect(motivoBloqueio("Metilfenidato 10 mg")).toBe("receita_a");
-    expect(motivoBloqueio("Sertralina 50 mg")).toBe("antidepressivo");
-    expect(motivoBloqueio("Escitalopram 10 mg")).toBe("antidepressivo");
-    expect(motivoBloqueio("Amoxicilina 500 mg")).toBe("antibiotico");
+    expect(motivoBloqueio("Sertralina 50 mg")).toBeNull();
+    expect(motivoBloqueio("Escitalopram 10 mg")).toBeNull();
+    expect(motivoBloqueio("Amoxicilina 500 mg")).toBeNull();
+  });
+
+  it("reconhece antidepressivo e antibiótico para a triagem certa", () => {
+    expect(ehAntidepressivo("Sertralina 50 mg")).toBe(true);
+    expect(categoria("Escitalopram 10 mg")).toBe("antidepressivo");
+    expect(ehAntibiotico("Amoxicilina 500 mg")).toBe(true);
+    expect(ehAntidepressivo("Losartana 50 mg")).toBe(false);
   });
 
   it("deixa passar remédio contínuo comum", () => {
@@ -20,20 +28,46 @@ describe("remédios fora do app", () => {
 
   it("reconhece pedido no chat", () => {
     expect(textoMencionaBloqueado("preciso renovar meu rivotril")).toBe(true);
-    expect(textoMencionaBloqueado("quero receita de antidepressivo")).toBe(true);
+    expect(textoMencionaBloqueado("quero receita de antidepressivo")).toBe(false);
+    expect(textoMencionaAntibiotico("preciso de um antibiótico")).toBe(true);
     expect(textoMencionaBloqueado("quero renovar a losartana")).toBe(false);
   });
 });
 
+describe("assistente", () => {
+  it("risco de se machucar vai para CVV 188 e alerta a equipe", () => {
+    const r = responder("às vezes penso em me matar");
+    expect(r.alerta).toBe(true);
+    expect(r.texto).toContain("188");
+  });
+  it("antibiótico leva à consulta nova", () => {
+    expect(responder("preciso de antibiótico pra garganta").acoes).toContain("quadro");
+  });
+});
+
 describe("agenda", () => {
-  it("só tem segunda a sexta, das 10h às 19h30", () => {
+  it("só tem segunda a sexta, das 10h às 19h30 no horário de Fortaleza", () => {
     const grade = gradeAgenda();
     expect(grade.length).toBeGreaterThan(0);
     for (const { dia, horarios } of grade) {
-      expect(AGENDA.diasDaSemana).toContain(dia.getDay());
-      expect(horarios[0].getHours()).toBe(10);
-      const ultimo = horarios[horarios.length - 1];
-      expect([ultimo.getHours(), ultimo.getMinutes()]).toEqual([19, 30]);
+      expect(AGENDA.diasDaSemana).toContain(partesFortaleza(dia).semana);
+      expect(partesFortaleza(horarios[0]).hora).toBe(10);
+      const ultimo = partesFortaleza(horarios[horarios.length - 1]);
+      expect([ultimo.hora, ultimo.minuto]).toEqual([19, 30]);
+      // 10h de Fortaleza = 13h UTC
+      expect(horarios[0].getUTCHours()).toBe(13);
     }
+  });
+});
+
+describe("reserva", () => {
+  it("vale 2 horas e depois libera", async () => {
+    const { reservaValida, minutosParaPagar } = await import("./dados");
+    const base = { id: "x", pacienteId: "p", criadoEm: "", tipo: "renovacao" as const, medicamentoIds: [], triagem: null, pagamento: "avulsa" as const, consultaId: "c" };
+    const daqui = (min: number) => new Date(Date.now() + min * 60000).toISOString();
+    expect(reservaValida({ ...base, status: "aguardando_pagamento", reservadoAte: daqui(119) })).toBe(true);
+    expect(minutosParaPagar({ ...base, status: "aguardando_pagamento", reservadoAte: daqui(119) })).toBe(119);
+    expect(reservaValida({ ...base, status: "aguardando_pagamento", reservadoAte: daqui(-1) })).toBe(false);
+    expect(reservaValida({ ...base, status: "agendado", reservadoAte: daqui(60) })).toBe(false);
   });
 });

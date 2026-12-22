@@ -1,20 +1,21 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { diaSemana, hora, horariosLivres, useEstado } from "../dados";
+import { diaSemana, hora, horariosLivres, partesFortaleza, useEstado } from "../dados";
 
 /** Escolha de dia e horário da teleconsulta, com os horários livres da agenda. */
 const SeletorHorario = ({ valor, onChange }: { valor: string | null; onChange: (iso: string) => void }) => {
   const e = useEstado();
   const dias = horariosLivres(e);
   const [diaSel, setDiaSel] = useState(0);
-  const atual = dias[diaSel];
+  const idx = diaSel < dias.length ? diaSel : 0;
+  const atual = dias[idx];
 
-  if (dias.length === 0) return <p className="text-sm text-slate-500">Sem horários livres nos próximos dias. Fale com a equipe pelo chat.</p>;
+  if (dias.length === 0 || !atual) return <p className="text-sm text-slate-500">Sem horários livres nos próximos dias. Fale com a equipe pelo chat.</p>;
 
   const periodos = [
-    { nome: "Manhã", filtro: (d: Date) => d.getHours() < 12 },
-    { nome: "Tarde", filtro: (d: Date) => d.getHours() >= 12 && d.getHours() < 18 },
-    { nome: "Noite", filtro: (d: Date) => d.getHours() >= 18 },
+    { nome: "Manhã", filtro: (d: Date) => partesFortaleza(d).hora < 12 },
+    { nome: "Tarde", filtro: (d: Date) => partesFortaleza(d).hora >= 12 && partesFortaleza(d).hora < 18 },
+    { nome: "Noite", filtro: (d: Date) => partesFortaleza(d).hora >= 18 },
   ];
 
   return (
@@ -27,7 +28,10 @@ const SeletorHorario = ({ valor, onChange }: { valor: string | null; onChange: (
               key={dia.toISOString()}
               type="button"
               onClick={() => setDiaSel(i)}
-              className={cn("flex min-w-[64px] flex-col items-center rounded-2xl border-2 px-3 py-2 transition", i === diaSel ? "border-emerald-600 bg-emerald-600 text-white" : "border-slate-200 bg-white text-slate-700")}
+              className={cn(
+                "flex min-w-[64px] flex-col items-center rounded-2xl border-2 px-3 py-2 transition",
+                i === idx ? "border-emerald-600 bg-emerald-600 text-white" : "border-slate-200 bg-white text-slate-700",
+              )}
             >
               <span className="text-xs font-medium uppercase opacity-80">{sem}</span>
               <span className="text-base font-bold">{data}</span>
@@ -35,6 +39,7 @@ const SeletorHorario = ({ valor, onChange }: { valor: string | null; onChange: (
           );
         })}
       </div>
+      <p className="mt-1 text-xs text-slate-400">Horário de Brasília.</p>
       <div className="mt-3 space-y-3">
         {periodos.map(({ nome, filtro }) => {
           const lista = atual.horarios.filter(filtro);
@@ -50,7 +55,10 @@ const SeletorHorario = ({ valor, onChange }: { valor: string | null; onChange: (
                       key={iso}
                       type="button"
                       onClick={() => onChange(iso)}
-                      className={cn("h-11 rounded-xl border-2 text-sm font-semibold transition", valor === iso ? "border-emerald-600 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-white text-slate-700")}
+                      className={cn(
+                        "h-11 rounded-xl border-2 text-sm font-semibold transition",
+                        valor === iso ? "border-emerald-600 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-white text-slate-700",
+                      )}
                     >
                       {hora(h)}
                     </button>

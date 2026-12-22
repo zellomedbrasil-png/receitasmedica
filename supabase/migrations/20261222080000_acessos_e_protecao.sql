@@ -54,6 +54,7 @@ alter table public.receitas alter column codigo drop not null;
 alter table public.receitas add column if not exists enviada_em timestamptz;
 alter table public.receitas add column if not exists observacao text not null default '';
 alter table public.receitas add column if not exists pdf_path text; -- caminho no Storage (bucket privado "receitas")
+alter table public.receitas add column if not exists plataforma text check (plataforma in ('memed', 'mevo')); -- onde a receita foi emitida (sem integração por API)
 update public.receitas set enviada_em = emitida_em where enviada_em is null;
 
 -- Pagamento: ligado ao pedido; forma combinada pelo WhatsApp até o gateway entrar.
@@ -217,7 +218,7 @@ create or replace view public.equipe_contatos as
 
 create or replace view public.equipe_agenda as
   select c.id as consulta_id, c.pedido_id, c.paciente_id, c.inicio, c.status as consulta_status, c.link_enviado_em,
-         pe.status as pedido_status, pe.pagamento, pe.criado_em as pedido_em, pe.reservado_ate, pe.pago_em, pe.concluido_em,
+         pe.status as pedido_status, pe.tipo, pe.pagamento, pe.criado_em as pedido_em, pe.reservado_ate, pe.pago_em, pe.concluido_em,
          pe.motivo_nao_renovado, p.nome as paciente_nome, p.whatsapp
   from public.consultas c
   join public.pedidos pe on pe.id = c.pedido_id
@@ -225,7 +226,7 @@ create or replace view public.equipe_agenda as
   where public.eh_equipe();
 
 create or replace view public.equipe_entregas as
-  select r.id as receita_id, r.paciente_id, r.pedido_id, p.nome as paciente_nome, p.whatsapp, r.enviada_em, r.pdf_path
+  select r.id as receita_id, r.paciente_id, r.pedido_id, p.nome as paciente_nome, p.whatsapp, r.plataforma, r.enviada_em, r.pdf_path
   from public.receitas r
   join public.pacientes p on p.id = r.paciente_id
   where public.eh_equipe();
@@ -302,8 +303,10 @@ $$;
 
 -- Paciente reserva o horário. O pedido fica aguardando pagamento por 2 horas.
 -- p_pagamento: 'avulsa' no lançamento; 'plano' fica pronto para quando a assinatura (Asaas) entrar.
+-- p_tipo: 'renovacao' (remédios de uso contínuo) ou 'consulta' (quadro novo, ex.: avaliar antibiótico;
+-- nesse caso a lista de remédios pode vir vazia e a triagem traz sintomas, início, febre e alergias).
 create or replace function public.reservar_consulta(
-  p_medicamento_ids uuid[], p_triagem jsonb, p_inicio timestamptz, p_pagamento text default 'avulsa'
+  p_medicamento_ids uuid[], p_triagem jsonb, p_inicio timestamptz, p_pagamento text default 'avulsa', p_tipo text default 'renovacao'
 ) returns uuid
 language plpgsql security definer set search_path = public as $$
 declare
@@ -314,8 +317,10 @@ declare
 begin
   if pac is null then raise exception 'Faça o cadastro antes de marcar.' using errcode = '42501'; end if;
   perform public.expirar_reservas();
-  if coalesce(array_length(p_medicamento_ids, 1), 0) = 0 then raise exception 'Escolha pelo menos um remédio.' using errcode = 'P0001'; end if;
-  if exists (select 1 from unnest(p_medicamento_ids) m where not exists (
+  if p_tipo not in ('renovacao', 'consulta') then raise exception 'Tipo de consulta inválido.' using errcode = 'P0001'; end if;
+  if p_tipo = 'renovacao' and coalesce(array_length(p_medicamento_ids, 1), 0) = 0 then raise exception 'Escolha pelo menos um remédio.' using errcode = 'P0001'; end if;
+  if p_tipo = 'consulta' and coalesce(trim(p_triagem ->> 'sintomas'), '') = '' then raise exception 'Conte os sintomas para o médico.' using errcode = 'P0001'; end if;
+  if exists (select 1 from unnest(coalesce(p_medicamento_ids, '{}')) m where not exists (
       select 1 from public.medicamentos where id = m and paciente_id = pac and ativo)) then
     raise exception 'Remédio inválido.' using errcode = 'P0001';
   end if;
@@ -335,8 +340,8 @@ begin
     if usadas >= 1 then raise exception 'A teleconsulta do plano deste mês já foi usada.' using errcode = 'P0001'; end if;
   end if;
 
-  insert into public.pedidos (paciente_id, medicamento_ids, triagem, pagamento, status, reservado_ate)
-    values (pac, p_medicamento_ids, p_triagem, p_pagamento,
+  insert into public.pedidos (paciente_id, tipo, medicamento_ids, triagem, pagamento, status, reservado_ate)
+    values (pac, p_tipo, coalesce(p_medicamento_ids, '{}'), p_triagem, p_pagamento,
             case when p_pagamento = 'plano' then 'agendado' else 'aguardando_pagamento' end,
             case when p_pagamento = 'plano' then null else now() + interval '2 hours' end)
     returning id into ped;
@@ -420,24 +425,25 @@ begin
 end $$;
 
 -- Só o médico registra a conduta: receita enviada (plataforma externa) ou não renovada.
-create or replace function public.registrar_receita_enviada(p_pedido uuid, p_enviada_em timestamptz, p_observacao text default '', p_pdf_path text default null)
+create or replace function public.registrar_receita_enviada(p_pedido uuid, p_plataforma text, p_enviada_em timestamptz, p_observacao text default '', p_pdf_path text default null)
 returns uuid
 language plpgsql security definer set search_path = public as $$
 declare pe public.pedidos; rx uuid;
 begin
   if not public.eh_medico() then raise exception 'Só o médico registra a receita.' using errcode = '42501'; end if;
+  if p_plataforma is null or p_plataforma not in ('memed', 'mevo') then raise exception 'Informe onde a receita foi emitida: Memed ou Mevo.' using errcode = 'P0001'; end if;
   select * into pe from public.pedidos where id = p_pedido;
   if pe.id is null or pe.status <> 'agendado' then raise exception 'Pedido não está com consulta marcada.' using errcode = 'P0001'; end if;
   if p_pdf_path is not null and p_pdf_path not like pe.paciente_id::text || '/%' then
     raise exception 'PDF fora da pasta do paciente.' using errcode = 'P0001';
   end if;
-  insert into public.receitas (paciente_id, pedido_id, medico_id, enviada_em, observacao, pdf_path)
-    values (pe.paciente_id, pe.id, auth.uid(), coalesce(p_enviada_em, now()), coalesce(p_observacao, ''), p_pdf_path) returning id into rx;
+  insert into public.receitas (paciente_id, pedido_id, medico_id, plataforma, enviada_em, observacao, pdf_path)
+    values (pe.paciente_id, pe.id, auth.uid(), p_plataforma, coalesce(p_enviada_em, now()), coalesce(p_observacao, ''), p_pdf_path) returning id into rx;
   update public.pedidos set status = 'receita_enviada', concluido_em = coalesce(p_enviada_em, now()) where id = pe.id;
   update public.consultas set status = 'realizada', medico_id = auth.uid() where pedido_id = pe.id;
   insert into public.mensagens (paciente_id, de, texto, acoes) values (pe.paciente_id, 'equipe',
     'Sua receita foi enviada em ' || to_char(coalesce(p_enviada_em, now()) at time zone 'America/Fortaleza', 'DD/MM') ||
-    ' pela plataforma de receita digital, no seu WhatsApp ou e-mail.' || case when p_pdf_path is not null then ' Uma cópia em PDF também está na aba Receitas.' else '' end,
+    ' pela ' || case p_plataforma when 'memed' then 'Memed' else 'Mevo' end || ', no seu WhatsApp ou e-mail.' || case when p_pdf_path is not null then ' Uma cópia em PDF também está na aba Receitas.' else '' end,
     array['receitas']);
   perform public.avisar(pe.paciente_id, 'Receita enviada', 'Confira seu WhatsApp ou e-mail.', '/receitas');
   return rx;
@@ -500,14 +506,14 @@ create trigger ao_cadastrar after insert on public.pacientes for each row execut
 revoke execute on function public.validar_horario(timestamptz, uuid), public.avisar(uuid, text, text, text),
   public.impedir_exclusao(), public.travar_campos(), public.avisar_msg_equipe(), public.ao_cadastrar()
   from public, anon, authenticated;
-revoke execute on function public.reservar_consulta(uuid[], jsonb, timestamptz, text), public.confirmar_pagamento(uuid, text),
+revoke execute on function public.reservar_consulta(uuid[], jsonb, timestamptz, text, text), public.confirmar_pagamento(uuid, text),
   public.remarcar_consulta(uuid, timestamptz), public.cancelar_consulta(uuid), public.registrar_link_enviado(uuid),
-  public.registrar_receita_enviada(uuid, timestamptz, text, text), public.anexar_pdf_receita(uuid, text),
+  public.registrar_receita_enviada(uuid, text, timestamptz, text, text), public.anexar_pdf_receita(uuid, text),
   public.nao_renovar(uuid, text, timestamptz), public.horarios_ocupados(timestamptz, timestamptz), public.expirar_reservas()
   from public, anon;
-grant execute on function public.reservar_consulta(uuid[], jsonb, timestamptz, text), public.confirmar_pagamento(uuid, text),
+grant execute on function public.reservar_consulta(uuid[], jsonb, timestamptz, text, text), public.confirmar_pagamento(uuid, text),
   public.remarcar_consulta(uuid, timestamptz), public.cancelar_consulta(uuid), public.registrar_link_enviado(uuid),
-  public.registrar_receita_enviada(uuid, timestamptz, text, text), public.anexar_pdf_receita(uuid, text),
+  public.registrar_receita_enviada(uuid, text, timestamptz, text, text), public.anexar_pdf_receita(uuid, text),
   public.nao_renovar(uuid, text, timestamptz), public.horarios_ocupados(timestamptz, timestamptz), public.expirar_reservas(),
   public.papel_equipe() to authenticated;
 

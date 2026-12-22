@@ -1,29 +1,62 @@
 # App do paciente · app.receitas.site
 
-## O que já existe (demonstração)
-Código em `src/app/`. Hoje os dados ficam no navegador (`src/app/dados.ts`), para validar telas e fluxo.
+App do paciente em `/app` e painel da equipe em `/app/equipe`. Em `app.receitas.site` o app abre na raiz (`src/app/base.ts`).
 
-- **Paciente** (`/app` no site, raiz em `app.receitas.site`): entrada por WhatsApp + código, cadastro em 3 passos (dados, remédios, consentimento de telemedicina e LGPD), início com a receita atual e o prazo, renovação em 4 passos (remédios, triagem, horário, pagamento), sala de espera com teste de câmera e botão do Google Meet, receitas com QR Code e envio pelo WhatsApp, chat com assistente e equipe, avisos, assinatura (plano, cartão, pagamentos, cancelar), perfil com letra maior e lembrete, ajuda e app instalável no celular.
-- **Verificação pública** (`/verificar/<código>`): página que a farmácia abre pelo QR Code.
-- **Equipe** (`/equipe`): hoje, agenda, atendimento (triagem, link do Meet, emitir receita ou não renovar), pacientes com histórico e mensagens.
-- **Banco pronto para ligar**: `supabase/schema.sql` (tabelas, índices e regras de acesso por paciente/equipe). Testado num Postgres 16 local.
+## Dois modos
+- **Demonstração**: sem as variáveis do Supabase. Dados de exemplo no navegador (`localStorage`), qualquer código de 6 números entra, botão "Ver como Médico/Atendente" no painel.
+- **Banco**: com `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. Login de verdade, dados no Supabase, atualização em tempo real.
 
-## Regras do Dr. Roberto (22/12/2026), já no código
-- **Plano de R$ 29/mês**: 1 teleconsulta de renovação por mês, com todos os remédios contínuos elegíveis na mesma consulta (`PLANO` e `consultasDoPlanoNoMes` em `src/app/dados.ts`). Se já usou no mês, o app oferece a avulsa.
-- **Atendimento**: segunda a sexta, 10h às 20h (última às 19h30), sem feriados nacionais fixos (`AGENDA`). O paciente só vê horários abertos pelo médico; o médico abre e fecha horários em Equipe > Agenda.
-- **Nunca** receita azul (B) ou amarela (A); antidepressivos fora no lançamento (só depois da receita digital integrada ao SNCR da Anvisa); antibióticos fora. Trava por nome em `src/app/regras.ts`, usada na renovação, no chat e na emissão da receita no painel. A lista não é completa: a decisão final é do médico.
+As telas usam a mesma interface de ações (`src/app/acoes.ts`): `acoesDemo` ou `acoesBanco` (`src/app/banco.ts`).
 
-## Subdomínio
-`src/app/base.ts` detecta `app.` no endereço e abre o app na raiz. O mesmo projeto da Vercel serve os dois endereços. Domínio já ligado (22/12/2026): `app.receitas.site` no projeto `receitas-site`, CNAME na Hostinger, HTTPS ativo. Enquanto este código não estiver na `main`, o endereço mostra o site principal.
+## Escopo do lançamento (Dr. Roberto, 22/12/2026)
+- Receita emitida fora do app, na **Memed** ou na **Mevo** (sem integração por API). O médico registra "receita enviada" (plataforma, data, observação, PDF opcional) ou "não renovada" (data e motivo).
+- Link do Google Meet criado fora e enviado pelo WhatsApp. O painel tem o botão do WhatsApp do paciente e "Marquei: link enviado".
+- Pagamento sem gateway: o paciente reserva, o pedido fica "aguardando pagamento", o app abre o WhatsApp da clínica. A equipe marca "Pago" e só então a consulta é confirmada. Sem pagamento em 2 horas, o horário volta a ficar livre. Para ligar o Asaas depois: `src/app/pagamentos.ts`.
+- Só a consulta avulsa de R$ 39, de **renovação** ou **consulta nova** (quem ainda não tem tratamento ou tem um quadro novo). Plano de R$ 29 aparece como "em breve".
+- Atendimento de segunda a sexta, 10h às 20h, horário de Fortaleza (`AGENDA` em `src/app/dados.ts`; o banco confere em `validar_horario`).
 
-## O que falta para virar produção
-| Peça | Proposta | Precisa de |
+## Regra de remédios (22/12/2026)
+- Nunca receita azul (B) ou amarela (A): travadas em `src/app/regras.ts`.
+- Antidepressivo e outros controlados de receita branca: renovação com avaliação. A triagem pergunta piora do humor e pensamentos de se machucar. Se sim, o fluxo para, mostra SAMU 192 e CVV 188 e manda um alerta à equipe.
+- Antibiótico: não é renovação. Vai para a consulta nova (`/nova-consulta`, tipo `consulta`), que pergunta queixa, início, febre, alergias e sinais de alarme.
+- O assistente também manda alerta quando o paciente escreve algo sobre se machucar.
+- Alertas são mensagens que começam com `ALERTA:` (`PREFIXO_ALERTA`). Aparecem em vermelho no topo do painel até alguém marcar "Já falei com o paciente". O paciente não os vê no chat.
+
+## Banco (Supabase)
+- Projeto `receitas-site` (São Paulo). O `supabase/schema.sql` já foi aplicado uma vez: não rodar de novo.
+- Mudanças vão em `supabase/migrations/`. A atual é `20261222080000_acessos_e_protecao.sql`: rodar **uma vez** no SQL Editor.
+- O que ela garante:
+  - nenhum registro clínico pode ser apagado (DELETE e TRUNCATE bloqueados em todas as tabelas; remédio vira "parei de usar");
+  - só o médico registra receita e "não renovada";
+  - a atendente vê, pelas views `equipe_agenda`, `equipe_contatos` e `equipe_entregas`, só nome, contato, horário, status e entrega, sem CPF, triagem nem remédios;
+  - o paciente só vê os próprios dados;
+  - o PDF fica no bucket privado `receitas`, com link temporário de 5 minutos.
+- Testes de acesso: `supabase/tests/testar_acessos.py` roda a migração num Postgres local com um esboço do Supabase (`supabase_stub.sql`) e confere paciente, atendente, médico e anônimo.
+- Opcional: com `pg_cron`, agendar `select public.expirar_reservas();` a cada 5 minutos. Sem ele, o app chama a função a cada minuto enquanto está aberto.
+
+### Equipe
+1. Em Authentication > Users, criar o usuário (e-mail e senha).
+2. No SQL Editor: `insert into public.equipe (usuario_id, nome, papel, crm) values ('<id do usuário>', 'Dr. Roberto Arcanjo', 'medico', 'CRM-CE 26.155');` (papel `atendente` para a atendente, sem CRM).
+
+## Variáveis na Vercel
+| Nome | Valor | Observação |
 |---|---|---|
-| Banco e login | Supabase (região São Paulo), login por código no WhatsApp | conta Supabase; para o código no WhatsApp, um provedor (Twilio ou API oficial do WhatsApp) |
-| Cobrança | Asaas: assinatura recorrente no cartão e Pix, webhooks em `/api` | conta Asaas aprovada, chave de API |
-| Receita digital | plataforma de prescrição com ICP-Brasil (Memed ou similar), aberta dentro do atendimento | conta do médico na plataforma e certificado digital |
-| Teleconsulta | Google Agenda cria o evento com link do Meet ao marcar | Google Workspace e autorização da agenda |
-| Lembretes | WhatsApp 24 h e 1 h antes, e 15 dias antes de a receita vencer | o mesmo provedor de WhatsApp |
-| Termos e Política de privacidade | páginas próprias, linkadas no cadastro | texto aprovado pelo Dr. Roberto |
+| `VITE_SUPABASE_URL` | `https://ukyiangndsnccvlenhud.supabase.co` | pública |
+| `VITE_SUPABASE_ANON_KEY` | chave anon (Settings > API) | pública por desenho; a proteção é o RLS |
+| `VITE_LOGIN_CANAL` | `whatsapp` | só quando ligar a entrada por WhatsApp |
 
-Variáveis de ambiente previstas (Vercel): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`, `GOOGLE_SERVICE_ACCOUNT_JSON`, `WHATSAPP_TOKEN`.
+Nunca colocar a `service_role` nem chave de pagamento em variável `VITE_`: elas vão para o navegador.
+
+## Entrada do paciente
+- Lançamento: código de 6 números por e-mail (Supabase Auth, `signInWithOtp`). WhatsApp é obrigatório no cadastro.
+- Para o e-mail funcionar em produção:
+  1. Authentication > Providers > Email ligado.
+  2. Authentication > Email Templates > Magic Link: usar `{{ .Token }}` no texto (é o código).
+  3. SMTP próprio (Settings > Authentication > SMTP): Hostinger, `smtp.hostinger.com`, porta 465, usuário `contato@receitas.site`. O remetente padrão do Supabase tem limite baixo e é só para teste.
+  4. SPF, DKIM e DMARC do domínio configurados na Hostinger.
+  5. URL Configuration: Site URL `https://app.receitas.site`.
+  6. Revisar o limite de e-mails por hora (Rate Limits) e a validade do código.
+- Entrada por WhatsApp (depois): Phone provider com Twilio (WhatsApp) e `VITE_LOGIN_CANAL=whatsapp`.
+
+## Fornecedores que o app usa
+Vercel (hospedagem), Supabase (banco, login, arquivos, tempo real), Hostinger (e-mail, se configurado como SMTP), WhatsApp (links `wa.me`), Google Meet (fora do app), Memed e Mevo (fora do app). Twilio só se a entrada por WhatsApp for ligada.

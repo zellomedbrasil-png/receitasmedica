@@ -1,22 +1,67 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Camera, CheckCircle2, ChevronRight, Clock, Mic, Pill, Video, Wifi } from "lucide-react";
+import { Camera, CheckCircle2, ChevronRight, Clock, Loader2, MessageCircle, Mic, Pill, Video, Wifi } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { ROTULO_PEDIDO, acoes, dataCurta, hora, quandoLongo, useEstado } from "../dados";
+import { COR_PEDIDO, PLANO, Pedido, ROTULO_PEDIDO, dataCurta, dataHora, minutosParaPagar, quandoLongo, reais, reservaValida, useEstado } from "../dados";
+import { acoes } from "../acoes";
+import { PROVEDOR } from "../pagamentos";
 import { r } from "../base";
 import { Cartao, Marca, Selo, Titulo } from "../ui";
+import { avisarErro, prazoTexto } from "../util";
+import { BotaoPdf } from "./Receitas";
 import SeletorHorario from "./SeletorHorario";
 
-const corPedido = (s: string) => (s === "receita_emitida" ? "verde" : s === "agendado" ? "azul" : "cinza") as "verde" | "azul" | "cinza";
+/** Atualiza a tela a cada 30 segundos (contagem do prazo e do horário). */
+const useAgora = () => {
+  const [agoraMs, setAgoraMs] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setAgoraMs(Date.now()), 30_000);
+    return () => clearInterval(t);
+  }, []);
+  return agoraMs;
+};
+
+/** Caixa de pagamento: abre o WhatsApp da clínica (ou, no futuro, o link do Asaas). */
+export const Pagar = ({ pedido, inicio, nome }: { pedido: Pedido; inicio: string; nome: string }) => {
+  useAgora();
+  const [abrindo, setAbrindo] = useState(false);
+  const min = minutosParaPagar(pedido);
+  const abrir = async () => {
+    setAbrindo(true);
+    try {
+      const cobranca = await PROVEDOR.cobrar({ pedidoId: pedido.id, nome, inicio, tipo: pedido.tipo });
+      window.open(cobranca.url, "_blank", "noopener");
+    } catch (err) {
+      avisarErro(err);
+    } finally {
+      setAbrindo(false);
+    }
+  };
+  return (
+    <div className="rounded-3xl border-2 border-amber-200 bg-amber-50 p-5">
+      <p className="flex items-center gap-2 text-sm font-semibold text-amber-900">
+        <Clock className="h-4 w-4" /> {min > 0 ? `Horário guardado por mais ${prazoTexto(min)}` : "O prazo de 2 horas terminou"}
+      </p>
+      <p className="mt-1 text-[0.95em] text-amber-900">
+        Consulta avulsa: <strong>{reais(PLANO.avulsa)}</strong>. Pix ou cartão, combinado direto com a clínica.
+      </p>
+      <Button className="mt-4 h-14 w-full rounded-2xl bg-[#25D366] text-base font-bold text-white hover:bg-[#1ebe5b]" onClick={abrir} disabled={abrindo}>
+        {abrindo ? <Loader2 className="h-5 w-5 animate-spin" /> : <MessageCircle className="h-5 w-5" />} Combinar o pagamento no WhatsApp
+      </Button>
+      <p className="mt-2 text-center text-xs text-amber-800">Quando a equipe confirmar o pagamento, você recebe um aviso aqui e a consulta fica marcada.</p>
+    </div>
+  );
+};
 
 export const Consultas = () => {
   const e = useEstado();
   const meus = e.pedidos.filter((p) => p.pacienteId === e.pacienteLogadoId);
-  const proximas = meus.filter((p) => p.status === "agendado");
-  const anteriores = meus.filter((p) => p.status !== "agendado");
+  const ativo = (p: Pedido) => p.status === "agendado" || reservaValida(p);
+  const proximas = meus.filter(ativo);
+  const anteriores = meus.filter((p) => !ativo(p));
 
-  const linha = (ped: (typeof meus)[number]) => {
+  const linha = (ped: Pedido) => {
     const c = e.consultas.find((x) => x.id === ped.consultaId);
     return (
       <Link key={ped.id} to={r(`/consultas/${ped.consultaId}`)}>
@@ -28,8 +73,8 @@ export const Consultas = () => {
             <p className="font-bold first-letter:uppercase text-slate-900">{c ? quandoLongo(c.inicio) : dataCurta(ped.criadoEm)}</p>
             <p className="text-sm text-slate-500">Renovação de receita</p>
           </div>
-          <Selo cor={corPedido(ped.status)}>{ROTULO_PEDIDO[ped.status]}</Selo>
-          <ChevronRight className="h-4 w-4 text-slate-300" />
+          <Selo cor={COR_PEDIDO[ped.status]}>{ROTULO_PEDIDO[ped.status]}</Selo>
+          <ChevronRight className="h-4 w-4 shrink-0 text-slate-300" />
         </Cartao>
       </Link>
     );
@@ -37,7 +82,7 @@ export const Consultas = () => {
 
   return (
     <div>
-      <Titulo sub="Teleconsultas pelo Google Meet.">Consultas</Titulo>
+      <Titulo sub="Teleconsultas por vídeo, de segunda a sexta, das 10h às 20h.">Consultas</Titulo>
       {meus.length === 0 && (
         <Cartao className="text-center">
           <p className="text-slate-500">Você ainda não marcou nenhuma consulta.</p>
@@ -102,35 +147,73 @@ export const SalaEspera = () => {
   const { id } = useParams();
   const nav = useNavigate();
   const e = useEstado();
+  const agoraMs = useAgora();
   const c = e.consultas.find((x) => x.id === id && x.pacienteId === e.pacienteLogadoId);
-  const [agoraMs, setAgoraMs] = useState(Date.now());
   const [check, setCheck] = useState({ camera: false, remedios: false, documento: false, lugar: false });
   const [remarcando, setRemarcando] = useState(false);
   const [novo, setNovo] = useState<string | null>(null);
-
-  useEffect(() => {
-    const t = setInterval(() => setAgoraMs(Date.now()), 30_000);
-    return () => clearInterval(t);
-  }, []);
+  const [ocupado, setOcupado] = useState(false);
 
   if (!c) return <p className="text-slate-500">Consulta não encontrada.</p>;
   const pedido = e.pedidos.find((p) => p.id === c.pedidoId);
   const p = e.pacientes.find((x) => x.id === c.pacienteId)!;
   const meds = p.medicamentos.filter((m) => pedido?.medicamentoIds.includes(m.id));
+  const receita = e.receitas.find((x) => x.pedidoId === c.pedidoId);
   const min = Math.round((new Date(c.inicio).getTime() - agoraMs) / 60000);
-  const faltaTexto = min > 1440 ? `Faltam ${Math.floor(min / 1440)} dia(s)` : min > 60 ? `Faltam ${Math.floor(min / 60)}h${String(min % 60).padStart(2, "0")}` : min > 0 ? `Faltam ${min} min` : "Está na hora";
+  const faltaTexto =
+    min > 1440
+      ? `Faltam ${Math.floor(min / 1440)} dia(s)`
+      : min > 60
+        ? `Faltam ${Math.floor(min / 60)}h${String(min % 60).padStart(2, "0")}`
+        : min > 0
+          ? `Faltam ${min} min`
+          : "Está na hora";
+  const reservada = c.status === "reservada" && !!pedido && reservaValida(pedido);
 
-  if (c.status !== "agendada") {
+  const executar = async (f: () => Promise<unknown>) => {
+    setOcupado(true);
+    try {
+      await f();
+      return true;
+    } catch (err) {
+      avisarErro(err);
+      return false;
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  if (c.status !== "agendada" && !reservada) {
+    const expirada = c.status === "expirada" || (c.status === "reservada" && pedido?.status === "aguardando_pagamento");
     return (
-      <div>
+      <div className="space-y-4">
         <Titulo voltar={r("/consultas")}>Consulta</Titulo>
         <Cartao>
-          <p className="font-bold first-letter:uppercase text-slate-900">{quandoLongo(c.inicio)}</p>
-          <Selo cor={corPedido(pedido?.status ?? "")}>{pedido ? ROTULO_PEDIDO[pedido.status] : c.status}</Selo>
-          {pedido?.motivoNaoRenovado && <p className="mt-3 text-slate-600">{pedido.motivoNaoRenovado}</p>}
-          {pedido?.receitaId && (
-            <Button className="mt-4 h-12 w-full rounded-2xl" onClick={() => nav(r(`/receitas/${pedido.receitaId}`))}>
-              Ver a receita
+          <div className="flex items-start justify-between gap-3">
+            <p className="font-bold first-letter:uppercase text-slate-900">{quandoLongo(c.inicio)}</p>
+            {pedido && <Selo cor={COR_PEDIDO[pedido.status]}>{expirada ? ROTULO_PEDIDO.expirado : ROTULO_PEDIDO[pedido.status]}</Selo>}
+          </div>
+          {expirada && (
+            <p className="mt-3 text-slate-600">
+              O pagamento não foi confirmado em 2 horas e o horário voltou a ficar livre. Se você já pagou, fale com a clínica pelo WhatsApp. Ou escolha um novo horário.
+            </p>
+          )}
+          {pedido?.motivoNaoRenovado && (
+            <div className="mt-3 rounded-2xl bg-slate-50 p-3 text-slate-700">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Orientação do médico</p>
+              <p className="mt-1">{pedido.motivoNaoRenovado}</p>
+            </div>
+          )}
+          {receita && (
+            <div className="mt-3 rounded-2xl bg-emerald-50 p-3 text-emerald-900">
+              <p className="font-semibold">Receita enviada em {dataCurta(receita.enviadaEm)}</p>
+              <p className="text-sm">Confira seu WhatsApp ou e-mail.{receita.observacao ? ` ${receita.observacao}` : ""}</p>
+              <BotaoPdf receita={receita} className="mt-3 h-11 w-full rounded-xl" />
+            </div>
+          )}
+          {expirada && (
+            <Button className="mt-4 h-12 w-full rounded-2xl" onClick={() => nav(r("/renovar"))}>
+              Escolher novo horário
             </Button>
           )}
         </Cartao>
@@ -138,16 +221,16 @@ export const SalaEspera = () => {
     );
   }
 
-  const itens: { chave: keyof typeof check; icone: typeof Wifi; texto: string }[] = [
-    { chave: "lugar", icone: Wifi, texto: "Estou num lugar calmo, com internet boa" },
-    { chave: "remedios", icone: Pill, texto: "Estou com as caixas ou a receita antiga por perto" },
-    { chave: "documento", icone: CheckCircle2, texto: "Estou com um documento com foto" },
+  const itens: { chave: keyof typeof check; texto: string }[] = [
+    { chave: "lugar", texto: "Estou num lugar calmo, com internet boa" },
+    { chave: "remedios", texto: "Estou com as caixas ou a receita antiga por perto" },
+    { chave: "documento", texto: "Estou com um documento com foto" },
   ];
 
   return (
     <div className="space-y-4">
-      <Titulo voltar={r("/consultas")} sub="Prepare-se para a teleconsulta.">
-        Sala de espera
+      <Titulo voltar={r("/consultas")} sub={reservada ? "Seu horário está guardado. Falta o pagamento." : "Prepare-se para a teleconsulta."}>
+        {reservada ? "Reserva" : "Sala de espera"}
       </Titulo>
 
       <div className="rounded-3xl bg-gradient-to-br from-slate-900 to-slate-800 p-5 text-white">
@@ -156,36 +239,53 @@ export const SalaEspera = () => {
         </p>
         <p className="mt-1 text-[1.3em] font-bold first-letter:uppercase">{quandoLongo(c.inicio)}</p>
         <p className="text-sm text-slate-300">{meds.map((m) => m.nome).join(" · ")}</p>
-        {c.meetLink ? (
-          <a href={c.meetLink} target="_blank" rel="noreferrer" className="mt-4 flex h-14 items-center justify-center gap-2 rounded-2xl bg-emerald-500 text-base font-bold text-white shadow-lg shadow-emerald-500/30">
-            <Video className="h-5 w-5" /> Entrar no Google Meet
-          </a>
-        ) : (
-          <div className="mt-4 rounded-2xl bg-white/10 p-3 text-sm text-slate-200">O botão do Google Meet aparece aqui antes das {hora(c.inicio)}. Você recebe um aviso quando o link sair.</div>
+        {!reservada && (
+          <div className="mt-4 flex gap-3 rounded-2xl bg-white/10 p-3 text-sm text-slate-100">
+            <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
+            {c.linkEnviadoEm ? (
+              <span>A equipe enviou o link do Google Meet no seu WhatsApp em {dataHora(c.linkEnviadoEm)}. No horário, abra a conversa e toque no link.</span>
+            ) : (
+              <span>O link do Google Meet chega pelo seu WhatsApp antes do horário da consulta. Fique de olho nas mensagens da clínica.</span>
+            )}
+          </div>
         )}
       </div>
 
-      <Cartao>
-        <p className="mb-3 font-bold text-slate-900">Teste rápido</p>
-        <TesteCamera onOk={() => setCheck((x) => ({ ...x, camera: true }))} />
-        {check.camera && (
-          <p className="mt-2 flex items-center gap-2 text-sm font-medium text-emerald-700">
-            <Mic className="h-4 w-4" /> Câmera e microfone funcionando
-          </p>
-        )}
-      </Cartao>
+      {reservada && pedido && <Pagar pedido={pedido} inicio={c.inicio} nome={p.nome} />}
 
-      <Cartao>
-        <p className="mb-2 font-bold text-slate-900">Antes de entrar</p>
-        <div className="space-y-2">
-          {itens.map(({ chave, texto }) => (
-            <button key={chave} type="button" onClick={() => setCheck((x) => ({ ...x, [chave]: !x[chave] }))} className="flex w-full items-start gap-3 rounded-xl p-2 text-left text-[0.95em] text-slate-700 hover:bg-slate-50">
-              <Marca ativo={check[chave]} />
-              {texto}
-            </button>
-          ))}
-        </div>
-      </Cartao>
+      {!reservada && (
+        <>
+          <Cartao>
+            <p className="mb-3 font-bold text-slate-900">Teste rápido</p>
+            <TesteCamera onOk={() => setCheck((x) => ({ ...x, camera: true }))} />
+            {check.camera && (
+              <p className="mt-2 flex items-center gap-2 text-sm font-medium text-emerald-700">
+                <Mic className="h-4 w-4" /> Câmera e microfone funcionando
+              </p>
+            )}
+          </Cartao>
+
+          <Cartao>
+            <p className="mb-2 font-bold text-slate-900">Antes da consulta</p>
+            <div className="space-y-2">
+              {itens.map(({ chave, texto }) => (
+                <button
+                  key={chave}
+                  type="button"
+                  onClick={() => setCheck((x) => ({ ...x, [chave]: !x[chave] }))}
+                  className="flex w-full items-start gap-3 rounded-xl p-2 text-left text-[0.95em] text-slate-700 hover:bg-slate-50"
+                >
+                  <Marca ativo={check[chave]} />
+                  {texto}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 flex items-center gap-2 px-2 text-xs text-slate-400">
+              <Pill className="h-3.5 w-3.5" /> <Wifi className="h-3.5 w-3.5" /> <CheckCircle2 className="h-3.5 w-3.5" /> Ajuda o médico a atender mais rápido.
+            </p>
+          </Cartao>
+        </>
+      )}
 
       <Cartao>
         {remarcando ? (
@@ -193,7 +293,16 @@ export const SalaEspera = () => {
             <p className="mb-3 font-bold text-slate-900">Escolha o novo horário</p>
             <SeletorHorario valor={novo} onChange={setNovo} />
             <div className="mt-4 flex gap-2">
-              <Button className="h-12 flex-1 rounded-xl" disabled={!novo} onClick={() => (novo && acoes.remarcar(c.id, novo), setRemarcando(false), setNovo(null))}>
+              <Button
+                className="h-12 flex-1 rounded-xl"
+                disabled={!novo || ocupado}
+                onClick={async () => {
+                  if (novo && (await executar(() => acoes.remarcar(c.id, novo)))) {
+                    setRemarcando(false);
+                    setNovo(null);
+                  }
+                }}
+              >
                 Confirmar
               </Button>
               <Button variant="outline" className="h-12 rounded-xl" onClick={() => setRemarcando(false)}>
@@ -209,14 +318,14 @@ export const SalaEspera = () => {
             <Button
               variant="ghost"
               className="h-12 rounded-xl text-slate-500"
-              onClick={() => {
-                if (pedido && window.confirm("Cancelar esta consulta?")) {
-                  acoes.cancelarPedido(pedido.id);
-                  nav(r("/consultas"));
+              disabled={ocupado}
+              onClick={async () => {
+                if (window.confirm(reservada ? "Cancelar esta reserva?" : "Cancelar esta consulta? Se já pagou, fale com a clínica sobre o reembolso.")) {
+                  if (await executar(() => acoes.cancelarConsulta(c.id))) nav(r("/consultas"));
                 }
               }}
             >
-              Cancelar consulta
+              {reservada ? "Cancelar reserva" : "Cancelar consulta"}
             </Button>
           </div>
         )}

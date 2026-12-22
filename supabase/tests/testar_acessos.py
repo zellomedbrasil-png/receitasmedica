@@ -141,7 +141,7 @@ def main(dsn: str) -> None:
     ok(A, "A envia mensagem", "insert into mensagens (paciente_id, de, texto) values (%s, 'paciente', 'Bom dia')", (pacA,))
     igual("A não vê a agenda da equipe", len(ok(A, "A lê equipe_agenda", "select * from equipe_agenda")), 0)
     igual("A não vê contatos", len(ok(A, "A lê equipe_contatos", "select * from equipe_contatos")), 0)
-    erro(A, "A registra receita enviada", "select registrar_receita_enviada(gen_random_uuid(), now())")
+    erro(A, "A registra receita enviada", "select registrar_receita_enviada(gen_random_uuid(), 'memed', now())")
     erro(A, "A confirma o próprio pagamento", "select confirmar_pagamento(gen_random_uuid(), 'pix')")
     erro(A, "A fecha horário da agenda", "insert into agenda_bloqueios (inicio) values (now())")
 
@@ -154,6 +154,8 @@ def main(dsn: str) -> None:
     erro(A, "A reserva às 10h15", reservar, (med, tri, horario(2, 10, 15)))
     erro(A, "A reserva horário fechado", reservar, (med, tri, horario(2, 13)))
     erro(A, "A reserva sem remédio", "select reservar_consulta(array[]::uuid[], %s, %s)", (tri, h1))
+    erro(A, "A pede consulta sem sintomas", "select reservar_consulta(array[]::uuid[], '{}', %s, 'avulsa', 'consulta')", (h1,))
+    erro(A, "A pede tipo inválido", "select reservar_consulta(array[%s]::uuid[], %s, %s, 'avulsa', 'outro')", (med, tri, h1))
     erro(A, "A usa plano sem ter plano", "select reservar_consulta(array[%s]::uuid[], %s, %s, 'plano')", (med, tri, h1))
     conA = ok(A, "A reserva avulsa às 10h", reservar, (med, tri, h1))[0][0]
     igual("pedido aguarda pagamento", ok(A, "A lê pedido", "select status from pedidos")[0][0], "aguardando_pagamento")
@@ -197,7 +199,7 @@ def main(dsn: str) -> None:
     ok(T, "atendente marca conversa como lida", "update mensagens set lida_pela_equipe = true where paciente_id = %s and de = 'paciente'", (pacA,))
     erro(T, "atendente edita texto da mensagem", "update mensagens set texto = 'alterado' where paciente_id = %s", (pacA,))
     erro(T, "atendente apaga mensagem", "delete from mensagens where paciente_id = %s", (pacA,))
-    erro(T, "atendente registra receita enviada", "select registrar_receita_enviada(%s, now())", (pedA,))
+    erro(T, "atendente registra receita enviada", "select registrar_receita_enviada(%s, 'memed', now())", (pedA,))
     erro(T, "atendente cria receita direto", "insert into receitas (paciente_id, medico_id) values (%s, %s)", (pacA, UID["atendente"]))
     erro(T, "atendente registra não renovação", "select nao_renovar(%s, 'x')", (pedA,))
     igual("atendente altera cadastro não altera nada", ok(T, "atendente altera cadastro", "update pacientes set whatsapp = '85911111111' where id = %s", (pacA,)), 0)
@@ -206,12 +208,15 @@ def main(dsn: str) -> None:
     # ── Médico
     igual("médico vê todas as fichas", len(ok(M, "médico lê pacientes", "select cpf, alergias from pacientes")), 2)
     igual("médico vê triagem", len(ok(M, "médico lê pedidos", "select triagem from pedidos")), 1)
-    erro(M, "médico anexa PDF de outra pasta", "select registrar_receita_enviada(%s, now(), '', %s)", (pedA, f"{pacB}/x.pdf"))
+    erro(M, "médico anexa PDF de outra pasta", "select registrar_receita_enviada(%s, 'memed', now(), '', %s)", (pedA, f"{pacB}/x.pdf"))
     enviada = dt.datetime.now(FORTALEZA).replace(microsecond=0)
-    rx = ok(M, "médico registra receita enviada", "select registrar_receita_enviada(%s, %s, 'Enviada pela plataforma de receita digital', %s)", (pedA, enviada, f"{pacA}/receita.pdf"))[0][0]
+    erro(M, "médico registra sem dizer a plataforma", "select registrar_receita_enviada(%s, null, now())", (pedA,))
+    erro(M, "médico registra plataforma fora da lista", "select registrar_receita_enviada(%s, 'outra', now())", (pedA,))
+    rx = ok(M, "médico registra receita enviada (Mevo)", "select registrar_receita_enviada(%s, 'mevo', %s, 'Enviada no WhatsApp', %s)", (pedA, enviada, f"{pacA}/receita.pdf"))[0][0]
+    igual("plataforma registrada", ok(M, "médico lê plataforma", "select plataforma from receitas where id = %s", (rx,))[0][0], "mevo")
     igual("pedido fechado como enviada", ok(M, "médico lê pedido", "select status from pedidos where id = %s", (pedA,))[0][0], "receita_enviada")
     igual("consulta realizada", ok(M, "médico lê consulta", "select status from consultas where id = %s", (conA,))[0][0], "realizada")
-    erro(M, "médico registra de novo o mesmo pedido", "select registrar_receita_enviada(%s, now())", (pedA,))
+    erro(M, "médico registra de novo o mesmo pedido", "select registrar_receita_enviada(%s, 'memed', now())", (pedA,))
     erro(M, "médico cria receita em nome de outro", "insert into receitas (paciente_id, medico_id) values (%s, %s)", (pacA, UID["atendente"]))
     ok(M, "médico corrige observação", "update receitas set observacao = 'Reenviada por e-mail' where id = %s", (rx,))
     ok(M, "médico troca o PDF", "select anexar_pdf_receita(%s, %s)", (rx, f"{pacA}/receita-v2.pdf"))
@@ -261,13 +266,21 @@ def main(dsn: str) -> None:
     erro(B, "B cancela consulta de A", "select cancelar_consulta(%s)", (conA3,))
     ok(A, "A cancela a própria consulta", "select cancelar_consulta(%s)", (conA3,))
 
+    # ── Consulta de quadro novo (ex.: avaliar antibiótico), sem remédio de uso contínuo
+    ok(B, "B cancela a reserva aberta", "select cancelar_consulta(%s)", (conB2[0][0],))
+    tri_c = json.dumps({"sintomas": "Dor de garganta e febre", "inicio": "1-3 dias", "febre": True, "alergias": "Dipirona"})
+    conC = ok(B, "B pede consulta de quadro novo", "select reservar_consulta(array[]::uuid[], %s, %s, 'avulsa', 'consulta')", (tri_c, horario(4, 11)))[0][0]
+    igual("pedido é do tipo consulta", ok(B, "B lê tipo", "select pe.tipo from pedidos pe join consultas c on c.pedido_id = pe.id where c.id = %s", (conC,))[0][0], "consulta")
+    igual("atendente vê o tipo sem a triagem", ok(T, "atendente lê tipo", "select tipo from equipe_agenda where consulta_id = %s", (conC,))[0][0], "consulta")
+    ok(B, "B cancela a consulta de quadro novo", "select cancelar_consulta(%s)", (conC,))
+
     # ── Plano (fica pronto para quando o Asaas entrar)
     ok(srv, "gateway ativa o plano de A", "update assinaturas set status = 'ativa', plano = 'mensal' where paciente_id = %s", (pacA,))
     h6 = horario(5, 10)
     con6 = ok(A, "A usa o plano", "select reservar_consulta(array[%s]::uuid[], %s, %s, 'plano')", (med, tri, h6))[0][0]
     igual("plano marca direto", ok(A, "A lê consulta do plano", "select status from consultas where id = %s", (con6,))[0][0], "agendada")
     ped6 = ok(srv, "servidor lê pedido 6", "select pedido_id from consultas where id = %s", (con6,))[0][0]
-    ok(M, "médico registra a do plano", "select registrar_receita_enviada(%s, now())", (ped6,))
+    ok(M, "médico registra a do plano", "select registrar_receita_enviada(%s, 'memed', now())", (ped6,))
     h7 = h6.replace(hour=11)
     if h7.month == h6.month:
         erro(A, "A usa o plano 2x no mesmo mês", "select reservar_consulta(array[%s]::uuid[], %s, %s, 'plano')", (med, tri, h7))

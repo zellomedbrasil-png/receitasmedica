@@ -1,39 +1,63 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { CalendarCheck, FileCheck2, MessageCircle, ShieldCheck } from "lucide-react";
+import { CalendarCheck, FileCheck2, Loader2, MessageCircle, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { acoes, soDigitos, telefone } from "../dados";
+import { LOGIN_CANAL, acoes } from "../acoes";
+import { soDigitos, telefone, useEstado } from "../dados";
 import { r } from "../base";
 import { Logo, Rodape } from "../ui";
+import { avisarErro, mascaraTelefone } from "../util";
 import Cadastro from "./Cadastro";
 
 const BENEFICIOS = [
-  { icone: FileCheck2, texto: "Suas receitas sempre à mão, com QR Code para a farmácia" },
-  { icone: CalendarCheck, texto: "Teleconsulta pelo Google Meet no horário que você escolhe" },
+  { icone: CalendarCheck, texto: "Teleconsulta de renovação ou consulta nova no horário que você escolhe, de segunda a sexta" },
+  { icone: FileCheck2, texto: "Receita digital enviada no seu WhatsApp ou e-mail, com cópia aqui no app" },
   { icone: MessageCircle, texto: "Assistente e equipe no chat, sem fila de telefone" },
 ];
 
-const mascara = (v: string) => {
-  const d = soDigitos(v).slice(0, 11);
-  if (d.length <= 2) return d;
-  if (d.length <= 3) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
-  if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2, 3)} ${d.slice(3)}`;
-  return `(${d.slice(0, 2)}) ${d.slice(2, 3)} ${d.slice(3, 7)}-${d.slice(7)}`;
-};
+const emailValido = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 
+/**
+ * Entrada do paciente com código de uso único.
+ * Lançamento: código por e-mail (Supabase Auth). Com VITE_LOGIN_CANAL=whatsapp,
+ * a mesma tela pede o WhatsApp e o código chega por lá (precisa de Twilio no Supabase).
+ */
 const Entrar = () => {
-  const [etapa, setEtapa] = useState<"telefone" | "codigo" | "cadastro">("telefone");
-  const [tel, setTel] = useState("");
+  const e = useEstado();
+  const porEmail = LOGIN_CANAL === "email";
+  const [etapa, setEtapa] = useState<"destino" | "codigo">("destino");
+  const [destino, setDestino] = useState("");
   const [codigo, setCodigo] = useState("");
+  const [ocupado, setOcupado] = useState(false);
 
-  if (etapa === "cadastro") return <Cadastro whatsapp={soDigitos(tel)} voltar={() => setEtapa("telefone")} />;
+  if (e.sessaoSemCadastro) return <Cadastro email={e.sessaoSemCadastro.email ?? ""} whatsapp={e.sessaoSemCadastro.whatsapp ?? ""} voltar={() => void acoes.sair()} />;
 
-  const confirmar = () => {
-    const id = acoes.buscarPorWhatsapp(tel);
-    if (id) acoes.entrar(id);
-    else setEtapa("cadastro");
+  const destinoOk = porEmail ? emailValido(destino) : soDigitos(destino).length >= 10;
+  const mostrar = porEmail ? destino.trim() : telefone(destino);
+
+  const pedirCodigo = async (alvo = destino) => {
+    setOcupado(true);
+    try {
+      await acoes.enviarCodigo(alvo);
+      setEtapa("codigo");
+    } catch (err) {
+      avisarErro(err);
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  const confirmar = async () => {
+    setOcupado(true);
+    try {
+      await acoes.confirmarCodigo(destino, codigo);
+    } catch (err) {
+      avisarErro(err);
+    } finally {
+      setOcupado(false);
+    }
   };
 
   return (
@@ -55,46 +79,96 @@ const Entrar = () => {
         </motion.div>
 
         <div className="mt-8 rounded-3xl bg-white p-5 shadow-[0_8px_30px_-12px_rgba(15,23,42,0.18)]">
-          {etapa === "telefone" ? (
+          {etapa === "destino" ? (
             <form
               className="space-y-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (soDigitos(tel).length >= 10) setEtapa("codigo");
+              onSubmit={(ev) => {
+                ev.preventDefault();
+                if (destinoOk) void pedirCodigo();
               }}
             >
-              <label className="block text-[0.95em] font-semibold text-slate-800" htmlFor="tel">
-                Entre ou crie sua conta com o WhatsApp
+              <label className="block text-[0.95em] font-semibold text-slate-800" htmlFor="destino">
+                {porEmail ? "Entre ou crie sua conta com o seu e-mail" : "Entre ou crie sua conta com o WhatsApp"}
               </label>
-              <Input id="tel" inputMode="tel" autoComplete="tel" placeholder="(85) 9 0000-0000" value={tel} onChange={(e) => setTel(mascara(e.target.value))} className="h-14 rounded-2xl text-lg" />
-              <Button type="submit" className="h-14 w-full rounded-2xl text-base font-semibold" disabled={soDigitos(tel).length < 10}>
-                Receber código no WhatsApp
+              {porEmail ? (
+                <Input
+                  id="destino"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  placeholder="seuemail@exemplo.com"
+                  value={destino}
+                  onChange={(ev) => setDestino(ev.target.value)}
+                  className="h-14 rounded-2xl text-lg"
+                />
+              ) : (
+                <Input
+                  id="destino"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="(85) 9 0000-0000"
+                  value={destino}
+                  onChange={(ev) => setDestino(mascaraTelefone(ev.target.value))}
+                  className="h-14 rounded-2xl text-lg"
+                />
+              )}
+              <Button type="submit" className="h-14 w-full rounded-2xl text-base font-semibold" disabled={!destinoOk || ocupado}>
+                {ocupado && <Loader2 className="h-4 w-4 animate-spin" />}
+                {porEmail ? "Receber código por e-mail" : "Receber código no WhatsApp"}
               </Button>
-              <button type="button" className="w-full text-center text-xs text-slate-400 underline" onClick={() => (setTel("(85) 9 0000-0000"), setEtapa("codigo"))}>
-                Demonstração: entrar com a paciente de exemplo
-              </button>
+              {e.modo === "demo" && (
+                <button
+                  type="button"
+                  className="w-full text-center text-xs text-slate-400 underline"
+                  onClick={() => {
+                    const exemplo = porEmail ? "maria.exemplo@email.com" : "(85) 9 0000-0000";
+                    setDestino(exemplo);
+                    void pedirCodigo(exemplo);
+                  }}
+                >
+                  Demonstração: entrar com a paciente de exemplo
+                </button>
+              )}
             </form>
           ) : (
             <form
               className="space-y-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                confirmar();
+              onSubmit={(ev) => {
+                ev.preventDefault();
+                if (codigo.length === 6) void confirmar();
               }}
             >
               <label className="block text-[0.95em] font-semibold text-slate-800" htmlFor="cod">
-                Digite o código enviado para {telefone(tel)}
+                Digite o código de 6 números enviado para {mostrar}
               </label>
-              <Input id="cod" autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="000000" value={codigo} onChange={(e) => setCodigo(soDigitos(e.target.value))} className="h-14 rounded-2xl text-center text-2xl tracking-[0.5em]" />
-              <Button type="submit" className="h-14 w-full rounded-2xl text-base font-semibold">
+              <Input
+                id="cod"
+                autoFocus
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                placeholder="000000"
+                value={codigo}
+                onChange={(ev) => setCodigo(soDigitos(ev.target.value))}
+                className="h-14 rounded-2xl text-center text-2xl tracking-[0.5em]"
+              />
+              <Button type="submit" className="h-14 w-full rounded-2xl text-base font-semibold" disabled={codigo.length !== 6 || ocupado}>
+                {ocupado && <Loader2 className="h-4 w-4 animate-spin" />}
                 Continuar
               </Button>
-              <div className="flex justify-between text-xs text-slate-400">
-                <button type="button" className="underline" onClick={() => setEtapa("telefone")}>
-                  Trocar número
+              <div className="flex justify-between gap-3 text-xs text-slate-400">
+                <button type="button" className="underline" onClick={() => (setEtapa("destino"), setCodigo(""))}>
+                  {porEmail ? "Trocar e-mail" : "Trocar número"}
                 </button>
-                <span>Na demonstração, qualquer código vale.</span>
+                {e.modo === "demo" ? (
+                  <span>Na demonstração, qualquer código de 6 números vale.</span>
+                ) : (
+                  <button type="button" className="underline" disabled={ocupado} onClick={() => void pedirCodigo()}>
+                    Reenviar código
+                  </button>
+                )}
               </div>
+              {porEmail && e.modo === "banco" && <p className="text-xs text-slate-400">Não chegou? Olhe a caixa de spam ou de promoções.</p>}
             </form>
           )}
         </div>

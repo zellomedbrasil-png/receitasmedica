@@ -23,8 +23,8 @@ Este repositório é só o código. Estratégia, marca, COPs e especificação d
 | `/fralda` | `src/pages/Fralda.tsx` | laudo de fralda (negócio Fralda-Geriatrica) |
 | `/funil` | `src/pages/Funil.tsx` | funil da fralda (negócio Fralda-Geriatrica) |
 | `/ebook` | `src/pages/Ebook.tsx` | e-book |
-| `/app` | `src/app/paciente/PacienteApp.tsx` | app do paciente, **demonstração** (dados no navegador, noindex). Em `app.receitas.site` abre na raiz; ver `docs/APP.md` |
-| `/app/equipe` | `src/app/equipe/EquipeApp.tsx` | painel da equipe médica, **demonstração** (noindex) |
+| `/app` | `src/app/paciente/PacienteApp.tsx` | app do paciente (noindex). Sem variáveis do Supabase roda em demonstração (dados no navegador); com elas, usa o banco. Em `app.receitas.site` abre na raiz; ver `docs/APP.md` |
+| `/app/equipe` | `src/app/equipe/EquipeApp.tsx` | painel da equipe médica (noindex), mesmo esquema de demonstração ou banco |
 | `/membros` | `src/pages/Membros.tsx` | noindex |
 | `/pagamento` | `src/pages/Pagamento.tsx` | noindex |
 
@@ -37,7 +37,7 @@ Rota nova: registrar em `src/App.tsx` acima da rota `*`, chamar `useSeo` (`src/l
 - Toda página pública mostra o responsável técnico: Dr. Roberto Arcanjo, CRM-CE 26.155.
 - Nunca "grátis" para serviço médico (a fralda é gratuita pelo programa; o laudo é pago).
 - Sem promessa de resultado ou prazo garantido; sem "especialista"; sem "regulamentado pelo CFM" (use "conforme a Res. CFM 2.314/2022").
-- Não renovar controle especial nem antibiótico.
+- Remédios (Dr. Roberto, 22/12/2026): nunca receita azul (B) ou amarela (A). Antidepressivos e outros controlados de receita branca, e antibióticos, só com avaliação na consulta e sem prometer receita; antibiótico é consulta nova, não renovação.
 
 ## Como trabalhar
 - Mudança pequena e aprovada: commit e push na `main`, com o ok do dono.

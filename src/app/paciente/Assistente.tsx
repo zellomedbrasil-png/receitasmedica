@@ -4,14 +4,17 @@ import { Bot, Send, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { AcaoChat, acoes, useEstado } from "../dados";
+import { AcaoChat, PREFIXO_ALERTA, ehAlerta, useEstado } from "../dados";
+import { acoes } from "../acoes";
+import {} from "../ui";
+import { avisarErro } from "../util";
 import { ROTULO_ACAO, responder } from "../assistente";
 
 const Assistente = () => {
   const e = useEstado();
   const nav = useNavigate();
   const pid = e.pacienteLogadoId!;
-  const msgs = e.mensagens.filter((m) => m.pacienteId === pid);
+  const msgs = e.mensagens.filter((m) => m.pacienteId === pid && !ehAlerta(m));
   const [texto, setTexto] = useState("");
   const fim = useRef<HTMLDivElement>(null);
 
@@ -19,18 +22,29 @@ const Assistente = () => {
     fim.current?.scrollIntoView({ behavior: "smooth" });
   }, [msgs.length]);
 
-  const enviar = (t: string) => {
+  const enviar = async (t: string) => {
     if (!t.trim()) return;
-    acoes.enviarMensagem(pid, "paciente", t.trim());
     setTexto("");
-    const r = responder(t);
-    setTimeout(() => acoes.enviarMensagem(pid, "assistente", r.texto, r.acoes), 500);
+    try {
+      await acoes.enviarMensagem(pid, "paciente", t.trim());
+      const r = responder(t);
+      await new Promise((ok) => setTimeout(ok, 400));
+      await acoes.enviarMensagem(pid, "assistente", r.texto, r.acoes);
+      if (r.alerta) {
+        const p = e.pacientes.find((x) => x.id === pid);
+        await acoes.enviarMensagem(pid, "assistente", `${PREFIXO_ALERTA} No assistente, ${p?.nome ?? "o paciente"} escreveu: “${t.trim()}”. Fale com o paciente agora pelo WhatsApp ${p?.whatsapp ?? ""}.`);
+      }
+    } catch (err) {
+      avisarErro(err);
+    }
   };
 
   const clicarAcao = (a: AcaoChat) => {
     if (a === "humano") {
-      acoes.enviarMensagem(pid, "paciente", "Quero falar com a equipe.");
-      setTimeout(() => acoes.enviarMensagem(pid, "assistente", "Certo, a equipe já foi avisada e responde aqui em horário comercial."), 400);
+      void acoes
+        .enviarMensagem(pid, "paciente", "Quero falar com a equipe.")
+        .then(() => acoes.enviarMensagem(pid, "assistente", "Certo, a equipe já foi avisada e responde aqui de segunda a sexta, das 10h às 20h."))
+        .catch(avisarErro);
       return;
     }
     nav(ROTULO_ACAO[a].rota);
@@ -59,7 +73,11 @@ const Assistente = () => {
             <div
               className={cn(
                 "max-w-[85%] rounded-2xl px-3 py-2 text-sm leading-relaxed",
-                m.de === "paciente" ? "rounded-br-sm bg-emerald-600 text-white" : m.de === "equipe" ? "rounded-bl-sm bg-sky-50 text-slate-800" : "rounded-bl-sm bg-slate-100 text-slate-800",
+                m.de === "paciente"
+                  ? "rounded-br-sm bg-emerald-600 text-white"
+                  : m.de === "equipe"
+                    ? "rounded-bl-sm bg-sky-50 text-slate-800"
+                    : "rounded-bl-sm bg-slate-100 text-slate-800",
               )}
             >
               {m.texto}
@@ -67,7 +85,11 @@ const Assistente = () => {
             {m.acoes && (
               <div className="mt-2 flex flex-wrap gap-2">
                 {m.acoes.map((a) => (
-                  <button key={a} onClick={() => clicarAcao(a)} className="rounded-full border border-emerald-600 px-3 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50">
+                  <button
+                    key={a}
+                    onClick={() => clicarAcao(a)}
+                    className="rounded-full border border-emerald-600 px-3 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50"
+                  >
                     {ROTULO_ACAO[a].rotulo}
                   </button>
                 ))}
@@ -82,7 +104,7 @@ const Assistente = () => {
         className="mt-3 flex gap-2"
         onSubmit={(ev) => {
           ev.preventDefault();
-          enviar(texto);
+          void enviar(texto);
         }}
       >
         <Input placeholder="Escreva sua mensagem" value={texto} onChange={(ev) => setTexto(ev.target.value)} className="h-11" />

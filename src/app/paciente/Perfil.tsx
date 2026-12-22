@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronRight, CreditCard, Download, HelpCircle, Plus, Trash2, Type } from "lucide-react";
+import { ChevronRight, CreditCard, Download, HelpCircle, PauseCircle, PlayCircle, Plus, Type } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { acoes, telefone, useEstado } from "../dados";
+import { telefone, useEstado } from "../dados";
+import { acoes } from "../acoes";
 import { r } from "../base";
 import { Cartao, Titulo } from "../ui";
+import { avisarErro } from "../util";
+
+const tentar = (p: Promise<unknown>) => p.catch(avisarErro);
 
 type EventoInstalar = Event & { prompt: () => Promise<void> };
 
@@ -83,7 +87,7 @@ const Perfil = () => {
       <Instalar />
 
       <Cartao className="py-2">
-        {linha(r("/assinatura"), CreditCard, "Assinatura e pagamentos")}
+        {linha(r("/assinatura"), CreditCard, "Pagamentos e plano mensal")}
         <div className="border-t border-slate-100" />
         {linha(r("/ajuda"), HelpCircle, "Ajuda e perguntas frequentes")}
       </Cartao>
@@ -96,8 +100,8 @@ const Perfil = () => {
           <Switch checked={e.letraGrande} onCheckedChange={() => acoes.alternarLetraGrande()} />
         </label>
         <label className="flex items-center justify-between gap-3">
-          <span className="text-[0.95em] text-slate-700">Me avisar no WhatsApp 15 dias antes de a receita vencer</span>
-          <Switch checked={p.lembreteWhatsapp} onCheckedChange={(v) => acoes.atualizarPaciente({ ...p, lembreteWhatsapp: v })} />
+          <span className="text-[0.95em] text-slate-700">Receber lembretes da clínica no WhatsApp</span>
+          <Switch checked={p.lembreteWhatsapp} onCheckedChange={(v) => tentar(acoes.atualizarPaciente(p.id, { lembreteWhatsapp: v }))} />
         </label>
       </Cartao>
 
@@ -108,39 +112,60 @@ const Perfil = () => {
           {campo("WhatsApp", telefone(p.whatsapp))}
           {p.email && campo("E-mail", p.email)}
           {campo("Nascimento", new Date(p.nascimento + "T12:00").toLocaleDateString("pt-BR"))}
-          {campo("CPF", p.cpf)}
+          {campo("CPF", p.cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4"))}
           {campo("Alergias", p.alergias)}
         </div>
-        <p className="mt-2 text-xs text-slate-400">Para corrigir nome ou CPF, fale com a equipe no chat.</p>
+        <p className="mt-2 text-xs text-slate-400">Para corrigir nome, CPF, nascimento ou WhatsApp, fale com a equipe no chat.</p>
       </Cartao>
 
       <Cartao>
         <p className="font-bold text-slate-900">Remédios de uso contínuo</p>
         <ul className="mt-2 divide-y divide-slate-100">
-          {p.medicamentos.map((m) => (
-            <li key={m.id} className="flex items-center gap-2 py-2.5">
-              <div className="flex-1">
-                <p className="font-semibold text-slate-900">{m.nome}</p>
-                <p className="text-sm text-slate-500">
-                  {m.posologia} · {m.condicao}
-                </p>
-              </div>
-              <button
-                aria-label={`Remover ${m.nome}`}
-                className="rounded-lg p-2 text-slate-300 hover:bg-slate-100 hover:text-red-500"
-                onClick={() => acoes.atualizarPaciente({ ...p, medicamentos: p.medicamentos.filter((x) => x.id !== m.id) })}
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </li>
-          ))}
+          {p.medicamentos
+            .filter((m) => m.ativo)
+            .map((m) => (
+              <li key={m.id} className="flex items-center gap-2 py-2.5">
+                <div className="flex-1">
+                  <p className="font-semibold text-slate-900">{m.nome}</p>
+                  <p className="text-sm text-slate-500">
+                    {m.posologia} · {m.condicao}
+                  </p>
+                </div>
+                <button
+                  aria-label={`Parei de usar ${m.nome}`}
+                  title="Parei de usar"
+                  className="flex items-center gap-1 rounded-lg p-2 text-xs text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  onClick={() => tentar(acoes.alterarRemedio(m.id, { ativo: false }))}
+                >
+                  <PauseCircle className="h-4 w-4" /> Parei
+                </button>
+              </li>
+            ))}
         </ul>
+        {p.medicamentos.some((m) => !m.ativo) && (
+          <details className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-sm">
+            <summary className="cursor-pointer text-slate-500">Remédios que parei de usar</summary>
+            <ul className="mt-1 divide-y divide-slate-100">
+              {p.medicamentos
+                .filter((m) => !m.ativo)
+                .map((m) => (
+                  <li key={m.id} className="flex items-center justify-between py-2 text-slate-500">
+                    <span>{m.nome}</span>
+                    <button className="flex items-center gap-1 text-xs font-medium text-emerald-700" onClick={() => tentar(acoes.alterarRemedio(m.id, { ativo: true }))}>
+                      <PlayCircle className="h-4 w-4" /> Voltei a usar
+                    </button>
+                  </li>
+                ))}
+            </ul>
+          </details>
+        )}
+        <p className="mt-2 text-xs text-slate-400">O histórico de remédios fica guardado no prontuário. Quem parou de usar marca “Parei”, sem apagar.</p>
         <form
           className="mt-3 space-y-2"
           onSubmit={(ev) => {
             ev.preventDefault();
             if (!novo.nome.trim()) return;
-            acoes.atualizarPaciente({ ...p, medicamentos: [...p.medicamentos, { id: `m_${Date.now()}`, ...novo }] });
+            void tentar(acoes.incluirRemedio(p.id, { nome: novo.nome.trim(), posologia: novo.posologia.trim(), condicao: novo.condicao.trim() }));
             setNovo({ nome: "", posologia: "", condicao: "" });
           }}
         >
@@ -157,12 +182,14 @@ const Perfil = () => {
 
       <Cartao>
         <label className="flex items-start gap-3">
-          <Switch checked={p.consentimentoTelemedicina} onCheckedChange={(v) => acoes.atualizarPaciente({ ...p, consentimentoTelemedicina: v })} />
-          <span className="text-sm text-slate-600">Autorizo o atendimento por telemedicina e o uso dos meus dados de saúde para este atendimento, conforme a LGPD e a Res. CFM 2.314/2022.</span>
+          <Switch checked={p.consentimentoTelemedicina} onCheckedChange={(v) => tentar(acoes.atualizarPaciente(p.id, { consentimentoTelemedicina: v }))} />
+          <span className="text-sm text-slate-600">
+            Autorizo o atendimento por telemedicina e o uso dos meus dados de saúde para este atendimento, conforme a LGPD e a Res. CFM 2.314/2022.
+          </span>
         </label>
       </Cartao>
 
-      <Button variant="outline" className="h-12 w-full rounded-2xl" onClick={() => acoes.sair()}>
+      <Button variant="outline" className="h-12 w-full rounded-2xl" onClick={() => tentar(acoes.sair())}>
         Sair da conta
       </Button>
     </div>

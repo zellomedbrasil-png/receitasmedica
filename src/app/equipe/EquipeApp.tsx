@@ -3,16 +3,18 @@ import { Link } from "react-router-dom";
 import {
   AlertTriangle,
   CalendarClock,
-  ExternalLink,
-  FileSignature,
+  Check,
+  Clock,
+  FileCheck2,
   LayoutDashboard,
-  Link2,
+  Loader2,
+  LogOut,
   MessageCircle,
   Search,
   Send,
   Siren,
+  Upload,
   Users,
-  Video,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,30 +24,263 @@ import { useSeo } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import {
   AGENDA,
+  COR_PEDIDO,
   Consulta,
-  ItemReceita,
+  Estado,
   MEDICO,
+  Medicamento,
+  PREFIXO_ALERTA,
+  Plataforma,
+  ROTULO_PLATAFORMA,
+  ROTULO_TIPO,
+  Triagem,
+  ehAlerta,
+  MetodoPagamento,
+  Pedido,
+  ROTULO_METODO,
   ROTULO_PEDIDO,
-  acoes,
   dataCurta,
   dataHora,
   diaSemana,
   gradeAgenda,
   hora,
+  mesmoDia,
+  minutosParaPagar,
+  partesFortaleza,
+  quandoLongo,
   reais,
+  reservaValida,
   telefone,
   useEstado,
 } from "../dados";
-import { ROTULO_BLOQUEIO, motivoBloqueio } from "../regras";
+import { acoes } from "../acoes";
+import { ROTULO_BLOQUEIO, ehAntidepressivo, motivoBloqueio } from "../regras";
 import { r } from "../base";
 import { AvisoDemo, Cartao, Logo, Selo } from "../ui";
+import { avisarErro, prazoTexto } from "../util";
+import { BotaoPdf } from "../paciente/Receitas";
 
 type Aba = "hoje" | "agenda" | "pacientes" | "mensagens";
 
 const idade = (nasc: string) =>
-  Math.floor(
-    (Date.now() - new Date(nasc + "T12:00").getTime()) / (365.25 * 86_400_000),
+  nasc
+    ? Math.floor(
+        (Date.now() - new Date(nasc + "T12:00").getTime()) /
+          (365.25 * 86_400_000),
+      )
+    : null;
+const hojeISO = () =>
+  new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);
+/** Data escolhida no formulário (AAAA-MM-DD) às 12h de Fortaleza. */
+const dataParaISO = (d: string) =>
+  new Date(`${d}T12:00:00-03:00`).toISOString();
+
+/** Conversa com o paciente no WhatsApp, com a mensagem pronta. */
+const linkWhatsappPaciente = (whatsapp: string, texto: string) =>
+  `https://wa.me/55${whatsapp}?text=${encodeURIComponent(texto)}`;
+const textoLink = (nome: string, inicio: string) =>
+  `Olá, ${nome.split(" ")[0]}! Aqui é da equipe do receitas.site. Sua teleconsulta é ${quandoLongo(inicio)} (horário de Brasília). Link do Google Meet: `;
+const textoPagamento = (nome: string, inicio: string) =>
+  `Olá, ${nome.split(" ")[0]}! Aqui é da equipe do receitas.site. Recebemos a sua reserva para ${quandoLongo(inicio)}. Para confirmar, o valor da consulta é R$ 39,00 (Pix ou cartão).`;
+
+/** Roda a ação e mostra o erro, se houver. */
+const useAcao = () => {
+  const [ocupado, setOcupado] = useState(false);
+  const executar = async (f: () => Promise<unknown>) => {
+    setOcupado(true);
+    try {
+      await f();
+      return true;
+    } catch (err) {
+      avisarErro(err);
+      return false;
+    } finally {
+      setOcupado(false);
+    }
+  };
+  return { ocupado, executar };
+};
+
+/* ─── Marcar pago ─── */
+const MarcarPago = ({
+  pedido,
+  compacto,
+}: {
+  pedido: Pedido;
+  compacto?: boolean;
+}) => {
+  const [metodo, setMetodo] = useState<MetodoPagamento>("pix");
+  const { ocupado, executar } = useAcao();
+  return (
+    <div className="flex items-center gap-2">
+      <select
+        aria-label="Forma de pagamento"
+        className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-sm"
+        value={metodo}
+        onChange={(ev) => setMetodo(ev.target.value as MetodoPagamento)}
+      >
+        {(Object.keys(ROTULO_METODO) as MetodoPagamento[]).map((m) => (
+          <option key={m} value={m}>
+            {ROTULO_METODO[m]}
+          </option>
+        ))}
+      </select>
+      <Button
+        size="sm"
+        disabled={ocupado}
+        onClick={() =>
+          executar(() => acoes.confirmarPagamento(pedido.id, metodo))
+        }
+      >
+        {ocupado ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : (
+          <Check className="h-4 w-4" />
+        )}{" "}
+        {compacto ? "Pago" : "Marcar pago"}
+      </Button>
+    </div>
   );
+};
+
+/* ─── Triagem (só o médico vê) ─── */
+const Alerta = ({
+  cor,
+  children,
+}: {
+  cor: "vermelho" | "amarelo" | "azul";
+  children: React.ReactNode;
+}) => (
+  <p
+    className={cn(
+      "flex gap-2 rounded-xl p-2.5 text-sm",
+      cor === "vermelho"
+        ? "bg-red-50 text-red-800"
+        : cor === "amarelo"
+          ? "bg-amber-50 text-amber-800"
+          : "bg-sky-50 text-sky-800",
+    )}
+  >
+    {cor === "vermelho" ? (
+      <Siren className="h-4 w-4 shrink-0" />
+    ) : (
+      <AlertTriangle className="h-4 w-4 shrink-0" />
+    )}
+    <span>{children}</span>
+  </p>
+);
+
+const TriagemCartao = ({
+  tipo,
+  tri,
+  meds,
+  anteriores,
+}: {
+  tipo: Pedido["tipo"];
+  tri: Triagem;
+  meds: Medicamento[];
+  anteriores: string[];
+}) => {
+  const azul = tri.azulOuAmarela ?? tri.controladoOuAntibiotico;
+  const alertas = [
+    tri.pensamentosAutoagressao && (
+      <Alerta key="pens" cor="vermelho">
+        Relatou pensamentos de se machucar ou de não querer viver.
+      </Alerta>
+    ),
+    tri.humorPiorou && (
+      <Alerta key="humor" cor="vermelho">
+        Relatou piora do humor nas últimas semanas.
+      </Alerta>
+    ),
+    tri.sinaisAlarme && (
+      <Alerta key="alarme" cor="vermelho">
+        Marcou sinal de alarme (falta de ar, dor no peito, confusão, desmaio ou
+        febre alta que não baixa).
+      </Alerta>
+    ),
+    tri.sintomaNovo && (
+      <Alerta key="sint" cor="vermelho">
+        Relatou sintoma novo ou piora recente.
+      </Alerta>
+    ),
+    azul && (
+      <Alerta key="azul" cor="amarelo">
+        Marcou que usa remédio de receita azul ou amarela (não renovar pelo
+        app).
+      </Alerta>
+    ),
+    tri.mudouDose && (
+      <Alerta key="dose" cor="amarelo">
+        Outro médico mudou a dose desde a última receita.
+      </Alerta>
+    ),
+  ].filter(Boolean);
+
+  return (
+    <Cartao>
+      <p className="font-bold text-slate-900">Triagem · {ROTULO_TIPO[tipo]}</p>
+      {tipo === "consulta" && (
+        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+          <dt className="text-slate-500">Motivo</dt>
+          <dd className="text-slate-800">
+            {tri.motivo === "sem_tratamento"
+              ? "Ainda não tem tratamento"
+              : "Quadro novo"}
+          </dd>
+          <dt className="text-slate-500">Queixa</dt>
+          <dd className="text-slate-800">{tri.sintomas || "—"}</dd>
+          <dt className="text-slate-500">Início</dt>
+          <dd className="text-slate-800">{tri.inicioSintomas || "—"}</dd>
+          <dt className="text-slate-500">Febre</dt>
+          <dd className="text-slate-800">
+            {tri.febre === undefined
+              ? "—"
+              : tri.febre
+                ? `Sim${tri.temperatura ? `, ${tri.temperatura} °C` : ""}`
+                : "Não"}
+          </dd>
+          <dt className="text-slate-500">Alergias</dt>
+          <dd className="text-slate-800">{tri.alergias || "—"}</dd>
+        </dl>
+      )}
+      <div className="mt-2 space-y-2">
+        {alertas.length ? (
+          alertas
+        ) : (
+          <p className="text-sm text-emerald-700">Sem alertas na triagem.</p>
+        )}
+        {tri.observacao && (
+          <p className="text-sm italic text-slate-600">“{tri.observacao}”</p>
+        )}
+      </div>
+      {meds.length > 0 && (
+        <>
+          <p className="mt-4 text-sm font-semibold text-slate-700">
+            Remédios pedidos
+          </p>
+          <ul className="mt-1 list-disc pl-5 text-sm text-slate-600">
+            {meds.map((m) => {
+              const b = motivoBloqueio(m.nome);
+              return (
+                <li key={m.id} className={cn(b && "font-medium text-red-700")}>
+                  {m.nome}: {m.posologia} ({m.condicao})
+                  {b && ` · NÃO renovar pelo app: ${ROTULO_BLOQUEIO[b]}`}
+                  {!b && ehAntidepressivo(m.nome) && " · antidepressivo"}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+      {anteriores.length > 0 && (
+        <p className="mt-3 text-xs text-slate-400">
+          Receitas anteriores: {anteriores.join(", ")}
+        </p>
+      )}
+    </Cartao>
+  );
+};
 
 /* ─── Atendimento (painel lateral de uma consulta) ─── */
 const Atendimento = ({
@@ -56,31 +291,29 @@ const Atendimento = ({
   fechar: () => void;
 }) => {
   const e = useEstado();
-  const pedido = e.pedidos.find((p) => p.id === consulta.pedidoId)!;
-  const p = e.pacientes.find((x) => x.id === consulta.pacienteId)!;
+  const medico = e.equipe?.papel === "medico";
+  const pedido = e.pedidos.find((p) => p.id === consulta.pedidoId);
+  const p = e.pacientes.find((x) => x.id === consulta.pacienteId);
+  const [modo, setModo] = useState<"enviada" | "nao">("enviada");
+  const [data, setData] = useState(hojeISO());
+  const [plataforma, setPlataforma] = useState<Plataforma | null>(null);
+  const [observacao, setObservacao] = useState(
+    "Enviada no WhatsApp e no e-mail do paciente.",
+  );
+  const [pdf, setPdf] = useState<File | null>(null);
+  const [motivo, setMotivo] = useState("");
+  const { ocupado, executar } = useAcao();
+  if (!pedido || !p) return null;
+
   const meds = p.medicamentos.filter((m) =>
     pedido.medicamentoIds.includes(m.id),
   );
-  const anteriores = e.receitas.filter((x) => x.pacienteId === p.id);
-
-  const [meet, setMeet] = useState(consulta.meetLink);
-  const [itens, setItens] = useState<ItemReceita[]>(
-    meds
-      .filter((m) => !motivoBloqueio(m.nome))
-      .map((m) => ({
-        nome: m.nome,
-        posologia: m.posologia,
-        quantidade: "Uso contínuo",
-      })),
+  const receita = e.receitas.find((x) => x.pedidoId === pedido.id);
+  const anteriores = e.receitas.filter(
+    (x) => x.pacienteId === p.id && x.pedidoId !== pedido.id,
   );
-  const bloqueados = itens.map((x) => motivoBloqueio(x.nome)).filter(Boolean);
-  const [orient, setOrient] = useState("");
-  const [validade, setValidade] = useState(180);
-  const [motivo, setMotivo] = useState("");
-  const [modo, setModo] = useState<"receita" | "nao">("receita");
-  const aberta = consulta.status === "agendada";
-  const muda = (i: number, campo: keyof ItemReceita, v: string) =>
-    setItens(itens.map((x, j) => (j === i ? { ...x, [campo]: v } : x)));
+  const tri = pedido.triagem;
+  const anos = idade(p.nascimento);
 
   return (
     <div
@@ -94,17 +327,20 @@ const Atendimento = ({
         <div className="mb-5 flex items-start justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-              Teleconsulta · {dataHora(consulta.inicio)} ·{" "}
-              {pedido.pagamento === "plano" ? "plano mensal" : "avulsa"}
+              {ROTULO_TIPO[pedido.tipo]} · {dataHora(consulta.inicio)} · avulsa
             </p>
             <h2 className="text-2xl font-bold text-slate-900">{p.nome}</h2>
             <p className="text-sm text-slate-500">
-              {idade(p.nascimento)} anos · CPF {p.cpf} · {telefone(p.whatsapp)}
+              {medico && anos !== null && `${anos} anos · CPF ${p.cpf} · `}
+              {telefone(p.whatsapp)}
+              {p.email && ` · ${p.email}`}
             </p>
-            <p className="mt-1 text-sm">
-              <span className="text-slate-500">Alergias:</span>{" "}
-              <strong className="text-slate-800">{p.alergias}</strong>
-            </p>
+            {medico && (
+              <p className="mt-1 text-sm">
+                <span className="text-slate-500">Alergias:</span>{" "}
+                <strong className="text-slate-800">{p.alergias}</strong>
+              </p>
+            )}
           </div>
           <button
             onClick={fechar}
@@ -117,126 +353,92 @@ const Atendimento = ({
 
         <div className="space-y-4">
           <Cartao>
-            <p className="font-bold text-slate-900">Triagem do paciente</p>
-            <div className="mt-2 space-y-2">
-              {pedido.triagem.sintomaNovo && (
-                <p className="flex gap-2 rounded-xl bg-red-50 p-2.5 text-sm text-red-800">
-                  <Siren className="h-4 w-4 shrink-0" /> Relatou sintoma novo ou
-                  piora recente.
-                </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Selo cor={COR_PEDIDO[pedido.status]}>
+                {ROTULO_PEDIDO[pedido.status]}
+              </Selo>
+              {pedido.pagoEm && (
+                <Selo cor="verde">Pago em {dataHora(pedido.pagoEm)}</Selo>
               )}
-              {pedido.triagem.controladoOuAntibiotico && (
-                <p className="flex gap-2 rounded-xl bg-amber-50 p-2.5 text-sm text-amber-800">
-                  <AlertTriangle className="h-4 w-4 shrink-0" /> Marcou que usa
-                  controlado ou antibiótico (não renovar online).
-                </p>
-              )}
-              {pedido.triagem.mudouDose && (
-                <p className="flex gap-2 rounded-xl bg-amber-50 p-2.5 text-sm text-amber-800">
-                  <AlertTriangle className="h-4 w-4 shrink-0" /> Outro médico
-                  mudou a dose desde a última receita.
-                </p>
-              )}
-              {!pedido.triagem.sintomaNovo &&
-                !pedido.triagem.controladoOuAntibiotico &&
-                !pedido.triagem.mudouDose && (
-                  <p className="text-sm text-emerald-700">
-                    Sem alertas na triagem.
-                  </p>
-                )}
-              {pedido.triagem.observacao && (
-                <p className="text-sm italic text-slate-600">
-                  “{pedido.triagem.observacao}”
-                </p>
+              {consulta.linkEnviadoEm ? (
+                <Selo cor="verde">
+                  Link enviado {dataHora(consulta.linkEnviadoEm)}
+                </Selo>
+              ) : (
+                pedido.status === "agendado" && (
+                  <Selo cor="amarelo">Link não enviado</Selo>
+                )
               )}
             </div>
-            <p className="mt-4 text-sm font-semibold text-slate-700">
-              Remédios pedidos
-            </p>
-            <ul className="mt-1 list-disc pl-5 text-sm text-slate-600">
-              {meds.map((m) => {
-                const b = motivoBloqueio(m.nome);
-                return (
-                  <li key={m.id} className={cn(b && "text-red-700")}>
-                    {m.nome}: {m.posologia} ({m.condicao})
-                    {b && ` · não renovar pelo app: ${ROTULO_BLOQUEIO[b]}`}
-                  </li>
-                );
-              })}
-            </ul>
-            {anteriores.length > 0 && (
-              <p className="mt-3 text-xs text-slate-400">
-                Receitas anteriores:{" "}
-                {anteriores.map((x) => dataCurta(x.emitidaEm)).join(", ")}
-              </p>
+            {pedido.status === "aguardando_pagamento" && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+                <span>
+                  {reservaValida(pedido)
+                    ? `Reserva vence em ${prazoTexto(minutosParaPagar(pedido))}`
+                    : "Prazo de 2 horas vencido"}
+                </span>
+                <MarcarPago pedido={pedido} />
+              </div>
             )}
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button asChild size="sm" variant="outline">
+                <a
+                  href={linkWhatsappPaciente(
+                    p.whatsapp,
+                    pedido.status === "agendado"
+                      ? textoLink(p.nome, consulta.inicio)
+                      : textoPagamento(p.nome, consulta.inicio),
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <MessageCircle className="h-4 w-4" /> WhatsApp do paciente
+                </a>
+              </Button>
+              {pedido.status === "agendado" && (
+                <Button
+                  size="sm"
+                  variant={consulta.linkEnviadoEm ? "outline" : "default"}
+                  disabled={ocupado}
+                  onClick={() =>
+                    executar(() => acoes.registrarLinkEnviado(consulta.id))
+                  }
+                >
+                  <Send className="h-4 w-4" />{" "}
+                  {consulta.linkEnviadoEm
+                    ? "Enviei de novo"
+                    : "Marquei: link enviado"}
+                </Button>
+              )}
+            </div>
+            <p className="mt-2 text-xs text-slate-400">
+              O link do Google Meet é criado fora do app e enviado pelo WhatsApp
+              do paciente.
+            </p>
           </Cartao>
 
-          {aberta && (
-            <Cartao>
-              <p className="flex items-center gap-2 font-bold text-slate-900">
-                <Link2 className="h-4 w-4" /> Sala do Google Meet
-              </p>
-              <div className="mt-3 flex gap-2">
-                <Input
-                  placeholder="https://meet.google.com/..."
-                  value={meet}
-                  onChange={(ev) => setMeet(ev.target.value)}
-                />
-                <Button asChild variant="outline">
-                  <a
-                    href="https://meet.google.com/new"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Criar sala <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                </Button>
-              </div>
-              <div className="mt-2 flex gap-2">
-                <Button
-                  disabled={
-                    !meet.startsWith("https://meet.google.com/") ||
-                    meet === consulta.meetLink
-                  }
-                  onClick={() => acoes.liberarLink(consulta.id, meet)}
-                >
-                  {consulta.meetLink
-                    ? "Atualizar link"
-                    : "Liberar link ao paciente"}
-                </Button>
-                {consulta.meetLink && (
-                  <Button asChild className="bg-sky-600 hover:bg-sky-700">
-                    <a
-                      href={consulta.meetLink}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <Video className="h-4 w-4" /> Entrar na consulta
-                    </a>
-                  </Button>
-                )}
-              </div>
-              <p className="mt-2 text-xs text-slate-400">
-                Na versão final, a sala é criada sozinha pela API do Google
-                Agenda quando o paciente marca o horário.
-              </p>
-            </Cartao>
+          {medico && tri && (
+            <TriagemCartao
+              tipo={pedido.tipo}
+              tri={tri}
+              meds={meds}
+              anteriores={anteriores.map((x) => dataCurta(x.enviadaEm))}
+            />
           )}
 
-          {aberta && (
+          {medico && pedido.status === "agendado" && (
             <Cartao>
               <div className="mb-4 flex gap-2">
                 <button
-                  onClick={() => setModo("receita")}
+                  onClick={() => setModo("enviada")}
                   className={cn(
                     "rounded-xl px-4 py-2 text-sm font-semibold",
-                    modo === "receita"
+                    modo === "enviada"
                       ? "bg-emerald-600 text-white"
                       : "bg-slate-100 text-slate-600",
                   )}
                 >
-                  Emitir receita
+                  Receita enviada
                 </button>
                 <button
                   onClick={() => setModo("nao")}
@@ -247,145 +449,182 @@ const Atendimento = ({
                       : "bg-slate-100 text-slate-600",
                   )}
                 >
-                  Não renovar
+                  Não renovada
                 </button>
               </div>
-
-              {modo === "receita" ? (
+              <label className="mb-3 flex items-center gap-2 text-sm text-slate-600">
+                Data
+                <Input
+                  type="date"
+                  className="w-44"
+                  value={data}
+                  max={hojeISO()}
+                  onChange={(ev) => setData(ev.target.value)}
+                />
+              </label>
+              {modo === "enviada" ? (
                 <div className="space-y-3">
-                  {itens.map((it, i) => (
-                    <div
-                      key={i}
-                      className="grid gap-2 rounded-2xl border border-slate-200 p-3 sm:grid-cols-[1.3fr_1.5fr_0.9fr_auto]"
-                    >
-                      <Input
-                        aria-label="Medicamento"
-                        placeholder="Medicamento e dose"
-                        value={it.nome}
-                        onChange={(ev) => muda(i, "nome", ev.target.value)}
-                      />
-                      <Input
-                        aria-label="Posologia"
-                        placeholder="Posologia"
-                        value={it.posologia}
-                        onChange={(ev) => muda(i, "posologia", ev.target.value)}
-                      />
-                      <Input
-                        aria-label="Quantidade"
-                        placeholder="Quantidade"
-                        value={it.quantidade}
-                        onChange={(ev) =>
-                          muda(i, "quantidade", ev.target.value)
-                        }
-                      />
-                      <button
-                        aria-label="Remover item"
-                        className="rounded-lg px-2 text-slate-400 hover:text-red-500"
-                        onClick={() =>
-                          setItens(itens.filter((_, j) => j !== i))
-                        }
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
+                  <p className="text-sm text-slate-500">
+                    Emita a receita na Memed ou na Mevo e registre aqui o envio.
+                    O paciente recebe um aviso no app.
+                  </p>
+                  <div>
+                    <p className="mb-1.5 text-sm font-semibold text-slate-700">
+                      Onde a receita foi emitida?
+                    </p>
+                    <div className="flex gap-2">
+                      {(["memed", "mevo"] as Plataforma[]).map((pl) => (
+                        <button
+                          key={pl}
+                          type="button"
+                          aria-pressed={plataforma === pl}
+                          onClick={() => setPlataforma(pl)}
+                          className={cn(
+                            "rounded-xl border-2 px-5 py-2 text-sm font-semibold",
+                            plataforma === pl
+                              ? "border-emerald-600 bg-emerald-50 text-emerald-800"
+                              : "border-slate-200 bg-white text-slate-600",
+                          )}
+                        >
+                          {ROTULO_PLATAFORMA[pl]}
+                        </button>
+                      ))}
                     </div>
-                  ))}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() =>
-                      setItens([
-                        ...itens,
-                        { nome: "", posologia: "", quantidade: "Uso contínuo" },
-                      ])
-                    }
-                  >
-                    Adicionar item
-                  </Button>
-                  {bloqueados.length > 0 && (
+                  </div>
+                  {meds.some((m) => motivoBloqueio(m.nome)) && (
                     <p className="flex gap-2 rounded-xl bg-red-50 p-2.5 text-sm text-red-800">
-                      <AlertTriangle className="h-4 w-4 shrink-0" /> A receita
-                      tem remédio que o app não emite (
-                      {bloqueados.map((b) => ROTULO_BLOQUEIO[b!]).join(", ")}).
-                      Retire o item para continuar.
+                      <AlertTriangle className="h-4 w-4 shrink-0" /> O pedido
+                      inclui remédio que não é renovado pelo app. Não inclua
+                      esse item na receita.
                     </p>
                   )}
                   <Textarea
-                    placeholder="Orientações ao paciente"
-                    value={orient}
-                    onChange={(ev) => setOrient(ev.target.value)}
+                    placeholder="Observação (aparece para o paciente)"
+                    value={observacao}
+                    onChange={(ev) => setObservacao(ev.target.value)}
                   />
-                  <label className="flex items-center gap-2 text-sm text-slate-600">
-                    Validade
-                    <select
-                      className="rounded-lg border border-slate-200 bg-white px-2 py-1.5"
-                      value={validade}
-                      onChange={(ev) => setValidade(Number(ev.target.value))}
-                    >
-                      <option value={30}>30 dias</option>
-                      <option value={90}>90 dias</option>
-                      <option value={180}>180 dias</option>
-                    </select>
+                  <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-white p-3 text-sm text-slate-600">
+                    <Upload className="h-4 w-4" />
+                    <span className="flex-1">
+                      {pdf
+                        ? pdf.name
+                        : "Anexar o PDF assinado (opcional, até 5 MB)"}
+                    </span>
+                    <input
+                      type="file"
+                      accept="application/pdf"
+                      className="hidden"
+                      onChange={(ev) => setPdf(ev.target.files?.[0] ?? null)}
+                    />
                   </label>
                   <Button
                     className="h-12 w-full"
-                    disabled={
-                      itens.length === 0 ||
-                      itens.some((x) => !x.nome.trim()) ||
-                      bloqueados.length > 0
+                    disabled={ocupado || !data || !plataforma}
+                    onClick={async () =>
+                      plataforma &&
+                      (await executar(() =>
+                        acoes.registrarReceitaEnviada(pedido.id, {
+                          plataforma,
+                          enviadaEm: dataParaISO(data),
+                          observacao: observacao.trim(),
+                          pdf,
+                        }),
+                      )) &&
+                      fechar()
                     }
-                    onClick={() => {
-                      acoes.emitirReceita(pedido.id, {
-                        itens,
-                        orientacoes: orient.trim(),
-                        validadeDias: validade,
-                      });
-                      fechar();
-                    }}
                   >
-                    <FileSignature className="h-4 w-4" /> Assinar e enviar ao
-                    app
+                    {ocupado ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <FileCheck2 className="h-4 w-4" />
+                    )}{" "}
+                    Registrar receita enviada
                   </Button>
-                  <p className="text-xs text-slate-400">
-                    Na versão final, assina com o certificado ICP-Brasil do{" "}
-                    {MEDICO.nome} pela plataforma de prescrição antes de enviar.
-                  </p>
                 </div>
               ) : (
                 <div className="space-y-3">
                   <Textarea
-                    placeholder="Orientação ao paciente (ex.: precisa de consulta presencial e exames antes de renovar)"
+                    placeholder="Motivo e orientação ao paciente (ex.: precisa de consulta presencial e exames antes de renovar)"
                     value={motivo}
                     onChange={(ev) => setMotivo(ev.target.value)}
                   />
                   <Button
                     variant="secondary"
                     className="h-12 w-full"
-                    disabled={!motivo.trim()}
-                    onClick={() => {
-                      acoes.naoRenovar(pedido.id, motivo.trim());
-                      fechar();
-                    }}
+                    disabled={ocupado || !motivo.trim() || !data}
+                    onClick={async () =>
+                      (await executar(() =>
+                        acoes.naoRenovar(
+                          pedido.id,
+                          motivo.trim(),
+                          dataParaISO(data),
+                        ),
+                      )) && fechar()
+                    }
                   >
-                    Registrar e avisar paciente
+                    Registrar não renovada e avisar o paciente
                   </Button>
                 </div>
               )}
             </Cartao>
           )}
 
-          {!aberta && (
+          {pedido.status === "nao_renovado" && pedido.motivoNaoRenovado && (
             <Cartao>
-              <Selo
-                cor={pedido.status === "receita_emitida" ? "verde" : "cinza"}
-              >
-                {ROTULO_PEDIDO[pedido.status]}
-              </Selo>
-              {pedido.motivoNaoRenovado && (
-                <p className="mt-2 text-sm text-slate-600">
-                  {pedido.motivoNaoRenovado}
+              <p className="text-sm font-semibold text-slate-700">
+                Não renovada
+                {pedido.concluidoEm && ` em ${dataCurta(pedido.concluidoEm)}`}
+              </p>
+              <p className="mt-1 text-sm text-slate-600">
+                {pedido.motivoNaoRenovado}
+              </p>
+            </Cartao>
+          )}
+
+          {receita && (
+            <Cartao>
+              <p className="font-semibold text-slate-900">
+                Receita enviada em {dataCurta(receita.enviadaEm)}
+                {receita.plataforma &&
+                  ` pela ${ROTULO_PLATAFORMA[receita.plataforma]}`}
+              </p>
+              {receita.observacao && (
+                <p className="mt-1 text-sm text-slate-600">
+                  {receita.observacao}
                 </p>
               )}
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <BotaoPdf receita={receita} />
+                {!receita.pdf && (
+                  <span className="text-sm text-slate-400">
+                    Sem PDF anexado.
+                  </span>
+                )}
+                {medico && (
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                    <Upload className="h-4 w-4" />{" "}
+                    {receita.pdf ? "Trocar PDF" : "Anexar PDF"}
+                    <input
+                      type="file"
+                      accept="application/pdf"
+                      className="hidden"
+                      onChange={(ev) => {
+                        const f = ev.target.files?.[0];
+                        if (f)
+                          void executar(() => acoes.anexarPdf(receita.id, f));
+                      }}
+                    />
+                  </label>
+                )}
+              </div>
             </Cartao>
+          )}
+
+          {!medico && (
+            <p className="text-xs text-slate-400">
+              Perfil de atendimento: dados clínicos (CPF, nascimento, alergias,
+              remédios e triagem) ficam só com o médico.
+            </p>
           )}
         </div>
       </aside>
@@ -396,50 +635,110 @@ const Atendimento = ({
 /* ─── Linha de consulta ─── */
 const LinhaConsulta = ({ c, abrir }: { c: Consulta; abrir: () => void }) => {
   const e = useEstado();
+  const medico = e.equipe?.papel === "medico";
   const p = e.pacientes.find((x) => x.id === c.pacienteId);
   const ped = e.pedidos.find((x) => x.id === c.pedidoId);
+  const { ocupado, executar } = useAcao();
+  if (!p || !ped) return null;
+  const aguardando = ped.status === "aguardando_pagamento";
   return (
-    <div className="flex items-center gap-4 border-b border-slate-100 px-4 py-3 last:border-0 hover:bg-slate-50">
+    <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-4 py-3 last:border-0 hover:bg-slate-50">
       <div className="w-16 text-center">
         <p className="text-lg font-bold text-slate-900">{hora(c.inicio)}</p>
         <p className="text-[11px] uppercase text-slate-400">
           {diaSemana(c.inicio).split(",")[0]}
         </p>
       </div>
-      <button className="flex-1 text-left" onClick={abrir}>
-        <p className="font-semibold text-slate-900">{p?.nome}</p>
+      <button className="min-w-[10rem] flex-1 text-left" onClick={abrir}>
+        <p className="font-semibold text-slate-900">{p.nome}</p>
         <p className="text-xs text-slate-500">
-          {p?.medicamentos
-            .filter((m) => ped?.medicamentoIds.includes(m.id))
-            .map((m) => m.nome)
-            .join(" · ")}
+          {medico
+            ? ped.tipo === "consulta"
+              ? `Consulta nova: ${ped.triagem?.sintomas ?? ""}`
+              : p.medicamentos
+                  .filter((m) => ped.medicamentoIds.includes(m.id))
+                  .map((m) => m.nome)
+                  .join(" · ")
+            : telefone(p.whatsapp)}
         </p>
       </button>
-      {ped?.triagem.sintomaNovo && <Selo cor="vermelho">Sintoma novo</Selo>}
-      {ped?.triagem.controladoOuAntibiotico && (
-        <Selo cor="amarelo">Controlado</Selo>
+      {medico && ped.triagem?.sintomaNovo && (
+        <Selo cor="vermelho">Sintoma novo</Selo>
       )}
-      {c.meetLink ? (
-        <Selo cor="verde">Link liberado</Selo>
+      {ped.tipo === "consulta" && <Selo cor="azul">Consulta nova</Selo>}
+      {medico &&
+        (ped.triagem?.humorPiorou || ped.triagem?.pensamentosAutoagressao) && (
+          <Selo cor="vermelho">Risco: humor</Selo>
+        )}
+      {medico &&
+        (ped.triagem?.azulOuAmarela ??
+          ped.triagem?.controladoOuAntibiotico) && (
+          <Selo cor="amarelo">Azul/amarela</Selo>
+        )}
+      {aguardando ? (
+        <>
+          <Selo cor="amarelo">
+            <Clock className="mr-1 h-3 w-3" />{" "}
+            {reservaValida(ped)
+              ? `Pagar em ${prazoTexto(minutosParaPagar(ped))}`
+              : "Prazo vencido"}
+          </Selo>
+          <MarcarPago pedido={ped} compacto />
+        </>
+      ) : c.linkEnviadoEm ? (
+        <Selo cor="verde">Link enviado</Selo>
       ) : (
-        <Selo cor="amarelo">Sem link</Selo>
+        <>
+          <Button asChild size="sm" variant="outline">
+            <a
+              href={linkWhatsappPaciente(
+                p.whatsapp,
+                textoLink(p.nome, c.inicio),
+              )}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <MessageCircle className="h-4 w-4" /> Enviar link
+            </a>
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={ocupado}
+            onClick={() => executar(() => acoes.registrarLinkEnviado(c.id))}
+          >
+            Marcar enviado
+          </Button>
+        </>
       )}
-      <Button size="sm" variant="outline" onClick={abrir}>
-        Atender
+      <Button
+        size="sm"
+        variant={medico && !aguardando ? "default" : "outline"}
+        onClick={abrir}
+      >
+        {medico && !aguardando ? "Atender" : "Abrir"}
       </Button>
     </div>
   );
 };
 
-/* ─── Disponibilidade do médico ─── */
+/* ─── Disponibilidade ─── */
 const Disponibilidade = () => {
   const e = useEstado();
   const grade = gradeAgenda();
   const [diaSel, setDiaSel] = useState(0);
+  const { executar } = useAcao();
   const fechados = new Set(e.bloqueios.map((b) => new Date(b).getTime()));
   const marcados = new Map(
     e.consultas
-      .filter((c) => c.status === "agendada")
+      .filter(
+        (c) =>
+          c.status === "agendada" ||
+          (c.status === "reservada" &&
+            reservaValida(
+              e.pedidos.find((p) => p.id === c.pedidoId) ?? ({} as Pedido),
+            )),
+      )
       .map((c) => [new Date(c.inicio).getTime(), c]),
   );
   const atual = grade[diaSel];
@@ -453,19 +752,21 @@ const Disponibilidade = () => {
     <Cartao>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="font-bold text-slate-900">Minha disponibilidade</p>
+          <p className="font-bold text-slate-900">Disponibilidade do médico</p>
           <p className="text-sm text-slate-500">
-            Segunda a sexta, {AGENDA.horas[0]} às 20h. Toque num horário para
-            abrir ou fechar. O paciente só vê os abertos.
+            Segunda a sexta, {AGENDA.horas[0]} às 20h (Brasília). Toque num
+            horário para abrir ou fechar. O paciente só vê os abertos.
           </p>
         </div>
         <Button
           size="sm"
           variant="outline"
           onClick={() =>
-            acoes.definirDia(
-              isos.filter((i) => !marcados.has(new Date(i).getTime())),
-              !todosFechados,
+            executar(() =>
+              acoes.definirDia(
+                isos.filter((i) => !marcados.has(new Date(i).getTime())),
+                !todosFechados,
+              ),
             )
           }
         >
@@ -498,12 +799,24 @@ const Disponibilidade = () => {
             <button
               key={t}
               disabled={!!c || passado}
-              onClick={() => acoes.alternarHorario(h.toISOString())}
-              title={c ? "Consulta marcada" : fechado ? "Fechado" : "Aberto"}
+              onClick={() =>
+                executar(() => acoes.alternarHorario(h.toISOString()))
+              }
+              title={
+                c
+                  ? c.status === "reservada"
+                    ? "Reservado, aguardando pagamento"
+                    : "Consulta marcada"
+                  : fechado
+                    ? "Fechado"
+                    : "Aberto"
+              }
               className={cn(
                 "h-10 rounded-lg text-sm font-semibold transition",
                 c
-                  ? "bg-sky-600 text-white"
+                  ? c.status === "reservada"
+                    ? "bg-amber-400 text-amber-950"
+                    : "bg-sky-600 text-white"
                   : passado
                     ? "bg-slate-50 text-slate-300"
                     : fechado
@@ -516,7 +829,7 @@ const Disponibilidade = () => {
           );
         })}
       </div>
-      <div className="mt-3 flex gap-4 text-xs text-slate-500">
+      <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-500">
         <span className="flex items-center gap-1">
           <span className="h-3 w-3 rounded bg-emerald-100 ring-1 ring-emerald-300" />{" "}
           Aberto
@@ -525,7 +838,11 @@ const Disponibilidade = () => {
           <span className="h-3 w-3 rounded bg-slate-200" /> Fechado
         </span>
         <span className="flex items-center gap-1">
-          <span className="h-3 w-3 rounded bg-sky-600" /> Marcado
+          <span className="h-3 w-3 rounded bg-amber-400" /> Reservado
+          (aguardando pagamento)
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="h-3 w-3 rounded bg-sky-600" /> Confirmado
         </span>
       </div>
     </Cartao>
@@ -543,8 +860,10 @@ const Mensagens = () => {
         return {
           paciente: e.pacientes.find((p) => p.id === id),
           msgs,
-          novas: msgs.filter((m) => m.de === "paciente" && !m.lidaPelaEquipe)
-            .length,
+          novas: msgs.filter(
+            (m) => (m.de === "paciente" || ehAlerta(m)) && !m.lidaPelaEquipe,
+          ).length,
+          alerta: msgs.some((m) => ehAlerta(m) && !m.lidaPelaEquipe),
         };
       })
       .filter((c) => c.paciente)
@@ -561,12 +880,16 @@ const Mensagens = () => {
   const atual = conversas.find((c) => c.paciente!.id === sel);
 
   useEffect(() => {
-    if (sel && atual?.novas) acoes.marcarConversaLida(sel);
-  }, [sel, atual?.novas]);
+    if (sel && atual?.novas && !atual.alerta)
+      void acoes.marcarConversaLida(sel).catch(avisarErro);
+  }, [sel, atual?.novas, atual?.alerta]);
 
   return (
-    <div className="grid h-[75vh] grid-cols-[260px_1fr] overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <div className="grid h-[75vh] grid-cols-[minmax(0,240px)_1fr] overflow-hidden rounded-2xl border border-slate-200 bg-white">
       <ul className="overflow-y-auto border-r border-slate-200">
+        {conversas.length === 0 && (
+          <li className="p-4 text-sm text-slate-400">Nenhuma conversa.</li>
+        )}
         {conversas.map((c) => (
           <li key={c.paciente!.id}>
             <button
@@ -594,6 +917,25 @@ const Mensagens = () => {
         ))}
       </ul>
       <div className="flex min-h-0 flex-col">
+        {atual?.paciente && (
+          <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2 text-sm">
+            <span className="font-semibold text-slate-800">
+              {atual.paciente.nome}
+            </span>
+            <a
+              className="flex items-center gap-1 text-emerald-700 underline"
+              href={linkWhatsappPaciente(
+                atual.paciente.whatsapp,
+                `Olá, ${atual.paciente.nome.split(" ")[0]}! Aqui é da equipe do receitas.site.`,
+              )}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <MessageCircle className="h-4 w-4" />{" "}
+              {telefone(atual.paciente.whatsapp)}
+            </a>
+          </div>
+        )}
         <div className="flex-1 space-y-2 overflow-y-auto p-4">
           {atual?.msgs.map((m) => (
             <div
@@ -627,7 +969,9 @@ const Mensagens = () => {
           onSubmit={(ev) => {
             ev.preventDefault();
             if (!texto.trim() || !sel) return;
-            acoes.enviarMensagem(sel, "equipe", texto.trim());
+            void acoes
+              .enviarMensagem(sel, "equipe", texto.trim())
+              .catch(avisarErro);
             setTexto("");
           }}
         >
@@ -652,15 +996,19 @@ const Pacientes = ({
   abrirConsulta: (id: string) => void;
 }) => {
   const e = useEstado();
+  const medico = e.equipe?.papel === "medico";
   const [busca, setBusca] = useState("");
   const [sel, setSel] = useState<string | null>(null);
+  const b = busca.toLowerCase();
   const lista = e.pacientes.filter(
     (p) =>
-      p.nome.toLowerCase().includes(busca.toLowerCase()) ||
-      p.cpf.includes(busca) ||
-      p.whatsapp.includes(busca.replace(/\D/g, "") || "§"),
+      p.nome.toLowerCase().includes(b) ||
+      (medico && p.cpf.includes(busca)) ||
+      p.whatsapp.includes(busca.replace(/\D/g, "") || "§") ||
+      p.email.toLowerCase().includes(b || "§"),
   );
   const p = e.pacientes.find((x) => x.id === sel);
+  const anos = p ? idade(p.nascimento) : null;
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_1.2fr]">
@@ -669,58 +1017,68 @@ const Pacientes = ({
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <Input
             className="pl-9"
-            placeholder="Buscar por nome, CPF ou WhatsApp"
+            placeholder={
+              medico
+                ? "Buscar por nome, CPF, WhatsApp ou e-mail"
+                : "Buscar por nome, WhatsApp ou e-mail"
+            }
             value={busca}
             onChange={(ev) => setBusca(ev.target.value)}
           />
         </div>
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-          {lista.map((x) => {
-            const a = e.assinaturas.find((s) => s.pacienteId === x.id);
-            return (
-              <button
-                key={x.id}
-                onClick={() => setSel(x.id)}
-                className={cn(
-                  "flex w-full items-center gap-3 border-b border-slate-100 px-4 py-3 text-left last:border-0",
-                  sel === x.id ? "bg-emerald-50" : "hover:bg-slate-50",
-                )}
-              >
-                <span className="flex-1">
-                  <span className="block font-semibold text-slate-900">
-                    {x.nome}
-                  </span>
-                  <span className="block text-xs text-slate-500">
-                    {idade(x.nascimento)} anos · {telefone(x.whatsapp)}
-                  </span>
+          {lista.map((x) => (
+            <button
+              key={x.id}
+              onClick={() => setSel(x.id)}
+              className={cn(
+                "flex w-full items-center gap-3 border-b border-slate-100 px-4 py-3 text-left last:border-0",
+                sel === x.id ? "bg-emerald-50" : "hover:bg-slate-50",
+              )}
+            >
+              <span className="flex-1">
+                <span className="block font-semibold text-slate-900">
+                  {x.nome}
                 </span>
-                {a?.status === "ativa" ? (
-                  <Selo cor="verde">Plano</Selo>
-                ) : (
-                  <Selo>Avulso</Selo>
-                )}
-              </button>
-            );
-          })}
+                <span className="block text-xs text-slate-500">
+                  {medico &&
+                    idade(x.nascimento) !== null &&
+                    `${idade(x.nascimento)} anos · `}
+                  {telefone(x.whatsapp)}
+                </span>
+              </span>
+            </button>
+          ))}
         </div>
       </div>
       {p ? (
         <Cartao>
           <h3 className="text-xl font-bold text-slate-900">{p.nome}</h3>
           <p className="text-sm text-slate-500">
-            {idade(p.nascimento)} anos · CPF {p.cpf} · alergias: {p.alergias} ·
-            cliente desde {dataCurta(p.criadoEm)}
+            {medico &&
+              anos !== null &&
+              `${anos} anos · CPF ${p.cpf} · alergias: ${p.alergias} · `}
+            {telefone(p.whatsapp)}
+            {p.email && ` · ${p.email}`} · desde {dataCurta(p.criadoEm)}
           </p>
-          <p className="mt-4 text-sm font-semibold text-slate-700">
-            Uso contínuo
-          </p>
-          <ul className="list-disc pl-5 text-sm text-slate-600">
-            {p.medicamentos.map((m) => (
-              <li key={m.id}>
-                {m.nome}: {m.posologia}
-              </li>
-            ))}
-          </ul>
+          {medico && (
+            <>
+              <p className="mt-4 text-sm font-semibold text-slate-700">
+                Uso contínuo
+              </p>
+              <ul className="list-disc pl-5 text-sm text-slate-600">
+                {p.medicamentos.map((m) => (
+                  <li
+                    key={m.id}
+                    className={cn(!m.ativo && "text-slate-400 line-through")}
+                  >
+                    {m.nome}: {m.posologia}
+                    {!m.ativo && " (parou de usar)"}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
           <p className="mt-4 text-sm font-semibold text-slate-700">Histórico</p>
           <ul className="mt-1 divide-y divide-slate-100 text-sm">
             {e.pedidos
@@ -738,15 +1096,7 @@ const Pacientes = ({
                     >
                       Teleconsulta {c ? dataHora(c.inicio) : ""}
                     </button>
-                    <Selo
-                      cor={
-                        x.status === "receita_emitida"
-                          ? "verde"
-                          : x.status === "agendado"
-                            ? "azul"
-                            : "cinza"
-                      }
-                    >
+                    <Selo cor={COR_PEDIDO[x.status]}>
                       {ROTULO_PEDIDO[x.status]}
                     </Selo>
                   </li>
@@ -759,11 +1109,18 @@ const Pacientes = ({
                   key={x.id}
                   className="flex items-center justify-between py-2 text-slate-500"
                 >
-                  <span>Receita {dataCurta(x.emitidaEm)}</span>
-                  <span className="font-mono text-xs">{x.codigo}</span>
+                  <span>Receita enviada {dataCurta(x.enviadaEm)}</span>
+                  <span className="text-xs">
+                    {x.pdf ? "com PDF" : "sem PDF"}
+                  </span>
                 </li>
               ))}
           </ul>
+          {!medico && (
+            <p className="mt-3 text-xs text-slate-400">
+              Dados clínicos ficam só com o médico.
+            </p>
+          )}
         </Cartao>
       ) : (
         <Cartao className="grid place-items-center text-sm text-slate-400">
@@ -774,7 +1131,78 @@ const Pacientes = ({
   );
 };
 
+/* ─── Entrada da equipe ─── */
+const EntrarEquipe = () => {
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const { ocupado, executar } = useAcao();
+  return (
+    <div className="grid min-h-screen place-items-center bg-slate-100 px-6">
+      <Cartao className="w-full max-w-sm">
+        <Logo pequeno />
+        <h1 className="mt-6 text-xl font-bold text-slate-900">
+          Painel da equipe
+        </h1>
+        <p className="text-sm text-slate-500">
+          Entre com o e-mail e a senha cadastrados pelo administrador.
+        </p>
+        <form
+          className="mt-4 space-y-3"
+          onSubmit={(ev) => {
+            ev.preventDefault();
+            void executar(() => acoes.entrarEquipe(email, senha));
+          }}
+        >
+          <Input
+            type="email"
+            autoComplete="username"
+            placeholder="E-mail"
+            value={email}
+            onChange={(ev) => setEmail(ev.target.value)}
+          />
+          <Input
+            type="password"
+            autoComplete="current-password"
+            placeholder="Senha"
+            value={senha}
+            onChange={(ev) => setSenha(ev.target.value)}
+          />
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={ocupado || !email || !senha}
+          >
+            {ocupado && <Loader2 className="h-4 w-4 animate-spin" />} Entrar
+          </Button>
+        </form>
+        <Link
+          to={r()}
+          className="mt-4 block text-center text-xs text-slate-400 underline"
+        >
+          Ir para o app do paciente
+        </Link>
+      </Cartao>
+    </div>
+  );
+};
+
 /* ─── Painel ─── */
+const contar = (e: Estado) => {
+  const ativas = (c: Consulta) => {
+    const p = e.pedidos.find((x) => x.id === c.pedidoId);
+    return (
+      c.status === "agendada" ||
+      (c.status === "reservada" && !!p && p.status === "aguardando_pagamento")
+    );
+  };
+  const abertas = e.consultas
+    .filter(ativas)
+    .sort((a, b) => a.inicio.localeCompare(b.inicio));
+  const aguardando = abertas.filter((c) => c.status === "reservada");
+  const confirmadas = abertas.filter((c) => c.status === "agendada");
+  return { abertas, aguardando, confirmadas };
+};
+
 const EquipeApp = () => {
   useSeo({
     title: "Painel da equipe | receitas.site",
@@ -785,42 +1213,96 @@ const EquipeApp = () => {
   const e = useEstado();
   const [aba, setAba] = useState<Aba>("hoje");
   const [aberta, setAberta] = useState<string | null>(null);
+
+  // Demonstração: abre como médico; dá para trocar para atendente no topo.
+  useEffect(() => {
+    if (e.modo === "demo" && !e.equipe) acoes.verComo("medico");
+  }, [e.modo, e.equipe]);
+
+  // Libera reservas que passaram de 2 horas sem pagamento.
+  useEffect(() => {
+    if (!e.equipe) return;
+    void acoes.expirarReservas().catch(() => undefined);
+    const t = setInterval(
+      () => void acoes.expirarReservas().catch(() => undefined),
+      60_000,
+    );
+    return () => clearInterval(t);
+  }, [e.equipe]);
+
+  if (e.carregando) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-slate-100">
+        <Loader2
+          className="h-8 w-8 animate-spin text-emerald-600"
+          aria-label="Carregando"
+        />
+      </div>
+    );
+  }
+  if (e.modo === "banco" && !e.equipe) return <EntrarEquipe />;
+  if (!e.equipe) return null;
+
+  const medico = e.equipe.papel === "medico";
   const consultaAberta = e.consultas.find((c) => c.id === aberta);
-
-  const agendadas = e.consultas
-    .filter((c) => c.status === "agendada")
-    .sort((a, b) => a.inicio.localeCompare(b.inicio));
-  const hojeStr = new Date().toDateString();
-  const hoje = agendadas.filter(
-    (c) => new Date(c.inicio).toDateString() === hojeStr,
-  );
-  const semLink = agendadas.filter((c) => !c.meetLink);
+  const { abertas, aguardando, confirmadas } = contar(e);
+  const hoje = confirmadas.filter((c) => mesmoDia(c.inicio, new Date()));
+  const semLink = confirmadas.filter((c) => !c.linkEnviadoEm);
   const novasMsgs = e.mensagens.filter(
-    (m) => m.de === "paciente" && !m.lidaPelaEquipe,
+    (m) => (m.de === "paciente" || ehAlerta(m)) && !m.lidaPelaEquipe,
   ).length;
-  const ativas = e.assinaturas.filter((a) => a.status === "ativa").length;
-  const mes = new Date().getMonth();
-  const receitaMes = e.assinaturas
-    .flatMap((a) => a.pagamentos)
-    .filter((pg) => new Date(pg.em).getMonth() === mes && pg.status === "pago")
+  const alertas = e.mensagens.filter((m) => ehAlerta(m) && !m.lidaPelaEquipe);
+  const mes = partesFortaleza(new Date()).mes;
+  const recebidoMes = e.pagamentos
+    .filter((pg) => pg.status === "pago" && partesFortaleza(pg.em).mes === mes)
     .reduce((s, pg) => s + pg.valor, 0);
-
-  const porDia = agendadas.reduce<Record<string, Consulta[]>>((acc, c) => {
-    const k = new Date(c.inicio).toDateString();
-    (acc[k] ??= []).push(c);
+  const entregas = e.receitas.slice(0, 5);
+  const porDia = abertas.reduce<Record<string, Consulta[]>>((acc, c) => {
+    (acc[dataCurta(c.inicio)] ??= []).push(c);
     return acc;
   }, {});
 
   const menu: [Aba, string, typeof CalendarClock, number][] = [
-    ["hoje", "Hoje", LayoutDashboard, hoje.length],
-    ["agenda", "Agenda", CalendarClock, agendadas.length],
-    ["pacientes", "Pacientes", Users, 0],
+    ["hoje", "Hoje", LayoutDashboard, aguardando.length],
+    ["agenda", "Agenda", CalendarClock, abertas.length],
+    ["pacientes", medico ? "Pacientes" : "Contatos", Users, 0],
     ["mensagens", "Mensagens", MessageCircle, novasMsgs],
   ];
+
+  const lista = (cs: Consulta[], vazio: string) => (
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      {cs.length ? (
+        cs.map((c) => (
+          <LinhaConsulta key={c.id} c={c} abrir={() => setAberta(c.id)} />
+        ))
+      ) : (
+        <p className="p-4 text-sm text-slate-500">{vazio}</p>
+      )}
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-slate-100 font-sans">
       <AvisoDemo escuro />
+      {e.modo === "demo" && (
+        <div className="flex items-center justify-center gap-2 bg-slate-900 px-3 py-1.5 text-xs text-slate-300">
+          Ver como:
+          {(["medico", "atendente"] as const).map((pp) => (
+            <button
+              key={pp}
+              onClick={() => acoes.verComo(pp)}
+              className={cn(
+                "rounded-full px-3 py-0.5 font-semibold",
+                e.equipe?.papel === pp
+                  ? "bg-white text-slate-900"
+                  : "bg-white/10",
+              )}
+            >
+              {pp === "medico" ? "Médico" : "Atendente"}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="flex">
         <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-slate-950 p-4 text-slate-300 md:flex">
           <div className="mb-8 rounded-xl bg-white p-2">
@@ -845,9 +1327,17 @@ const EquipeApp = () => {
             </button>
           ))}
           <div className="mt-auto text-xs leading-relaxed text-slate-500">
-            {MEDICO.nome}
+            {e.equipe.nome}
             <br />
-            {MEDICO.crm}
+            {medico ? MEDICO.crm : "Atendimento"}
+            {e.modo === "banco" && (
+              <button
+                className="mt-3 flex items-center gap-1 text-slate-400 underline"
+                onClick={() => void acoes.sairEquipe()}
+              >
+                <LogOut className="h-3 w-3" /> Sair
+              </button>
+            )}
             <Link to={r()} className="mt-3 block text-slate-400 underline">
               Ver app do paciente
             </Link>
@@ -868,14 +1358,66 @@ const EquipeApp = () => {
             ))}
           </div>
 
+          {alertas.length > 0 && (
+            <div className="mb-6 space-y-2">
+              {alertas.map((m) => {
+                const pac = e.pacientes.find((x) => x.id === m.pacienteId);
+                return (
+                  <div
+                    key={m.id}
+                    role="alert"
+                    className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-red-300 bg-red-50 p-4 text-red-900"
+                  >
+                    <Siren className="h-5 w-5 shrink-0" />
+                    <span className="min-w-[12rem] flex-1 text-sm">
+                      <strong>Alerta de risco · {dataHora(m.em)}.</strong>{" "}
+                      {m.texto.replace(PREFIXO_ALERTA, "").trim()}
+                    </span>
+                    {pac && (
+                      <Button
+                        asChild
+                        size="sm"
+                        className="bg-red-600 hover:bg-red-700"
+                      >
+                        <a
+                          href={linkWhatsappPaciente(
+                            pac.whatsapp,
+                            `Olá, ${pac.nome.split(" ")[0]}! Aqui é da equipe do receitas.site. Vimos a sua resposta no app e queremos falar com você agora. Como você está?`,
+                          )}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <MessageCircle className="h-4 w-4" /> Falar agora
+                        </a>
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        void acoes
+                          .marcarConversaLida(m.pacienteId)
+                          .catch(avisarErro)
+                      }
+                    >
+                      Já falei com o paciente
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
           {aba === "hoje" && (
             <div className="space-y-6">
               <div>
                 <h1 className="text-2xl font-bold text-slate-900">
-                  Bom trabalho, {MEDICO.nome.split(" ")[1]}
+                  Bom trabalho,{" "}
+                  {e.equipe.nome.replace(/^Dr\.?\s+/, "").split(" ")[0]}
                 </h1>
                 <p className="text-slate-500 first-letter:uppercase">
                   {new Date().toLocaleDateString("pt-BR", {
+                    timeZone: "America/Fortaleza",
                     weekday: "long",
                     day: "numeric",
                     month: "long",
@@ -883,38 +1425,73 @@ const EquipeApp = () => {
                 </p>
               </div>
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {[
-                  ["Consultas hoje", hoje.length, "text-sky-600"],
-                  ["Sem link do Meet", semLink.length, "text-amber-600"],
-                  ["Assinaturas ativas", ativas, "text-emerald-600"],
-                  ["Recebido no mês", reais(receitaMes), "text-slate-900"],
-                ].map(([t, v, cor]) => (
-                  <Cartao key={t as string}>
+                {(
+                  [
+                    [
+                      "Aguardando pagamento",
+                      aguardando.length,
+                      "text-amber-600",
+                    ],
+                    ["Consultas hoje", hoje.length, "text-sky-600"],
+                    ["Link não enviado", semLink.length, "text-rose-600"],
+                    ["Recebido no mês", reais(recebidoMes), "text-slate-900"],
+                  ] as const
+                ).map(([t, v, cor]) => (
+                  <Cartao key={t}>
                     <p className="text-xs font-medium text-slate-500">{t}</p>
-                    <p className={cn("mt-1 text-3xl font-bold", cor as string)}>
-                      {v}
-                    </p>
+                    <p className={cn("mt-1 text-3xl font-bold", cor)}>{v}</p>
                   </Cartao>
                 ))}
               </div>
               <section>
                 <h2 className="mb-2 font-semibold text-slate-700">
-                  Próximas consultas
+                  Aguardando pagamento
+                </h2>
+                <p className="mb-2 text-sm text-slate-500">
+                  Confirme pelo WhatsApp da clínica e marque “Pago”. Sem
+                  pagamento em 2 horas, o horário é liberado sozinho.
+                </p>
+                {lista(aguardando, "Nenhuma reserva aguardando pagamento.")}
+              </section>
+              <section>
+                <h2 className="mb-2 font-semibold text-slate-700">
+                  Próximas consultas confirmadas
+                </h2>
+                {lista(confirmadas.slice(0, 8), "Nenhuma consulta confirmada.")}
+              </section>
+              <section>
+                <h2 className="mb-2 font-semibold text-slate-700">
+                  Receitas enviadas recentemente
                 </h2>
                 <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                  {agendadas.length ? (
-                    agendadas
-                      .slice(0, 6)
-                      .map((c) => (
-                        <LinhaConsulta
-                          key={c.id}
-                          c={c}
-                          abrir={() => setAberta(c.id)}
-                        />
-                      ))
+                  {entregas.length ? (
+                    entregas.map((rx) => {
+                      const p = e.pacientes.find((x) => x.id === rx.pacienteId);
+                      return (
+                        <div
+                          key={rx.id}
+                          className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-4 py-3 last:border-0"
+                        >
+                          <FileCheck2 className="h-4 w-4 text-emerald-600" />
+                          <span className="flex-1 text-sm">
+                            <span className="font-semibold text-slate-900">
+                              {p?.nome}
+                            </span>{" "}
+                            · enviada {dataCurta(rx.enviadaEm)}
+                          </span>
+                          {rx.pdf ? (
+                            <BotaoPdf receita={rx} />
+                          ) : (
+                            <span className="text-xs text-slate-400">
+                              sem PDF
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })
                   ) : (
                     <p className="p-4 text-sm text-slate-500">
-                      Nenhuma consulta marcada.
+                      Nenhuma receita enviada ainda.
                     </p>
                   )}
                 </div>
@@ -927,27 +1504,20 @@ const EquipeApp = () => {
               <Disponibilidade />
               {Object.keys(porDia).length === 0 && (
                 <p className="text-sm text-slate-500">
-                  Nenhuma consulta marcada.
+                  Nenhuma consulta reservada ou marcada.
                 </p>
               )}
-              {Object.entries(porDia).map(([dia, lista]) => (
+              {Object.entries(porDia).map(([dia, cs]) => (
                 <section key={dia}>
                   <h2 className="mb-2 font-semibold first-letter:uppercase text-slate-700">
-                    {new Date(dia).toLocaleDateString("pt-BR", {
+                    {new Date(cs[0].inicio).toLocaleDateString("pt-BR", {
+                      timeZone: "America/Fortaleza",
                       weekday: "long",
                       day: "2-digit",
                       month: "2-digit",
                     })}
                   </h2>
-                  <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                    {lista.map((c) => (
-                      <LinhaConsulta
-                        key={c.id}
-                        c={c}
-                        abrir={() => setAberta(c.id)}
-                      />
-                    ))}
-                  </div>
+                  {lista(cs, "")}
                 </section>
               ))}
             </div>
@@ -959,7 +1529,6 @@ const EquipeApp = () => {
           {aba === "mensagens" && <Mensagens />}
         </main>
       </div>
-
       {consultaAberta && (
         <Atendimento
           key={consultaAberta.id}
