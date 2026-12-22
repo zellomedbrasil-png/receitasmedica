@@ -151,7 +151,6 @@ const renovamos: { label: string; category: string; aviso?: string }[] = [
 
 const naoRenovamos = [
   "Medicamentos de receita azul (B) e amarela (A)",
-  "Primeira consulta sem diagnóstico prévio",
   "Situações de urgência ou emergência médica",
   "Atestados, laudos e relatórios médicos",
 ];
@@ -217,7 +216,7 @@ const faqs = [
   },
   {
     q: "O serviço substitui o acompanhamento médico regular?",
-    a: "Não. O receitas.site é voltado à renovação de receitas de tratamentos contínuos já estabelecidos. Não substituímos consultas de rotina, novos diagnósticos ou acompanhamento especializado. Sempre mantenha vínculo com seu médico assistente.",
+    a: "Não. O receitas.site é voltado à renovação de receitas de tratamentos contínuos já estabelecidos e também atende consulta nova, para quem ainda não tem tratamento ou apresenta um quadro novo. Não substituímos o acompanhamento presencial com o seu médico. Sempre mantenha vínculo com seu médico assistente.",
   },
   {
     q: "Quais medicamentos podem ter a receita renovada?",
@@ -1024,8 +1023,8 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                   Este serviço opera em estrita conformidade com a Resolução CFM
                   nº 2.314/2022, que regulamenta a telemedicina no Brasil. O
                   atendimento é voltado à renovação de tratamentos contínuos
-                  já estabelecidos e não substitui consultas presenciais para
-                  novos diagnósticos ou acompanhamento de rotina.
+                  já estabelecidos, atende também consulta nova e não substitui
+                  o acompanhamento presencial com o seu médico.
                 </p>
               </div>
             </SR>
@@ -1265,7 +1264,7 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                   style={{ color: TEXT_DIM }}
                 >
                   Renovação de receitas médicas de uso contínuo via
-                  telemedicina. Serviço regulamentado pelo CFM.
+                  telemedicina. Serviço conforme a Res. CFM 2.314/2022.
                 </p>
               </div>
 
@@ -1354,7 +1353,7 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                 aria-label="Informações de conformidade médica e regulatória"
               >
                 <p>
-                  Atendimento regulamentado pela{" "}
+                  Atendimento conforme a{" "}
                   <strong style={{ color: "rgba(255,255,255,0.40)" }}>
                     Resolução CFM nº 2.314/2022
                   </strong>
@@ -1362,10 +1361,9 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                   <strong style={{ color: "rgba(255,255,255,0.40)" }}>
                     voltado à renovação de receitas de uso contínuo já
                     estabelecidas
-                  </strong>{" "}
-                  e não substitui consultas presenciais para novos
-                  diagnósticos, acompanhamento especializado ou situações de
-                  urgência e emergência.
+                  </strong>
+                  , atende também consulta nova e não substitui o acompanhamento
+                  presencial nem o atendimento de urgência e emergência.
                 </p>
                 <p>
                   Medicamentos de receita amarela (A) e azul (B), da Portaria

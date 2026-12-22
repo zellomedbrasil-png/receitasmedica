@@ -45,4 +45,4 @@ Cookies essenciais mantêm o site funcionando. Os de medição e anúncio só s�
 
 ## 10. Mudanças
 
-Mudanças relevantes são avisadas no aplicativo. Versão de [data de publicação].
+Mudanças relevantes são avisadas no site ou no aplicativo. Versão de [data de publicação].

@@ -4,7 +4,7 @@ O receitas.site é operado por Clínica Dr. Roberto Arcanjo Ltda - ME, CNPJ 55.4
 
 ## 2. O que o serviço faz
 
-Oferecemos teleconsulta para avaliar a continuidade de tratamentos de uso contínuo já diagnosticados, inclusive com antidepressivos e outros medicamentos de receita branca de controle especial. Antibióticos podem ser prescritos quando a avaliação médica na consulta indicar. A receita só é emitida se o médico considerar o tratamento seguro e indicado. O pagamento remunera a avaliação médica e não garante a emissão de receita.
+Oferecemos teleconsulta para avaliar a continuidade de tratamentos de uso contínuo já diagnosticados, inclusive com antidepressivos e outros medicamentos de receita branca de controle especial. Também atendemos consulta nova, para quem ainda não tem tratamento ou apresenta um quadro novo. Antibióticos podem ser prescritos quando a avaliação médica na consulta indicar. A receita só é emitida se o médico considerar o tratamento seguro e indicado. O pagamento remunera a avaliação médica e não garante a emissão de receita.
 
 ## 3. O que o serviço não faz
 
@@ -26,11 +26,11 @@ Antes da consulta, o paciente autoriza o atendimento a distância e a transmiss�
 
 ## 7. Consulta e receita
 
-O atendimento é por vídeo, com link enviado pelo WhatsApp, de segunda a sexta, das 10h às 20h, no horário escolhido entre os disponíveis, e fica registrado em prontuário. A receita aprovada é emitida em plataforma externa de receita digital, com assinatura ICP-Brasil, e enviada em até 2 horas após a consulta. As consultas não são gravadas sem autorização expressa.
+O atendimento é por vídeo, com link enviado pelo WhatsApp, de segunda a sexta, das 10h às 20h, no horário escolhido entre os disponíveis, e fica registrado em prontuário. A receita aprovada é emitida em plataforma externa de receita digital, com assinatura ICP-Brasil, e enviada após a consulta. As consultas não são gravadas sem autorização expressa.
 
 ## 8. Preço e pagamento
 
-Consulta avulsa: R$ 39,00, pagamento único, com uma teleconsulta de renovação. O pagamento é combinado pelo WhatsApp da clínica. A consulta só é confirmada depois do pagamento, e o horário não pago em até 2 horas é liberado. Não há assinatura nem cobrança automática.
+Consulta avulsa: R$ 39,00, pagamento único, com uma teleconsulta, seja de renovação ou consulta nova. O pagamento é combinado pelo WhatsApp da clínica. A consulta só é confirmada depois do pagamento, e o horário não pago em até 2 horas é liberado. Não há assinatura nem cobrança automática.
 
 ## 9. Remarcação e falta
 
@@ -46,6 +46,6 @@ A clínica responde pelos serviços que presta, nos termos da lei. A compra do r
 
 ## 12. Mudanças e foro
 
-Mudanças relevantes nestes termos são avisadas no aplicativo antes de valer. Aplica-se a lei brasileira, e o consumidor pode acionar a Justiça no foro do seu domicílio.
+Mudanças relevantes nestes termos são avisadas no site ou no aplicativo antes de valer. Aplica-se a lei brasileira, e o consumidor pode acionar a Justiça no foro do seu domicílio.
 
 Versão de [data de publicação].

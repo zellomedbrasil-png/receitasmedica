@@ -26,6 +26,8 @@ Este repositório é só o código. Estratégia, marca, COPs e especificação d
 
 `/pagamento`, `/v1` e `/v-b` saíram do ar em 22/12/2026 e redirecionam para `/` (`vercel.json`).
 
+`/ebook`, `/fralda` e `/funil` estão com a venda suspensa desde 22/12/2026: o código e as rotas continuam aqui, mas o `vercel.json` redireciona para `/`. Para religar, apagar as três linhas de `redirects` e devolver `/ebook` e `/fralda` ao `public/sitemap.xml` e ao `public/llms.txt`. `/membros` continua no ar para quem já comprou.
+
 Tags de medição e anúncio (GTM) só carregam com consentimento: `src/lib/consentimento.ts`. Não recolocar o GTM no `index.html`.
 
 Rota nova: registrar em `src/App.tsx` acima da rota `*`, chamar `useSeo` (`src/lib/seo.ts`) na página e, se for pública, incluir em `public/sitemap.xml`. Variação de teste (v2, v3): `noindex: true` e canonical `https://receitas.site/`.
