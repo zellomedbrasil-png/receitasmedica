@@ -266,7 +266,6 @@ const ApoioImediato = () => (
       href={WA_APOIO}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={() => track("quiz_apoio_whatsapp")}
       className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.04] px-6 py-4 text-base font-semibold text-white sm:col-span-2"
     >
       <MessageCircle className="h-5 w-5 text-emerald-500" aria-hidden="true" />
