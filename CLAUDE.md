@@ -15,8 +15,6 @@ Este repositório é só o código. Estratégia, marca, COPs e especificação d
 |---|---|---|
 | `/` | `src/pages/IndexV2.tsx` | home atual, com a VSL no hero |
 | `/sem-video` | `src/pages/IndexV2.tsx` (`video={false}`) | home sem a VSL, teste A/B (noindex) |
-| `/v-b` | `src/pages/IndexVB.tsx` | variante de teste |
-| `/v1` | `src/pages/Index.tsx` | home antiga |
 | `/v3` | `src/pages/LandingV3.tsx` | LP nova do consultor, sem vídeo, teste A/B (noindex) |
 | `/v3-video` | `src/pages/LandingV3.tsx` (`video`) | LP nova com a VSL no hero, teste A/B (noindex) |
 | `/quiz` | `src/pages/Quiz.tsx` | quiz de elegibilidade; regras em `src/lib/elegibilidade.ts` |
@@ -24,7 +22,13 @@ Este repositório é só o código. Estratégia, marca, COPs e especificação d
 | `/funil` | `src/pages/Funil.tsx` | funil da fralda (negócio Fralda-Geriatrica) |
 | `/ebook` | `src/pages/Ebook.tsx` | e-book |
 | `/membros` | `src/pages/Membros.tsx` | noindex |
-| `/pagamento` | `src/pages/Pagamento.tsx` | noindex |
+| `/privacidade`, `/termos`, `/reembolso` | `src/pages/Legal.tsx` | texto do dono em `src/content/*.md`, palavra por palavra; ao mudar, atualizar a data da versão |
+
+`/pagamento`, `/v1` e `/v-b` saíram do ar em 22/12/2026 e redirecionam para `/` (`vercel.json`).
+
+`/ebook`, `/fralda` e `/funil` estão com a venda suspensa desde 22/12/2026: o código e as rotas continuam aqui, mas o `vercel.json` redireciona para `/`. Para religar, apagar as três linhas de `redirects` e devolver `/ebook` e `/fralda` ao `public/sitemap.xml` e ao `public/llms.txt`. `/membros` continua no ar para quem já comprou.
+
+Tags de medição e anúncio (GTM) só carregam com consentimento: `src/lib/consentimento.ts`. Não recolocar o GTM no `index.html`. No app do paciente (`/app` e `app.receitas.site`) elas nunca carregam e o aviso não aparece; link do site para o app deve ser `<a href>`, não `<Link>`.
 
 Rota nova: registrar em `src/App.tsx` acima da rota `*`, chamar `useSeo` (`src/lib/seo.ts`) na página e, se for pública, incluir em `public/sitemap.xml`. Variação de teste (v2, v3): `noindex: true` e canonical `https://receitas.site/`.
 
@@ -35,7 +39,7 @@ Rota nova: registrar em `src/App.tsx` acima da rota `*`, chamar `useSeo` (`src/l
 - Toda página pública mostra o responsável técnico: Dr. Roberto Arcanjo, CRM-CE 26.155.
 - Nunca "grátis" para serviço médico (a fralda é gratuita pelo programa; o laudo é pago).
 - Sem promessa de resultado ou prazo garantido; sem "especialista"; sem "regulamentado pelo CFM" (use "conforme a Res. CFM 2.314/2022").
-- Não renovar controle especial nem antibiótico.
+- Remédios (regra do Dr. Roberto, 22/12/2026): receita azul (B) e amarela (A), nunca. Antidepressivos, outros controlados de receita branca e antibióticos podem, sempre com avaliação médica na consulta e sem prometer a receita.
 
 ## Como trabalhar
 - Mudança pequena e aprovada: commit e push na `main`, com o ok do dono.

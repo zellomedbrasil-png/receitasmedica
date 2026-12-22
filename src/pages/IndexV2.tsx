@@ -4,7 +4,6 @@ import {
   Check,
   X,
   ShieldCheck,
-  Star,
   ClipboardCheck,
   Video,
   MessageCircle,
@@ -108,8 +107,6 @@ function AnimatedNumber({
 /* ─── Constants ───────────────────────────────────────────────────── */
 const WA_LINK =
   "https://wa.me/5585991275429?text=Gostaria%20de%20renovar%20minha%20receita%20m%C3%A9dica.";
-const WA_PLAN =
-  "https://wa.me/5585991275429?text=Gostaria%20de%20assinar%20o%20plano%20mensal%20de%20renova%C3%A7%C3%A3o%20de%20receitas.";
 
 const EMERALD = "hsl(160,84%,39%)";
 const BG = "#0F1115";
@@ -141,45 +138,19 @@ const steps = [
 ];
 
 
-const testimonials = [
-  {
-    name: "Maria Aparecida S.",
-    city: "São Paulo, SP",
-    condition: "Hipertensão arterial",
-    text: "Renovei a receita de pressão em menos de 20 minutos. Processo simples, seguro e a receita chegou pelo WhatsApp.",
-    rating: 5,
-  },
-  {
-    name: "Carlos Eduardo M.",
-    city: "Belo Horizonte, MG",
-    condition: "Colesterol elevado",
-    text: "O médico foi atencioso e explicou tudo. A teleconsulta foi rápida e a receita já veio com QR Code de verificação.",
-    rating: 5,
-  },
-  {
-    name: "Ana Paula R.",
-    city: "Curitiba, PR",
-    condition: "Anticoncepcional oral",
-    text: "Assino o plano mensal há seis meses. Não me preocupo mais com o vencimento da receita do tratamento contínuo.",
-    rating: 5,
-  },
-];
-
-const renovamos = [
+const renovamos: { label: string; category: string; aviso?: string }[] = [
   { label: "Hipertensão arterial", category: "Cardiovascular" },
   { label: "Diabetes tipo 2", category: "Metabólica" },
   { label: "Hipotireoidismo", category: "Endócrina" },
-  { label: "Depressão / ansiedade (uso contínuo)", category: "Saúde Mental" },
+  { label: "Depressão e ansiedade", category: "Saúde Mental" },
   { label: "Colesterol elevado", category: "Cardiovascular" },
   { label: "Anticoncepcional oral", category: "Saúde da Mulher" },
   { label: "Asma / DPOC em fase estável", category: "Respiratória" },
-  { label: "Insônia crônica tratada", category: "Neurologia" },
+  { label: "Insônia", category: "Neurologia", aviso: "Remédio de receita azul não é renovado." },
 ];
 
 const naoRenovamos = [
-  "Substâncias de controle especial (Portaria 344/98)",
-  "Receitas amarelas (A) e azuis (B)",
-  "Primeira consulta sem diagnóstico prévio",
+  "Medicamentos de receita azul (B) e amarela (A)",
   "Situações de urgência ou emergência médica",
   "Atestados, laudos e relatórios médicos",
 ];
@@ -205,7 +176,7 @@ const securityItems = [
   {
     Icon: Lock,
     title: "Sigilo Médico Absoluto",
-    desc: "Todos os dados clínicos são criptografados e acessados exclusivamente pelo médico responsável pelo atendimento.",
+    desc: "Todos os dados clínicos são criptografados e acessados somente pelo médico responsável e pela equipe autorizada.",
   },
   {
     Icon: ShieldCheck,
@@ -241,36 +212,37 @@ const faqs = [
   },
   {
     q: "Qual o prazo para receber a receita?",
-    a: "Em média 7 minutos após a teleconsulta. O link da receita digital é enviado via WhatsApp ou e-mail assim que o médico finaliza a assinatura eletrônica. O processo completo de triagem até recebimento leva entre 15 e 30 minutos.",
+    a: "Atendimento de segunda a sexta, das 10h às 20h. Se o médico indicar a renovação na teleconsulta, o link da receita digital é enviado via WhatsApp ou e-mail depois da assinatura eletrônica.",
   },
   {
     q: "O serviço substitui o acompanhamento médico regular?",
-    a: "Não. O receitas.site é exclusivo para a renovação de receitas de tratamentos contínuos já estabelecidos. Não substituímos consultas de rotina, novos diagnósticos ou acompanhamento especializado. Sempre mantenha vínculo com seu médico assistente.",
+    a: "Não. O receitas.site é voltado à renovação de receitas de tratamentos contínuos já estabelecidos e também atende consulta nova, para quem ainda não tem tratamento ou apresenta um quadro novo. Não substituímos o acompanhamento presencial com o seu médico. Sempre mantenha vínculo com seu médico assistente.",
   },
   {
     q: "Quais medicamentos podem ter a receita renovada?",
-    a: "Renovamos receitas de uso contínuo para condições estáveis já diagnosticadas, como hipertensão, diabetes, hipotireoidismo, dislipidemia, depressão e ansiedade (sem substâncias de alto potencial de abuso), anticoncepcionais e asma/DPOC em fase estável, entre outros. A avaliação é individual e cabe ao médico a decisão final.",
+    a: "Renovamos receitas de uso contínuo para condições estáveis já diagnosticadas, como hipertensão, diabetes, hipotireoidismo, dislipidemia, depressão e ansiedade, insônia, anticoncepcionais e asma/DPOC em fase estável, entre outros. Isso inclui antidepressivos e outros controlados de receita branca, mas não os de receita azul ou amarela. Antibióticos podem ser prescritos quando a avaliação na consulta indicar. A avaliação é individual e cabe ao médico a decisão final.",
   },
   {
     q: "O que são receitas de controle especial? Posso renovar?",
-    a: "Não. Receitas amarelas (A) e azuis (B) — como as de benzodiazepínicos de alta potência, opioides e anfetaminas — são de controle especial pela Portaria SVS/MS 344/98 e exigem o talão físico numerado. Esses documentos não podem ser emitidos digitalmente conforme a legislação vigente.",
+    a: "Depende do tipo. São receitas de medicamentos da Portaria SVS/MS 344/98. Os de receita branca, como os antidepressivos, podem ser renovados se o médico considerar seguro e indicado na consulta. Os de receita azul (B) e amarela (A), como benzodiazepínicos, opioides e anfetaminas, não são prescritos neste atendimento.",
   },
   {
     q: "Como funciona o reembolso?",
-    a: "Se durante a triagem ou a teleconsulta o médico identificar que não é possível renovar sua receita digitalmente, você recebe reembolso integral do valor pago em até 3 dias úteis, sem questionamentos.",
+    a: "Se durante a triagem ou a teleconsulta o médico identificar que não é possível renovar sua receita digitalmente, você recebe reembolso integral do valor pago. Solicitamos o estorno em até 2 dias úteis.",
   },
   {
-    q: "O plano de assinatura renova automaticamente?",
-    a: "Sim, a assinatura é renovada mensalmente. Você pode cancelar a qualquer momento, sem multa e sem burocracia, diretamente pelo WhatsApp ou por e-mail.",
+    q: "Já posso contratar o plano de assinatura?",
+    a: "Ainda não. A assinatura mensal de R$ 29 estará disponível em breve. Por enquanto, o atendimento é pela consulta avulsa de R$ 39.",
   },
   {
     q: "Como meus dados de saúde são protegidos?",
-    a: "Seus dados são tratados com criptografia de ponta a ponta e armazenados em servidores seguros. Seguimos rigorosamente a LGPD (Lei 13.709/2018). Suas informações clínicas são confidenciais e acessadas somente pelo médico responsável pelo seu atendimento.",
+    a: "Usamos conexão criptografada, controle de acesso por perfil e registro de acessos. Seguimos rigorosamente a LGPD (Lei 13.709/2018). Suas informações clínicas são confidenciais e acessadas somente pelo médico responsável e pela equipe autorizada.",
   },
 ];
 
 /* ════════════════════════════════════════════════════════════════════ */
 import { useSeo } from "@/lib/seo";
+import DadosEmpresa from "@/components/DadosEmpresa";
 import PlanosPremium from "@/components/landing/PlanosPremium";
 import VslPlayer from "@/components/landing/VslPlayer";
 /** video=false gera a variante de teste /sem-video (noindex). */
@@ -361,7 +333,7 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                 style={{ background: EMERALD }}
                 aria-hidden="true"
               />
-              Médicos disponíveis agora
+              Atendimento de segunda a sexta, das 10h às 20h
             </span>
             <span className="hidden sm:inline opacity-40">·</span>
             <span className="hidden sm:inline">CRM ativo verificado</span>
@@ -525,7 +497,7 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                 }}
               >
                 <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                Médicos disponíveis agora · Receita em minutos
+                Atendimento de segunda a sexta, das 10h às 20h
               </div>
             </SR>
 
@@ -548,7 +520,7 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                 className="text-base md:text-lg max-w-2xl mx-auto mb-10 leading-relaxed"
                 style={{ color: TEXT_MUTED }}
               >
-                Serviço exclusivo para renovação de receitas de medicamentos de
+                Serviço voltado à renovação de receitas de medicamentos de
                 uso contínuo. Teleconsulta com médico CRM ativo. Receita digital
                 com assinatura ICP-Brasil. Aceita em qualquer farmácia do Brasil.
               </p>
@@ -679,7 +651,7 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                   }}
                 >
                   <Clock className="w-3.5 h-3.5" />
-                  Processo completo em menos de 1 hora
+                  Atendimento de segunda a sexta, das 10h às 20h
                 </div>
               </div>
             </SR>
@@ -786,97 +758,6 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
           </div>
         </section>
 
-        {/* ── Prova Social ────────────────────────────────────────── */}
-        <section
-          className="py-24 px-5 md:px-8"
-          style={{ borderTop: `1px solid ${CARD_BORDER}` }}
-          aria-label="Resultados e depoimentos de pacientes"
-        >
-          <div className="max-w-5xl mx-auto">
-            {/* Testimonials Header */}
-            <SR>
-              <div className="text-center mb-14">
-                <p
-                  className="text-xs font-bold uppercase tracking-widest mb-3"
-                  style={{ color: EMERALD }}
-                  aria-hidden="true"
-                >
-                  O que dizem nossos pacientes
-                </p>
-                <h2
-                  className="text-3xl md:text-4xl font-extrabold tracking-tighter"
-                  style={{ color: "white" }}
-                >
-                  Receita resolvida.{" "}
-                  <span style={{ color: EMERALD }}>Tratamento mantido.</span>
-                </h2>
-                <p className="mt-3 text-base max-w-lg mx-auto" style={{ color: TEXT_MUTED }}>
-                  Relatos verificados de pacientes que utilizaram o serviço para continuidade de tratamentos de uso contínuo.
-                </p>
-              </div>
-            </SR>
-            <div className="grid md:grid-cols-3 gap-5">
-              {testimonials.map((t, i) => (
-                <SR key={t.name} delay={i * 0.1}>
-                  <article
-                    className="rounded-2xl p-6 h-full"
-                    style={{
-                      background: CARD_BG,
-                      border: `1px solid ${CARD_BORDER}`,
-                    }}
-                    aria-label={`Depoimento de ${t.name}`}
-                  >
-                    <div
-                      className="flex gap-1 mb-4"
-                      aria-label={`${t.rating} estrelas`}
-                    >
-                      {Array.from({ length: t.rating }).map((_, j) => (
-                        <Star
-                          key={j}
-                          className="w-4 h-4 fill-current"
-                          style={{ color: EMERALD }}
-                          aria-hidden="true"
-                        />
-                      ))}
-                    </div>
-                    <blockquote>
-                      <p
-                        className="text-sm leading-relaxed mb-5"
-                        style={{ color: TEXT_MUTED }}
-                      >
-                        "{t.text}"
-                      </p>
-                    </blockquote>
-                    <footer>
-                      <p
-                        className="text-sm font-semibold"
-                        style={{ color: "white" }}
-                      >
-                        {t.name}
-                      </p>
-                      <p className="text-xs mt-0.5" style={{ color: TEXT_DIM }}>
-                        {t.city}
-                      </p>
-                      {t.condition && (
-                        <span
-                          className="inline-block mt-2 text-xs font-semibold px-2.5 py-1 rounded-full"
-                          style={{
-                            background: "rgba(16,185,129,0.10)",
-                            color: EMERALD,
-                            border: "1px solid rgba(16,185,129,0.20)",
-                          }}
-                        >
-                          {t.condition}
-                        </span>
-                      )}
-                    </footer>
-                  </article>
-                </SR>
-              ))}
-            </div>
-          </div>
-        </section>
-
         {/* ── Critérios ───────────────────────────────────────────── */}
         <section
           id="medicamentos"
@@ -905,7 +786,7 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                   className="mt-3 text-base max-w-xl"
                   style={{ color: TEXT_MUTED }}
                 >
-                  Transparência total. Exclusivo para tratamentos contínuos já
+                  Transparência total. Voltado a tratamentos contínuos já
                   estabelecidos, sujeitos à avaliação médica individual.
                 </p>
               </div>
@@ -966,6 +847,11 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                           >
                             {item.category}
                           </span>
+                          {item.aviso && (
+                            <p className="mt-1 text-xs" style={{ color: TEXT_MUTED }}>
+                              {item.aviso}
+                            </p>
+                          )}
                         </div>
                       </li>
                     ))}
@@ -1027,9 +913,11 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                     <strong style={{ color: "#f87171" }}>
                       Aviso legal:
                     </strong>{" "}
-                    Medicamentos de controle especial (Receitas Amarelas A e
-                    Azuis B) são regulamentados pela Portaria SVS/MS 344/98 e
-                    não podem ser prescritos por meio digital.
+                    Medicamentos de receita amarela (A) e azul (B), da Portaria
+                    SVS/MS 344/98, não são prescritos neste atendimento.
+                    Antidepressivos, outros controlados de receita branca e
+                    antibióticos dependem da avaliação do médico na consulta,
+                    sem garantia de receita.
                   </div>
                 </div>
               </SR>
@@ -1134,9 +1022,9 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                   </strong>
                   Este serviço opera em estrita conformidade com a Resolução CFM
                   nº 2.314/2022, que regulamenta a telemedicina no Brasil. O
-                  atendimento é exclusivo para renovação de tratamentos contínuos
-                  já estabelecidos e não substitui consultas presenciais para
-                  novos diagnósticos ou acompanhamento de rotina.
+                  atendimento é voltado à renovação de tratamentos contínuos
+                  já estabelecidos, atende também consulta nova e não substitui
+                  o acompanhamento presencial com o seu médico.
                 </p>
               </div>
             </SR>
@@ -1193,8 +1081,7 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                 sufixo: "/mês",
                 destaquePreco: <>Equivalente a menos de R$&nbsp;1 por dia</>,
                 itens: assinaturaItems.map(({ icon, text }) => ({ texto: text, Icon: icon })),
-                cta: { texto: <>Assinar Agora — R$&nbsp;29/mês</>, href: WA_PLAN },
-                rodape: "Cancele a qualquer momento · Sem multa",
+                rodape: "Ainda não disponível para contratação",
               }}
               garantia={
                 <>
@@ -1316,8 +1203,8 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                 className="text-base mb-10 leading-relaxed"
                 style={{ color: TEXT_MUTED }}
               >
-                Médico disponível para avaliação agora. Receita digital emitida
-                em minutos e aceita em qualquer farmácia do Brasil.
+                Atendimento de segunda a sexta, das 10h às 20h. Receita digital
+                aceita em qualquer farmácia do Brasil.
               </p>
               <div className="flex justify-center">
                 <a
@@ -1377,7 +1264,7 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                   style={{ color: TEXT_DIM }}
                 >
                   Renovação de receitas médicas de uso contínuo via
-                  telemedicina. Serviço regulamentado pelo CFM.
+                  telemedicina. Serviço conforme a Res. CFM 2.314/2022.
                 </p>
               </div>
 
@@ -1419,9 +1306,9 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                 </p>
                 <ul className="space-y-2.5 text-sm">
                   {[
-                    ["#", "Política de Privacidade"],
-                    ["#", "Termos de Uso"],
-                    ["#", "Política de Reembolso"],
+                    ["/privacidade", "Política de Privacidade"],
+                    ["/termos", "Termos de Uso"],
+                    ["/reembolso", "Política de Reembolso"],
                   ].map(([href, label]) => (
                     <li key={label}>
                       <a
@@ -1466,29 +1353,29 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                 aria-label="Informações de conformidade médica e regulatória"
               >
                 <p>
-                  Atendimento regulamentado pela{" "}
+                  Atendimento conforme a{" "}
                   <strong style={{ color: "rgba(255,255,255,0.40)" }}>
                     Resolução CFM nº 2.314/2022
                   </strong>
                   . Este serviço é{" "}
                   <strong style={{ color: "rgba(255,255,255,0.40)" }}>
-                    exclusivo para renovação de receitas de uso contínuo já
+                    voltado à renovação de receitas de uso contínuo já
                     estabelecidas
-                  </strong>{" "}
-                  e não substitui consultas presenciais para novos
-                  diagnósticos, acompanhamento especializado ou situações de
-                  urgência e emergência.
+                  </strong>
+                  , atende também consulta nova e não substitui o acompanhamento
+                  presencial nem o atendimento de urgência e emergência.
                 </p>
                 <p>
-                  Medicamentos de controle especial (Receitas Amarelas A e
-                  Azuis B — Portaria SVS/MS 344/98) não podem ser prescritos
-                  digitalmente. Dados pessoais tratados em conformidade com a{" "}
+                  Medicamentos de receita amarela (A) e azul (B), da Portaria
+                  SVS/MS 344/98, não são prescritos neste atendimento. Dados pessoais tratados em conformidade com a{" "}
                   <strong style={{ color: "rgba(255,255,255,0.40)" }}>
                     LGPD (Lei 13.709/2018)
                   </strong>
                   .
                 </p>
               </div>
+
+              <DadosEmpresa className="space-y-1 text-xs leading-relaxed text-white/40" />
 
               <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                 <p

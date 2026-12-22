@@ -1,3 +1,4 @@
+import DadosEmpresa from "@/components/DadosEmpresa";
 import { motion } from "framer-motion";
 import { Download, Diamond, ArrowRight, ShieldCheck, BadgeCheck } from "lucide-react";
 import { useSeo } from "@/lib/seo";
@@ -369,7 +370,7 @@ const Membros = () => {
                 </h3>
 
                 <p className="text-[17px] max-w-[580px] mb-10 relative z-10 leading-relaxed" style={{ color: "rgba(255,255,255,0.55)" }}>
-                  Renove sua receita médica em minutos por telemedicina. Médicos com CRM ativo, prescrição pelo princípio ativo (DCB), receita digital válida em todo o Brasil. Sem fila, sem sair de casa, sem burocracia.
+                  Renove sua receita médica por telemedicina, de segunda a sexta, das 10h às 20h. Médicos com CRM ativo, prescrição pelo princípio ativo (DCB), receita digital válida em todo o Brasil. Sem fila, sem sair de casa, sem burocracia.
                 </p>
 
                 {/* Price cards */}
@@ -391,13 +392,13 @@ const Membros = () => {
                       className="absolute -top-2.5 right-4 text-[10px] font-bold tracking-[0.1em] px-3 py-1 rounded-full uppercase"
                       style={{ background: "hsl(var(--emerald))", color: "white" }}
                     >
-                      Mais Escolhido
+                      Em breve
                     </span>
                     <h4 className="text-[12px] uppercase tracking-[0.15em] mb-3 font-medium" style={{ color: "rgba(255,255,255,0.45)" }}>Assinatura Mensal</h4>
                     <p className="text-4xl font-bold leading-none mb-1" style={{ color: "white" }}>
                       R$29<span className="text-lg font-normal" style={{ color: "rgba(255,255,255,0.4)" }}>/mês</span>
                     </p>
-                    <p className="text-[13px] mb-4" style={{ color: "rgba(255,255,255,0.4)" }}>Cancele quando quiser</p>
+                    <p className="text-[13px] mb-4" style={{ color: "rgba(255,255,255,0.4)" }}>Ainda não disponível para contratação</p>
                     <p className="text-[14px] leading-snug" style={{ color: "rgba(255,255,255,0.6)" }}>Pra quem usa medicamento contínuo. Renovação mensal sem complicação. Mais barato que a avulsa.</p>
                   </div>
                 </div>
@@ -419,7 +420,7 @@ const Membros = () => {
                     <ArrowRight className="w-4 h-4" />
                   </a>
                   <p className="mt-4 text-xs" style={{ color: "rgba(255,255,255,0.35)" }}>
-                    ✔ Atendimento em minutos &nbsp;·&nbsp; ✔ Médicos verificados &nbsp;·&nbsp; ✔ Receita digital válida
+                    ✔ Segunda a sexta, das 10h às 20h &nbsp;·&nbsp; ✔ Médicos verificados &nbsp;·&nbsp; ✔ Receita digital válida
                   </p>
                 </div>
               </div>
@@ -475,6 +476,7 @@ const Membros = () => {
             © <a href="https://receitas.site" className="transition-colors hover:underline" style={{ color: "hsl(var(--emerald))" }}>receitas.site</a> · Área de membros exclusiva
           </p>
           <p>Conteúdo protegido. Proibida a redistribuição.</p>
+          <DadosEmpresa className="space-y-1 pt-2 text-xs leading-relaxed" />
         </div>
       </footer>
     </div>

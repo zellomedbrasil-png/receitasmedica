@@ -18,13 +18,10 @@ Responsável técnico: Dr. Roberto Arcanjo — CRM-CE 26.155
 | Rota | Página | Arquivo |
 |---|---|---|
 | `/` | Home (renovação de receita) | `src/pages/IndexV2.tsx` |
-| `/v-b` | Variante B da home (teste A/B) | `src/pages/IndexVB.tsx` |
-| `/v1` | Home antiga | `src/pages/Index.tsx` |
 | `/fralda` | Laudo para fralda geriátrica | `src/pages/Fralda.tsx` |
 | `/funil` | Funil da fralda | `src/pages/Funil.tsx` |
 | `/ebook` | E-book O Código da Farmácia | `src/pages/Ebook.tsx` |
 | `/membros` | Área de membros (noindex) | `src/pages/Membros.tsx` |
-| `/pagamento` | Checkout PIX/cartão (noindex) | `src/pages/Pagamento.tsx` |
 
 ## Rodar localmente
 
