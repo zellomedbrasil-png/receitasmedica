@@ -4,7 +4,6 @@
     { "source": "/pagamento", "destination": "/", "permanent": false },
     { "source": "/v1", "destination": "/", "permanent": false },
     { "source": "/v-b", "destination": "/", "permanent": false },
-    { "source": "/ebook", "destination": "/", "permanent": false },
     { "source": "/fralda", "destination": "/", "permanent": false },
     { "source": "/funil", "destination": "/", "permanent": false }
   ],
