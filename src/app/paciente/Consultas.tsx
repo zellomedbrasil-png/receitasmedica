@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Camera, CheckCircle2, ChevronRight, Clock, Loader2, MessageCircle, Mic, Pill, Video, Wifi } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { COR_PEDIDO, PLANO, Pedido, ROTULO_PEDIDO, dataCurta, dataHora, minutosParaPagar, quandoLongo, reais, reservaValida, useEstado } from "../dados";
+import { COR_PEDIDO, PLANO, PRAZO_PAGAMENTO_MIN, Pedido, ROTULO_PEDIDO, dataCurta, dataHora, minutosParaPagar, quandoLongo, reais, reservaValida, useEstado } from "../dados";
 import { acoes } from "../acoes";
 import { PROVEDOR } from "../pagamentos";
 import { r } from "../base";
@@ -39,17 +39,35 @@ export const Pagar = ({ pedido, inicio, nome }: { pedido: Pedido; inicio: string
     }
   };
   return (
-    <div className="rounded-3xl border-2 border-amber-200 bg-amber-50 p-5">
-      <p className="flex items-center gap-2 text-sm font-semibold text-amber-900">
-        <Clock className="h-4 w-4" /> {min > 0 ? `Horário guardado por mais ${prazoTexto(min)}` : "O prazo de 2 horas terminou"}
+    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
+      <div className="p-5">
+        <div className="flex items-center justify-between gap-3">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
+            <Clock className="h-3.5 w-3.5" /> {min > 0 ? `Horário guardado por mais ${prazoTexto(min)}` : "O prazo de 2 horas terminou"}
+          </span>
+        </div>
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+          <div className="h-full rounded-full bg-amber-400 transition-[width] duration-700" style={{ width: `${Math.max(0, Math.min(100, (min / PRAZO_PAGAMENTO_MIN) * 100))}%` }} />
+        </div>
+        <div className="mt-5 flex items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Consulta avulsa</p>
+            <p className="mt-1 text-sm text-slate-500">Pix ou cartão, combinado direto com a clínica.</p>
+          </div>
+          <p className="shrink-0 text-[1.75em] font-extrabold leading-none tracking-tight text-slate-900">{reais(PLANO.avulsa)}</p>
+        </div>
+        <Button
+          className="mt-5 h-auto min-h-14 w-full whitespace-normal rounded-2xl bg-[#25D366] px-3 py-3 text-[0.9rem] font-bold leading-tight text-[#0F1115] shadow-lg shadow-[#25D366]/20 hover:bg-[#1ebe5b]"
+          onClick={abrir}
+          disabled={abrindo}
+        >
+          {abrindo ? <Loader2 className="h-5 w-5 animate-spin" /> : <MessageCircle className="h-5 w-5" />} Combinar o pagamento no WhatsApp
+        </Button>
+      </div>
+      <p className="flex items-start gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3 text-xs leading-relaxed text-slate-500">
+        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+        Quando a equipe confirmar o pagamento, você recebe um aviso aqui e a consulta fica marcada.
       </p>
-      <p className="mt-1 text-[0.95em] text-amber-900">
-        Consulta avulsa: <strong>{reais(PLANO.avulsa)}</strong>. Pix ou cartão, combinado direto com a clínica.
-      </p>
-      <Button className="mt-4 h-14 w-full rounded-2xl bg-[#25D366] text-base font-bold text-white hover:bg-[#1ebe5b]" onClick={abrir} disabled={abrindo}>
-        {abrindo ? <Loader2 className="h-5 w-5 animate-spin" /> : <MessageCircle className="h-5 w-5" />} Combinar o pagamento no WhatsApp
-      </Button>
-      <p className="mt-2 text-center text-xs text-amber-800">Quando a equipe confirmar o pagamento, você recebe um aviso aqui e a consulta fica marcada.</p>
     </div>
   );
 };
