@@ -1,11 +1,11 @@
 import { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { Leaf, Instagram } from "lucide-react";
+import { CONTATO_EMPRESA } from "@/lib/legal";
 import {
   EMPRESA,
   INSTAGRAM_URL,
   RESPONSAVEL_TECNICO,
-  pendente,
   track,
 } from "@/lib/receitas";
 
@@ -103,6 +103,15 @@ export const LpFooter = () => (
           <a href="/quiz" className="transition-colors hover:text-white">
             Teste de elegibilidade
           </a>
+          <a href="/privacidade" className="transition-colors hover:text-white">
+            Privacidade
+          </a>
+          <a href="/termos" className="transition-colors hover:text-white">
+            Termos
+          </a>
+          <a href="/reembolso" className="transition-colors hover:text-white">
+            Reembolso
+          </a>
           {INSTAGRAM_URL && (
             <a
               href={INSTAGRAM_URL}
@@ -122,24 +131,32 @@ export const LpFooter = () => (
         role="note"
         aria-label="Informações de conformidade médica e regulatória"
       >
+        {EMPRESA.diretorTecnico === RESPONSAVEL_TECNICO ? (
+          <p>
+            <strong className="text-white/60">Responsável e diretor técnico:</strong> {RESPONSAVEL_TECNICO}
+          </p>
+        ) : (
+          <>
+            <p>
+              <strong className="text-white/60">Responsável técnico:</strong> {RESPONSAVEL_TECNICO}
+            </p>
+            <p>
+              <strong className="text-white/60">Diretor técnico:</strong> {EMPRESA.diretorTecnico}
+            </p>
+          </>
+        )}
         <p>
-          <strong className="text-white/60">Responsável técnico:</strong> {RESPONSAVEL_TECNICO}
-        </p>
-        <p>
-          <strong className="text-white/60">Diretor técnico:</strong>{" "}
-          {pendente(EMPRESA.diretorTecnico, "diretor técnico e CRM")}
-        </p>
-        <p>
-          {pendente(EMPRESA.razaoSocial, "razão social")} · CNPJ {pendente(EMPRESA.cnpj, "CNPJ")} ·
-          Inscrição no CRM {pendente(EMPRESA.registroCrm, "registro da empresa no CRM")}
+          {EMPRESA.razaoSocial} · CNPJ {EMPRESA.cnpj}
+          {EMPRESA.registroCrm && <> · Inscrição no CRM {EMPRESA.registroCrm}</>}
         </p>
         <p className="pt-2">
-          Atendimento por telemedicina conforme a Res. CFM 2.314/2022, exclusivo para avaliação de
-          renovação de tratamentos contínuos já estabelecidos. Não substitui o acompanhamento médico
-          regular nem o atendimento de urgência e emergência. Não renovamos medicamentos de controle
-          especial nem antibióticos. Dados pessoais tratados conforme a LGPD (Lei 13.709/2018).
+          Atendimento por telemedicina conforme a Res. CFM 2.314/2022. Não substitui o acompanhamento
+          médico regular nem o atendimento de urgência e emergência. Não prescrevemos medicamentos de
+          receita azul (B) ou amarela (A). Dados pessoais tratados conforme a LGPD (Lei 13.709/2018).
         </p>
       </div>
+
+      <p className="text-xs text-white/40">{CONTATO_EMPRESA}</p>
 
       <p className="text-xs text-white/30">
         © {new Date().getFullYear()} receitas.site · Todos os direitos reservados

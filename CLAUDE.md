@@ -15,18 +15,23 @@ Este repositório é só o código. Estratégia, marca, COPs e especificação d
 |---|---|---|
 | `/` | `src/pages/IndexV2.tsx` | home atual, com a VSL no hero |
 | `/sem-video` | `src/pages/IndexV2.tsx` (`video={false}`) | home sem a VSL, teste A/B (noindex) |
-| `/v-b` | `src/pages/IndexVB.tsx` | variante de teste |
-| `/v1` | `src/pages/Index.tsx` | home antiga |
 | `/v3` | `src/pages/LandingV3.tsx` | LP nova do consultor, sem vídeo, teste A/B (noindex) |
 | `/v3-video` | `src/pages/LandingV3.tsx` (`video`) | LP nova com a VSL no hero, teste A/B (noindex) |
 | `/quiz` | `src/pages/Quiz.tsx` | quiz de elegibilidade; regras em `src/lib/elegibilidade.ts` |
 | `/fralda` | `src/pages/Fralda.tsx` | laudo de fralda (negócio Fralda-Geriatrica) |
 | `/funil` | `src/pages/Funil.tsx` | funil da fralda (negócio Fralda-Geriatrica) |
-| `/ebook` | `src/pages/Ebook.tsx` | e-book |
+| `/ebook` | `src/pages/Ebook.tsx` | venda do e-book; preço e link de compra em `src/lib/ebook.ts` |
+| `/pagamento` | `src/pages/Pagamento.tsx` | consulta avulsa, Pix e cartão (noindex); códigos em `src/lib/pagamento.ts` |
 | `/app` | `src/app/paciente/PacienteApp.tsx` | app do paciente (noindex). Sem variáveis do Supabase roda em demonstração (dados no navegador); com elas, usa o banco. Em `app.receitas.site` abre na raiz; ver `docs/APP.md` |
 | `/app/equipe` | `src/app/equipe/EquipeApp.tsx` | painel da equipe médica (noindex), mesmo esquema de demonstração ou banco |
 | `/membros` | `src/pages/Membros.tsx` | noindex |
-| `/pagamento` | `src/pages/Pagamento.tsx` | noindex |
+| `/privacidade`, `/termos`, `/reembolso` | `src/pages/Legal.tsx` | texto do dono em `src/content/*.md`, palavra por palavra; ao mudar, atualizar a data da versão |
+
+`/v1` e `/v-b` saíram do ar em 22/12/2026 e redirecionam para `/` (`vercel.json`).
+
+`/fralda` e `/funil` estão com a venda suspensa desde 22/12/2026: o código e as rotas continuam aqui, mas o `vercel.json` redireciona para `/`. Para religar, apagar as duas linhas de `redirects` e devolver `/fralda` ao `public/sitemap.xml` e ao `public/llms.txt`. `/membros` continua no ar para quem já comprou.
+
+Tags de medição e anúncio (GTM) só carregam com consentimento: `src/lib/consentimento.ts`. Não recolocar o GTM no `index.html`. No app do paciente (`/app` e `app.receitas.site`) elas nunca carregam e o aviso não aparece; link do site para o app deve ser `<a href>`, não `<Link>`.
 
 Rota nova: registrar em `src/App.tsx` acima da rota `*`, chamar `useSeo` (`src/lib/seo.ts`) na página e, se for pública, incluir em `public/sitemap.xml`. Variação de teste (v2, v3): `noindex: true` e canonical `https://receitas.site/`.
 

@@ -15,16 +15,19 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import logoReceitas from "@/assets/logo-receitas.png";
+import qrPix from "@/assets/pix-consulta-avulsa.svg";
+import { CHECKOUT_CARTAO, PIX_COPIA_E_COLA } from "@/lib/pagamento";
+import { PRECO_AVULSA, RESPONSAVEL_TECNICO, waLink } from "@/lib/receitas";
 import { useSeo } from "@/lib/seo";
 
-const PIX_KEY = "contato@receitas.site";
-const CHECKOUT_URL = "https://pay.infinitepay.io/zellomed/VC1DLTItSQ-2Z2zPWDEXL-29,00";
+const WA_COMPROVANTE = waLink("Olá! Fiz o Pix da consulta e quero enviar o comprovante.");
+
 
 const Pagamento = () => {
   useSeo({
     title: "Pagamento | receitas.site",
     description:
-      "Finalize seu pedido no receitas.site com PIX (aprovação imediata) ou cartão de crédito de forma segura.",
+      "Finalize seu pedido no receitas.site com PIX ou cartão de crédito de forma segura.",
     canonical: "https://receitas.site/pagamento",
     jsonLdId: "ld-pagamento",
     noindex: true,
@@ -33,9 +36,9 @@ const Pagamento = () => {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(PIX_KEY);
+    await navigator.clipboard.writeText(PIX_COPIA_E_COLA);
     setCopied(true);
-    toast.success("Chave PIX copiada!");
+    toast.success("Código Pix copiado!");
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -85,7 +88,7 @@ const Pagamento = () => {
                 <p className="text-xs text-white/60">Teleconsulta + Receita Digital</p>
               </div>
               <div className="text-right">
-                <p className="text-lg font-semibold text-white tracking-tight">R$ 29,00</p>
+                <p className="text-lg font-semibold text-white tracking-tight">{PRECO_AVULSA}</p>
               </div>
             </div>
 
@@ -126,16 +129,27 @@ const Pagamento = () => {
               >
                 <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-4 py-3 text-sm text-emerald-300">
                   <QrCode className="w-4 h-4 shrink-0" />
-                  Liberação imediata via Pix
+                  Pix de {PRECO_AVULSA}, já com o valor preenchido
+                </div>
+
+                <div className="text-center">
+                  <img
+                    src={qrPix}
+                    alt={`QR Code Pix de ${PRECO_AVULSA}`}
+                    className="w-56 h-56 mx-auto rounded-xl bg-white"
+                  />
+                  <p className="text-xs text-white/60 mt-3">
+                    Leia o QR Code no aplicativo do seu banco. Recebedor: DR Roberto Arcanjo.
+                  </p>
                 </div>
 
                 <div>
                   <label className="text-xs font-medium text-white/60 mb-2 block">
-                    Chave PIX (E-mail)
+                    Pix copia e cola
                   </label>
                   <div className="flex gap-2">
-                    <div className="flex-1 bg-white/[0.04] border border-white/10 rounded-xl px-4 py-3 text-sm font-mono text-white/90 truncate">
-                      {PIX_KEY}
+                    <div className="flex-1 min-w-0 bg-white/[0.04] border border-white/10 rounded-xl px-4 py-3 text-sm font-mono text-white/90 truncate">
+                      {PIX_COPIA_E_COLA}
                     </div>
                     <Button
                       onClick={handleCopy}
@@ -158,7 +172,16 @@ const Pagamento = () => {
                 </div>
 
                 <div className="bg-white/[0.03] border border-white/10 rounded-xl p-4 text-xs text-white/60 leading-relaxed">
-                  Após o pagamento, envie o comprovante para nossa secretaria no WhatsApp para confirmação.
+                  Após o pagamento, envie o comprovante para nossa secretaria no{" "}
+                  <a
+                    href={WA_COMPROVANTE}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-emerald-400 underline underline-offset-2"
+                  >
+                    WhatsApp
+                  </a>{" "}
+                  para confirmação.
                 </div>
               </motion.div>
             ) : (
@@ -179,9 +202,9 @@ const Pagamento = () => {
                   size="lg"
                   className="w-full bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl py-6 text-base font-semibold shadow-xl shadow-emerald-500/25 hover:-translate-y-0.5 transition-all"
                 >
-                  <a href={CHECKOUT_URL} target="_blank" rel="noopener noreferrer">
+                  <a href={CHECKOUT_CARTAO} target="_blank" rel="noopener noreferrer">
                     <CreditCard className="w-5 h-5" />
-                    Pagar R$ 29,00 com Cartão
+                    Pagar {PRECO_AVULSA} com Cartão
                     <ExternalLink className="w-4 h-4" />
                   </a>
                 </Button>
@@ -211,6 +234,9 @@ const Pagamento = () => {
 
           <p className="text-center text-xs text-white/40 mt-6">
             Reembolso integral se o médico não aprovar a renovação.
+          </p>
+          <p className="text-center text-xs text-white/40 mt-2">
+            Responsável técnico: {RESPONSAVEL_TECNICO}
           </p>
         </div>
       </main>

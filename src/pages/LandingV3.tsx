@@ -29,12 +29,11 @@ import { Bell, Pill, Phone, BookOpen } from "lucide-react";
 import {
   PRECO_ASSINATURA,
   PRECO_AVULSA,
-  REEMBOLSO_URL,
-  WA_ASSINATURA,
   WA_AVULSA,
   WA_RENOVAR,
   track,
 } from "@/lib/receitas";
+import { REEMBOLSO_URL } from "@/lib/legal";
 
 /*
  * LP nova para teste A/B contra a home atual (/).
@@ -486,13 +485,7 @@ export default function LandingV3({ video = false }: { video?: boolean }) {
                   { texto: "Suporte prioritário pelo WhatsApp.", Icon: Phone },
                   { texto: "Conteúdo informativo exclusivo.", Icon: BookOpen },
                 ],
-                cta: {
-                  texto: "Quero assinar por R$ 29/mês",
-                  href: WA_ASSINATURA,
-                  onClick: () =>
-                    track("cta_click", { local: "plano_assinatura", pagina: window.location.pathname }),
-                },
-                rodape: "Cancele quando quiser, conforme as condições da assinatura.",
+                rodape: "Ainda não disponível para contratação.",
               }}
             />
           </div>
