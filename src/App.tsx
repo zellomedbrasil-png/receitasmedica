@@ -9,6 +9,7 @@ import Fralda from "./pages/Fralda";
 import Funil from "./pages/Funil";
 import Membros from "./pages/Membros";
 import LandingV3 from "./pages/LandingV3";
+import Pagamento from "./pages/Pagamento";
 import Quiz from "./pages/Quiz";
 
 import Legal from "./pages/Legal";
@@ -34,6 +35,7 @@ const App = () => (
           <Route path="/v3" element={<LandingV3 />} />
           <Route path="/v3-video" element={<LandingV3 video />} />
           <Route path="/quiz" element={<Quiz />} />
+          <Route path="/pagamento" element={<Pagamento />} />
           <Route path="/privacidade" element={<Legal pagina="privacidade" />} />
           <Route path="/termos" element={<Legal pagina="termos" />} />
           <Route path="/reembolso" element={<Legal pagina="reembolso" />} />

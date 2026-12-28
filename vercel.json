@@ -1,7 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
-    { "source": "/pagamento", "destination": "/", "permanent": false },
     { "source": "/v1", "destination": "/", "permanent": false },
     { "source": "/v-b", "destination": "/", "permanent": false },
     { "source": "/fralda", "destination": "/", "permanent": false },
