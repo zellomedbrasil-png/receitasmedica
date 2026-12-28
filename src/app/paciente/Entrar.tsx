@@ -61,15 +61,17 @@ const Entrar = () => {
   };
 
   return (
-    <div className="flex min-h-[calc(100dvh-24px)] flex-col bg-[radial-gradient(120%_60%_at_50%_0%,#d1fae5_0%,#f8fafc_60%)]">
+    <div className="flex min-h-[calc(100dvh-24px)] flex-col bg-[radial-gradient(120%_55%_at_50%_0%,rgba(16,185,129,0.16)_0%,#0F1115_65%)]">
       <div className="mx-auto w-full max-w-md flex-1 px-6 pt-12">
         <Logo />
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-          <h1 className="mt-10 text-[2em] font-bold leading-[1.1] tracking-tight text-slate-900">Sua receita de uso contínuo, sem sair de casa.</h1>
+          <h1 className="mt-10 text-[2.1em] font-extrabold leading-[1.08] tracking-tight text-slate-900">
+            Sua receita de uso contínuo, <span className="text-emerald-500">sem sair de casa.</span>
+          </h1>
           <ul className="mt-6 space-y-3">
             {BENEFICIOS.map(({ icone: Icone, texto }) => (
               <li key={texto} className="flex items-start gap-3 text-[0.95em] text-slate-600">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-emerald-600 shadow-sm">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200">
                   <Icone className="h-4 w-4" />
                 </span>
                 <span className="pt-1">{texto}</span>
@@ -78,7 +80,7 @@ const Entrar = () => {
           </ul>
         </motion.div>
 
-        <div className="mt-8 rounded-3xl bg-white p-5 shadow-[0_8px_30px_-12px_rgba(15,23,42,0.18)]">
+        <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-5">
           {etapa === "destino" ? (
             <form
               className="space-y-3"

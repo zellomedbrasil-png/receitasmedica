@@ -32,16 +32,16 @@ const Instalar = () => {
 
   if (instalado) return null;
   return (
-    <Cartao className="bg-gradient-to-br from-slate-900 to-slate-800 text-white">
+    <Cartao className="border-emerald-200 bg-gradient-to-br from-[#123326] to-[#16191f] text-white">
       <p className="flex items-center gap-2 font-bold">
         <Download className="h-5 w-5" /> Tenha o app na tela do celular
       </p>
       {evento ? (
-        <Button className="mt-3 h-12 w-full rounded-xl bg-white text-slate-900 hover:bg-slate-100" onClick={() => evento.prompt()}>
+        <Button className="mt-3 h-12 w-full rounded-xl" onClick={() => evento.prompt()}>
           Instalar o app
         </Button>
       ) : (
-        <p className="mt-2 text-sm text-slate-300">
+        <p className="mt-2 text-sm text-white/70">
           {ios ? "No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”." : "No menu do navegador, toque em “Instalar app” ou “Adicionar à tela inicial”."}
         </p>
       )}

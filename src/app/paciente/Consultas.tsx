@@ -129,7 +129,7 @@ const TesteCamera = ({ onOk }: { onOk: () => void }) => {
 
   return (
     <div>
-      <div className={cn("relative grid aspect-video place-items-center overflow-hidden rounded-2xl bg-slate-900", estado !== "ok" && "text-slate-400")}>
+      <div className={cn("relative grid aspect-video place-items-center overflow-hidden rounded-2xl bg-black", estado !== "ok" && "text-slate-400")}>
         <video ref={video} autoPlay muted playsInline className={cn("h-full w-full -scale-x-100 object-cover", estado !== "ok" && "hidden")} />
         {estado !== "ok" && <Camera className="h-10 w-10" />}
       </div>
@@ -233,14 +233,14 @@ export const SalaEspera = () => {
         {reservada ? "Reserva" : "Sala de espera"}
       </Titulo>
 
-      <div className="rounded-3xl bg-gradient-to-br from-slate-900 to-slate-800 p-5 text-white">
-        <p className="flex items-center gap-2 text-sm text-slate-300">
+      <div className="rounded-3xl border border-emerald-200 bg-gradient-to-br from-[#123326] to-[#16191f] p-5 text-white">
+        <p className="flex items-center gap-2 text-sm text-white/70">
           <Clock className="h-4 w-4" /> {faltaTexto}
         </p>
         <p className="mt-1 text-[1.3em] font-bold first-letter:uppercase">{quandoLongo(c.inicio)}</p>
-        <p className="text-sm text-slate-300">{meds.map((m) => m.nome).join(" · ")}</p>
+        <p className="text-sm text-white/70">{meds.map((m) => m.nome).join(" · ")}</p>
         {!reservada && (
-          <div className="mt-4 flex gap-3 rounded-2xl bg-white/10 p-3 text-sm text-slate-100">
+          <div className="mt-4 flex gap-3 rounded-2xl bg-white/10 p-3 text-sm text-white/80">
             <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
             {c.linkEnviadoEm ? (
               <span>A equipe enviou o link do Google Meet no seu WhatsApp em {dataHora(c.linkEnviadoEm)}. No horário, abra a conversa e toque no link.</span>

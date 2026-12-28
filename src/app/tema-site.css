@@ -1,0 +1,203 @@
+/*
+ * Tema do app do paciente com a identidade do site oficial (home de receitas.site):
+ * fundo grafite #0F1115, cartões translúcidos com borda fina, verde esmeralda
+ * hsl(160 84% 39%) e botões verdes com texto escuro.
+ *
+ * Vale só quando a classe `tema-site` está no <html> (posta pelo PacienteApp),
+ * então o site e o painel da equipe não mudam. As cores das telas continuam
+ * escritas com as classes do Tailwind; aqui elas ganham a versão escura.
+ */
+.tema-site {
+  color-scheme: dark;
+
+  /* tokens do shadcn (botões, campos, menus) */
+  --background: 225 17% 7%;
+  --foreground: 0 0% 100%;
+  --card: 222 14% 10%;
+  --card-foreground: 0 0% 100%;
+  --popover: 222 14% 11%;
+  --popover-foreground: 0 0% 100%;
+  --primary: 160 84% 39%;
+  --primary-foreground: 225 17% 7%;
+  --secondary: 222 12% 15%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 222 12% 15%;
+  --muted-foreground: 220 8% 62%;
+  --accent: 222 12% 16%;
+  --accent-foreground: 0 0% 100%;
+  --border: 222 10% 19%;
+  --input: 222 10% 22%;
+  --ring: 160 84% 39%;
+
+  /* escala slate do projeto (variáveis): claro vira escuro */
+  --slate-900: 0 0% 100%;
+  --slate-800: 0 0% 93%;
+  --slate-500: 220 8% 64%;
+  --slate-400: 220 7% 50%;
+  --slate-200: 222 10% 19%;
+  --slate-100: 222 12% 14%;
+  --slate-50: 225 17% 7%;
+}
+
+.tema-site body {
+  background: #0f1115;
+}
+
+/* superfícies */
+.tema-site .bg-white {
+  background-color: #16191f;
+}
+.tema-site .bg-white\/95 {
+  background-color: rgba(15, 17, 21, 0.92);
+}
+.tema-site .bg-slate-50\/85 {
+  background-color: rgba(15, 17, 21, 0.85);
+}
+.tema-site .bg-slate-50 {
+  background-color: #0f1115;
+}
+.tema-site .bg-slate-100 {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+.tema-site .bg-slate-200 {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+.tema-site .from-white {
+  --tw-gradient-from: #16191f var(--tw-gradient-from-position);
+  --tw-gradient-to: rgba(22, 25, 31, 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+.tema-site .to-emerald-50 {
+  --tw-gradient-to: #12261f var(--tw-gradient-to-position);
+}
+.tema-site .from-slate-50 {
+  --tw-gradient-from: #0f1115 var(--tw-gradient-from-position);
+  --tw-gradient-to: rgba(15, 17, 21, 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+.tema-site .via-slate-50 {
+  --tw-gradient-to: rgba(15, 17, 21, 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), #0f1115 var(--tw-gradient-via-position), var(--tw-gradient-to);
+}
+
+/* bordas e anéis */
+.tema-site .border-slate-200,
+.tema-site .border-slate-200\/80 {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.tema-site .border-slate-100,
+.tema-site .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(255, 255, 255, 0.06);
+}
+.tema-site .border-slate-300,
+.tema-site .hover\:border-slate-300:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.tema-site .ring-slate-200 {
+  --tw-ring-color: rgba(255, 255, 255, 0.1);
+}
+
+/* textos */
+.tema-site .text-slate-700 {
+  color: rgba(255, 255, 255, 0.82);
+}
+.tema-site .text-slate-600 {
+  color: rgba(255, 255, 255, 0.7);
+}
+.tema-site .text-slate-300 {
+  color: rgba(255, 255, 255, 0.28);
+}
+
+/* verde do site */
+.tema-site .bg-emerald-600,
+.tema-site .bg-emerald-500 {
+  background-color: hsl(160 84% 39%);
+}
+.tema-site .bg-emerald-600.text-white,
+.tema-site .bg-emerald-500.text-white {
+  color: #0f1115;
+}
+.tema-site .bg-emerald-50,
+.tema-site .bg-emerald-50\/70 {
+  background-color: rgba(16, 185, 129, 0.1);
+}
+.tema-site .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.16);
+}
+.tema-site .text-emerald-600,
+.tema-site .text-emerald-500 {
+  color: hsl(160 84% 45%);
+}
+.tema-site .text-emerald-700,
+.tema-site .text-emerald-800,
+.tema-site .text-emerald-900 {
+  color: #6ee7b7;
+}
+.tema-site .border-emerald-600 {
+  border-color: hsl(160 84% 39%);
+}
+.tema-site .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.3);
+}
+.tema-site .ring-emerald-200,
+.tema-site .ring-emerald-300 {
+  --tw-ring-color: rgba(16, 185, 129, 0.35);
+}
+
+/* avisos */
+.tema-site .bg-amber-100 {
+  background-color: rgba(251, 191, 36, 0.12);
+}
+.tema-site .bg-red-50 {
+  background-color: rgba(248, 113, 113, 0.1);
+}
+.tema-site .text-red-700,
+.tema-site .text-red-800,
+.tema-site .text-red-900 {
+  color: #fca5a5;
+}
+.tema-site .text-red-600 {
+  color: #f87171;
+}
+.tema-site .border-red-300 {
+  border-color: rgba(248, 113, 113, 0.4);
+}
+.tema-site .ring-red-200 {
+  --tw-ring-color: rgba(248, 113, 113, 0.35);
+}
+.tema-site .bg-amber-50 {
+  background-color: rgba(251, 191, 36, 0.1);
+}
+.tema-site .text-amber-800,
+.tema-site .text-amber-900 {
+  color: #fcd34d;
+}
+.tema-site .text-amber-600 {
+  color: #fbbf24;
+}
+.tema-site .border-amber-200 {
+  border-color: rgba(251, 191, 36, 0.3);
+}
+.tema-site .ring-amber-200 {
+  --tw-ring-color: rgba(251, 191, 36, 0.3);
+}
+.tema-site .bg-sky-50 {
+  background-color: rgba(56, 189, 248, 0.1);
+}
+.tema-site .text-sky-600,
+.tema-site .text-sky-700,
+.tema-site .text-sky-800,
+.tema-site .text-sky-900 {
+  color: #7dd3fc;
+}
+.tema-site .border-sky-200 {
+  border-color: rgba(56, 189, 248, 0.3);
+}
+.tema-site .ring-sky-200 {
+  --tw-ring-color: rgba(56, 189, 248, 0.3);
+}
+
+/* sombras claras não aparecem no escuro: troca por um brilho verde discreto */
+.tema-site .shadow-emerald-600\/20 {
+  --tw-shadow-color: rgba(16, 185, 129, 0.25);
+}

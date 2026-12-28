@@ -114,15 +114,15 @@ const Atalho = ({ icone: Icone, titulo, sub, para, destaque }: { icone: typeof R
     to={para}
     className={cn(
       "flex min-h-[116px] flex-col justify-between rounded-3xl border p-4 transition active:scale-[0.97]",
-      destaque ? "border-transparent bg-slate-900 text-white shadow-lg shadow-slate-900/20" : "border-slate-200/80 bg-white text-slate-800 shadow-sm",
+      destaque ? "border-transparent bg-[hsl(160,84%,39%)] text-[#0F1115] shadow-lg shadow-emerald-600/20" : "border-slate-200/80 bg-white text-slate-800 shadow-sm",
     )}
   >
-    <span className={cn("grid h-10 w-10 place-items-center rounded-2xl", destaque ? "bg-white/10" : "bg-emerald-50 text-emerald-600")}>
+    <span className={cn("grid h-10 w-10 place-items-center rounded-2xl", destaque ? "bg-black/10" : "bg-emerald-50 text-emerald-600")}>
       <Icone className="h-5 w-5" />
     </span>
     <span>
       <span className="block font-bold leading-tight">{titulo}</span>
-      <span className={cn("block text-xs", destaque ? "text-slate-300" : "text-slate-500")}>{sub}</span>
+      <span className={cn("block text-xs", destaque ? "text-[#0F1115]/70" : "text-slate-500")}>{sub}</span>
     </span>
   </Link>
 );

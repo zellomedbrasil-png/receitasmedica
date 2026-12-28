@@ -19,6 +19,7 @@ import Perfil from "./Perfil";
 import { Consultas, SalaEspera } from "./Consultas";
 import Receitas from "./Receitas";
 import { Ajuda, Notificacoes } from "./Extras";
+import "../tema-site.css";
 
 /** Liga o manifesto do app instalável e o ícone do iPhone só dentro do app. */
 const usePwa = () => {
@@ -57,6 +58,21 @@ const ABAS = [
   { para: r("/perfil"), rotulo: "Perfil", icone: User },
 ];
 
+/** Visual do site oficial (fundo escuro e verde) enquanto o app está aberto. */
+const useTemaSite = () => {
+  useEffect(() => {
+    const html = document.documentElement;
+    html.classList.add("tema-site");
+    const cor = document.querySelector('meta[name="theme-color"]');
+    const antes = cor?.getAttribute("content");
+    cor?.setAttribute("content", "#0F1115");
+    return () => {
+      html.classList.remove("tema-site");
+      if (antes) cor?.setAttribute("content", antes);
+    };
+  }, []);
+};
+
 const PacienteApp = () => {
   useSeo({
     title: "App do paciente | receitas.site",
@@ -65,6 +81,7 @@ const PacienteApp = () => {
     noindex: true,
   });
   usePwa();
+  useTemaSite();
   const e = useEstado();
   useLetra(e.letraGrande);
   const local = useLocation();

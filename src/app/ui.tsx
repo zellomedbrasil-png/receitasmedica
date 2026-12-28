@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft, Check, Leaf } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { acoes } from "./acoes";
 import { MODO_BANCO } from "./dados";
@@ -9,7 +9,7 @@ import { linkLegal } from "./base";
 export const Cartao = ({ children, className, onClick }: { children: ReactNode; className?: string; onClick?: () => void }) => (
   <div
     onClick={onClick}
-    className={cn("rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)]", className)}
+    className={cn("rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] [.tema-site_&]:shadow-none", className)}
   >
     {children}
   </div>
@@ -33,7 +33,7 @@ export const Titulo = ({ children, sub, voltar }: { children: ReactNode; sub?: R
         <ArrowLeft className="h-4 w-4" /> Voltar
       </Link>
     )}
-    <h1 className="text-[1.6em] font-bold leading-tight tracking-tight text-slate-900">{children}</h1>
+    <h1 className="text-[1.6em] font-extrabold leading-tight tracking-tight text-slate-900">{children}</h1>
     {sub && <p className="mt-1.5 text-[0.95em] leading-relaxed text-slate-500">{sub}</p>}
   </div>
 );
@@ -99,22 +99,12 @@ export const Passos = ({ total, atual }: { total: number; atual: number }) => (
 
 export const Logo = ({ pequeno = false }: { pequeno?: boolean }) => (
   <span className="flex items-center gap-2">
-    <span className={cn("grid place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-sm", pequeno ? "h-8 w-8" : "h-11 w-11")}>
-      <svg
-        viewBox="0 0 24 24"
-        className={pequeno ? "h-4 w-4" : "h-6 w-6"}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M7 3h7l4 4v14H7z" />
-        <path d="M10 12h5M12.5 9.5v5" />
-      </svg>
+    <span className={cn("grid place-items-center rounded-xl bg-[hsl(160,84%,39%)] text-[#0F1115]", pequeno ? "h-8 w-8" : "h-10 w-10")}>
+      <Leaf className={pequeno ? "h-4 w-4" : "h-5 w-5"} aria-hidden="true" />
     </span>
-    <span className={cn("font-bold tracking-tight text-slate-900", pequeno ? "text-base" : "text-xl")}>receitas.site</span>
+    <span className={cn("font-bold tracking-tight text-slate-900", pequeno ? "text-base" : "text-xl")}>
+      receitas<span className="text-[hsl(160,84%,39%)]">.site</span>
+    </span>
   </span>
 );
 
