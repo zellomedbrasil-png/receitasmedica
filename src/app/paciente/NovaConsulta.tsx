@@ -73,8 +73,8 @@ const NovaConsulta = () => {
   }
 
   const queixaOk = !!motivo && sintomas.trim().length >= 5 && !!inicioSint && febre !== null && alergias.trim().length > 0;
-  const podeAvancar = [queixaOk, alarme === false, !!inicio, !ocupado][passo];
-  const titulos = ["Por que você quer a consulta?", "Sinais de alarme", "Escolha o horário", "Confirmar e reservar"];
+  const podeAvancar = [queixaOk, alarme === false, !!inicio && !ocupado][passo];
+  const titulos = ["Por que você quer a consulta?", "Sinais de alarme", "Escolha o horário"];
 
   const confirmar = async () => {
     if (!inicio) return;
@@ -109,9 +109,9 @@ const NovaConsulta = () => {
             <ArrowLeft className="h-4 w-4" /> Voltar
           </button>
         )}
-        <span className="text-xs font-semibold text-slate-400">Etapa {passo + 1} de 4</span>
+        <span className="text-xs font-semibold text-slate-400">Etapa {passo + 1} de 3</span>
       </div>
-      <Passos total={4} atual={passo} />
+      <Passos total={3} atual={passo} />
       <h1 className="mb-1 text-[1.6em] font-bold leading-tight tracking-tight text-slate-900">{titulos[passo]}</h1>
       {passo === 0 && <p className="mb-4 text-[0.95em] text-slate-500">Consulta nova, para quem ainda não tem tratamento ou apresenta um quadro novo, como uma infecção. O médico avalia e decide o tratamento.</p>}
 
@@ -190,7 +190,7 @@ const NovaConsulta = () => {
           </Cartao>
         )}
 
-        {passo === 3 && inicio && (
+        {passo === 2 && inicio && (
           <>
             <Cartao>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Consulta nova por vídeo</p>
@@ -211,9 +211,9 @@ const NovaConsulta = () => {
       </motion.div>
 
       <div className="sticky bottom-20 mt-6 bg-gradient-to-t from-slate-50 via-slate-50 pt-3">
-        <Button className="h-14 w-full rounded-2xl text-base font-semibold shadow-lg shadow-emerald-600/20" disabled={!podeAvancar} onClick={() => (passo < 3 ? setPasso(passo + 1) : void confirmar())}>
+        <Button className="h-14 w-full rounded-2xl text-base font-semibold shadow-lg shadow-emerald-600/20" disabled={!podeAvancar} onClick={() => (passo < 2 ? setPasso(passo + 1) : void confirmar())}>
           {ocupado && <Loader2 className="h-4 w-4 animate-spin" />}
-          {passo < 3 ? "Continuar" : "Reservar horário"}
+          {passo < 2 ? "Continuar" : inicio ? "Reservar horário" : "Escolha um horário acima"}
         </Button>
       </div>
     </div>

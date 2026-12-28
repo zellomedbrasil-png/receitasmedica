@@ -128,7 +128,7 @@ const Perfil = () => {
                 <div className="flex-1">
                   <p className="font-semibold text-slate-900">{m.nome}</p>
                   <p className="text-sm text-slate-500">
-                    {m.posologia} · {m.condicao}
+                    {[m.posologia, m.condicao].filter(Boolean).join(" · ")}
                   </p>
                 </div>
                 <button

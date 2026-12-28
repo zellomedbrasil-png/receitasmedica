@@ -49,10 +49,10 @@ const Entrar = () => {
     }
   };
 
-  const confirmar = async () => {
+  const confirmar = async (cod = codigo) => {
     setOcupado(true);
     try {
-      await acoes.confirmarCodigo(destino, codigo);
+      await acoes.confirmarCodigo(destino, cod);
     } catch (err) {
       avisarErro(err);
     } finally {
@@ -151,7 +151,12 @@ const Entrar = () => {
                 maxLength={6}
                 placeholder="000000"
                 value={codigo}
-                onChange={(ev) => setCodigo(soDigitos(ev.target.value))}
+                onChange={(ev) => {
+                  // Com os 6 números, entra sozinho (sem precisar achar o botão).
+                  const v = soDigitos(ev.target.value).slice(0, 6);
+                  setCodigo(v);
+                  if (v.length === 6 && !ocupado) void confirmar(v);
+                }}
                 className="h-14 rounded-2xl text-center text-2xl tracking-[0.5em]"
               />
               <Button type="submit" className="h-14 w-full rounded-2xl text-base font-semibold" disabled={codigo.length !== 6 || ocupado}>

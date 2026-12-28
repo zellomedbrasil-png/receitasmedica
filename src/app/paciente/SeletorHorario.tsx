@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { diaSemana, hora, horariosLivres, partesFortaleza, useEstado } from "../dados";
+import { diaSemana, hora, horariosLivres, partesFortaleza, quandoLongo, useEstado } from "../dados";
 
 /** Escolha de dia e horário da teleconsulta, com os horários livres da agenda. */
 const SeletorHorario = ({ valor, onChange }: { valor: string | null; onChange: (iso: string) => void }) => {
@@ -18,8 +18,33 @@ const SeletorHorario = ({ valor, onChange }: { valor: string | null; onChange: (
     { nome: "Noite", filtro: (d: Date) => partesFortaleza(d).hora >= 18 },
   ];
 
+  const primeiro = dias[0].horarios[0];
+  const primeiroIso = primeiro?.toISOString();
+
   return (
     <div>
+      {primeiro && (
+        <button
+          type="button"
+          onClick={() => {
+            setDiaSel(0);
+            onChange(primeiroIso!);
+          }}
+          className={cn(
+            "mb-4 flex w-full items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 text-left transition",
+            valor === primeiroIso ? "border-emerald-600 bg-emerald-50" : "border-slate-200 bg-white",
+          )}
+        >
+          <span>
+            <span className="block text-xs font-semibold uppercase tracking-wide text-slate-400">Primeiro horário livre</span>
+            <span className="block font-bold first-letter:uppercase text-slate-900">{quandoLongo(primeiroIso!)}</span>
+          </span>
+          <span className={cn("shrink-0 rounded-full px-3 py-1 text-sm font-semibold", valor === primeiroIso ? "bg-emerald-600 text-white" : "bg-emerald-50 text-emerald-700")}>
+            {valor === primeiroIso ? "Escolhido" : "Quero este"}
+          </span>
+        </button>
+      )}
+      <p className="mb-2 text-sm text-slate-500">Ou escolha outro dia e horário:</p>
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
         {dias.map(({ dia }, i) => {
           const [sem, data] = diaSemana(dia).replace(".", "").split(", ");

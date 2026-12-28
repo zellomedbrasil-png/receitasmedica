@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { AlertTriangle, ArrowLeft, CalendarCheck, Clock, Loader2, Siren } from "lucide-react";
@@ -13,6 +13,7 @@ import { r } from "../base";
 import { Cartao, Marca, Opcao, Passos } from "../ui";
 import { avisarErro } from "../util";
 import SeletorHorario from "./SeletorHorario";
+import NovoRemedio from "./NovoRemedio";
 import { Pagar } from "./Consultas";
 
 const SimNao = ({ valor, set, sim = "Sim", nao = "Não" }: { valor: boolean | null; set: (v: boolean) => void; sim?: string; nao?: string }) => (
@@ -44,6 +45,17 @@ const Renovar = () => {
   const [inicio, setInicio] = useState<string | null>(null);
   const [consultaId, setConsultaId] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
+
+  // Remédio incluído aqui mesmo já entra marcado.
+  const idsAtivos = ativos.map((m) => m.id).join(",");
+  const vistos = useRef(new Set(ativos.map((m) => m.id)));
+  useEffect(() => {
+    const novos = ativos.filter((m) => !vistos.current.has(m.id));
+    novos.forEach((m) => vistos.current.add(m.id));
+    const marcar = novos.filter((m) => !motivoBloqueio(m.nome) && !ehAntibiotico(m.nome)).map((m) => m.id);
+    if (marcar.length) setSel((s) => [...s, ...marcar]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idsAtivos]);
 
   const aberto = e.pedidos.find((x) => x.pacienteId === p.id && (x.status === "agendado" || reservaValida(x)));
   if (aberto && !consultaId) {
@@ -98,8 +110,8 @@ const Renovar = () => {
     }
   };
   const triagemOk = controlado !== null && sintoma !== null && dose !== null && (!temAntidepressivo || (humor !== null && pensamentos !== null)) && !risco;
-  const podeAvancar = [sel.length > 0, triagemOk, !!inicio, !ocupado][passo];
-  const titulos = ["Quais remédios renovar?", "Perguntas de segurança", "Escolha o horário", "Confirmar e reservar"];
+  const podeAvancar = [sel.length > 0, triagemOk, !!inicio && !ocupado][passo];
+  const titulos = ["Quais remédios renovar?", "Perguntas de segurança", "Escolha o horário"];
 
   const confirmar = async () => {
     if (!inicio) return;
@@ -140,9 +152,9 @@ const Renovar = () => {
             <ArrowLeft className="h-4 w-4" /> Voltar
           </button>
         )}
-        <span className="text-xs font-semibold text-slate-400">Etapa {passo + 1} de 4</span>
+        <span className="text-xs font-semibold text-slate-400">Etapa {passo + 1} de 3</span>
       </div>
-      <Passos total={4} atual={passo} />
+      <Passos total={3} atual={passo} />
       <h1 className="mb-4 text-[1.6em] font-bold leading-tight tracking-tight text-slate-900">{titulos[passo]}</h1>
 
       <motion.div key={passo} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }} className="space-y-3">
@@ -176,15 +188,19 @@ const Renovar = () => {
                   <span>
                     <span className="block text-slate-900">{m.nome}</span>
                     <span className="block text-sm font-normal text-slate-500">
-                      {m.posologia} · {m.condicao}
+                      {[m.posologia, m.condicao].filter(Boolean).join(" · ")}
                     </span>
                   </span>
                 </Opcao>
               );
             })}
-            <Link to={r("/perfil")} className="block pt-1 text-sm font-medium text-emerald-700 underline">
-              Falta algum remédio? Adicione no Perfil.
-            </Link>
+            {ativos.length === 0 && <p className="text-[0.95em] text-slate-500">Escreva aqui os remédios que você usa todo dia. Dá para mudar depois.</p>}
+            <NovoRemedio pacienteId={p.id} destaque={ativos.length === 0} />
+            {ativos.length === 0 && (
+              <Link to={r("/nova-consulta")} className="block pt-1 text-sm font-medium text-emerald-700 underline">
+                Não usa remédio todo dia? Peça uma consulta nova.
+              </Link>
+            )}
           </>
         )}
 
@@ -251,7 +267,8 @@ const Renovar = () => {
           </Cartao>
         )}
 
-        {passo === 3 && inicio && (
+        {/* Resumo na mesma tela do horário: escolheu, confere e reserva. */}
+        {passo === 2 && inicio && (
           <>
             <Cartao>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Teleconsulta por vídeo</p>
@@ -287,10 +304,10 @@ const Renovar = () => {
         <Button
           className="h-14 w-full rounded-2xl text-base font-semibold shadow-lg shadow-emerald-600/20"
           disabled={!podeAvancar}
-          onClick={() => (passo < 3 ? setPasso(passo + 1) : void confirmar())}
+          onClick={() => (passo < 2 ? setPasso(passo + 1) : void confirmar())}
         >
           {ocupado && <Loader2 className="h-4 w-4 animate-spin" />}
-          {passo < 3 ? "Continuar" : "Reservar horário"}
+          {passo < 2 ? "Continuar" : inicio ? "Reservar horário" : "Escolha um horário acima"}
         </Button>
       </div>
     </div>

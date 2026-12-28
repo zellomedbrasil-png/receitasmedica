@@ -1,16 +1,13 @@
 import { useState } from "react";
-import { ArrowLeft, Loader2, Plus, Trash2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { acoes } from "../acoes";
 import { soDigitos } from "../dados";
 import { Logo, Marca, Opcao, Passos } from "../ui";
-import { linkLegal } from "../base";
+import { linkLegal, r } from "../base";
 import { avisarErro, mascaraTelefone } from "../util";
-
-type RemedioNovo = { chave: string; nome: string; posologia: string; condicao: string };
-
-const CONDICOES = ["Pressão alta", "Diabetes", "Colesterol", "Tireoide", "Outro"];
 
 const mascaraCpf = (v: string) =>
   soDigitos(v)
@@ -28,21 +25,14 @@ const Campo = ({ rotulo, children }: { rotulo: string; children: React.ReactNode
 
 /** Cadastro depois do primeiro código. O WhatsApp é obrigatório: é por ele que chegam o contato da equipe e o link da consulta. */
 const Cadastro = ({ email, whatsapp, voltar }: { email: string; whatsapp: string; voltar: () => void }) => {
+  const nav = useNavigate();
   const [passo, setPasso] = useState(0);
   const [d, setD] = useState({ nome: "", cpf: "", nascimento: "", email, whatsapp: whatsapp ? mascaraTelefone(whatsapp) : "", alergias: "" });
-  const [meds, setMeds] = useState<RemedioNovo[]>([]);
   const [ocupado, setOcupado] = useState(false);
-  const [novo, setNovo] = useState({ nome: "", posologia: "", condicao: "Pressão alta" });
   const [aceite, setAceite] = useState({ tele: false, lgpd: false });
 
   const dadosOk = d.nome.trim().split(/\s+/).length >= 2 && soDigitos(d.cpf).length === 11 && !!d.nascimento && soDigitos(d.whatsapp).length === 11;
   const input = "h-12 rounded-xl text-base";
-
-  const adicionar = () => {
-    if (!novo.nome.trim()) return;
-    setMeds([...meds, { chave: `m_${Date.now()}`, ...novo }]);
-    setNovo({ nome: "", posologia: "", condicao: novo.condicao });
-  };
 
   return (
     <div className="min-h-[calc(100dvh-24px)] bg-slate-50">
@@ -53,7 +43,7 @@ const Cadastro = ({ email, whatsapp, voltar }: { email: string; whatsapp: string
           </button>
           <Logo pequeno />
         </div>
-        <Passos total={3} atual={passo} />
+        <Passos total={2} atual={passo} />
 
         {passo === 0 && (
           <div className="space-y-4">
@@ -100,52 +90,6 @@ const Cadastro = ({ email, whatsapp, voltar }: { email: string; whatsapp: string
 
         {passo === 1 && (
           <div className="space-y-4">
-            <h1 className="text-[1.6em] font-bold leading-tight text-slate-900">Quais remédios você usa todo dia?</h1>
-            <p className="text-[0.95em] text-slate-500">Copie da caixa ou da receita antiga. Dá para mudar depois.</p>
-            {meds.map((m) => (
-              <div key={m.chave} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3">
-                <div className="flex-1">
-                  <p className="font-semibold text-slate-900">{m.nome}</p>
-                  <p className="text-sm text-slate-500">
-                    {m.posologia || "Como toma não informado"} · {m.condicao}
-                  </p>
-                </div>
-                <button
-                  aria-label={`Remover ${m.nome}`}
-                  className="rounded-lg p-2 text-slate-400 hover:text-red-500"
-                  onClick={() => setMeds(meds.filter((x) => x.chave !== m.chave))}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
-            ))}
-            <div className="space-y-3 rounded-2xl border border-dashed border-slate-300 bg-white p-4">
-              <Input className={input} placeholder="Nome e dose (ex.: Losartana 50 mg)" value={novo.nome} onChange={(e) => setNovo({ ...novo, nome: e.target.value })} />
-              <Input className={input} placeholder="Como toma (ex.: 1 de manhã)" value={novo.posologia} onChange={(e) => setNovo({ ...novo, posologia: e.target.value })} />
-              <div className="flex flex-wrap gap-2">
-                {CONDICOES.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setNovo({ ...novo, condicao: c })}
-                    className={`rounded-full px-3 py-1.5 text-sm font-medium ${novo.condicao === c ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600"}`}
-                  >
-                    {c}
-                  </button>
-                ))}
-              </div>
-              <Button variant="outline" className="h-12 w-full rounded-xl" onClick={adicionar} disabled={!novo.nome.trim()}>
-                <Plus className="h-4 w-4" /> Adicionar remédio
-              </Button>
-            </div>
-            <Button className="h-14 w-full rounded-2xl text-base font-semibold" disabled={meds.length === 0} onClick={() => setPasso(2)}>
-              Continuar
-            </Button>
-          </div>
-        )}
-
-        {passo === 2 && (
-          <div className="space-y-4">
             <h1 className="text-[1.6em] font-bold leading-tight text-slate-900">Antes de começar</h1>
             <div className="space-y-3 rounded-2xl bg-white p-4 text-[0.95em] leading-relaxed text-slate-600">
               <p>O atendimento é feito por teleconsulta com médico, conforme a Res. CFM 2.314/2022. A renovação é decidida pelo médico depois de avaliar você.</p>
@@ -187,8 +131,10 @@ const Cadastro = ({ email, whatsapp, voltar }: { email: string; whatsapp: string
                     email: d.email.trim(),
                     alergias: d.alergias.trim() || "Nenhuma informada",
                     whatsapp: soDigitos(d.whatsapp),
-                    medicamentos: meds.map(({ nome, posologia, condicao }) => ({ nome, posologia, condicao })),
+                    medicamentos: [],
                   });
+                  // Vai direto para o pedido: os remédios entram lá, numa tela só.
+                  nav(r("/renovar"));
                 } catch (err) {
                   avisarErro(err);
                 } finally {
