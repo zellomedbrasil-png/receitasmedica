@@ -21,10 +21,11 @@ Este repositório é só o código. Estratégia, marca, COPs e especificação d
 | `/fralda` | `src/pages/Fralda.tsx` | laudo de fralda (negócio Fralda-Geriatrica) |
 | `/funil` | `src/pages/Funil.tsx` | funil da fralda (negócio Fralda-Geriatrica) |
 | `/ebook` | `src/pages/Ebook.tsx` | venda do e-book; preço e link de compra em `src/lib/ebook.ts` |
+| `/pagamento` | `src/pages/Pagamento.tsx` | consulta avulsa, Pix e cartão (noindex); códigos em `src/lib/pagamento.ts` |
 | `/membros` | `src/pages/Membros.tsx` | noindex |
 | `/privacidade`, `/termos`, `/reembolso` | `src/pages/Legal.tsx` | texto do dono em `src/content/*.md`, palavra por palavra; ao mudar, atualizar a data da versão |
 
-`/pagamento`, `/v1` e `/v-b` saíram do ar em 22/12/2026 e redirecionam para `/` (`vercel.json`).
+`/v1` e `/v-b` saíram do ar em 22/12/2026 e redirecionam para `/` (`vercel.json`).
 
 `/fralda` e `/funil` estão com a venda suspensa desde 22/12/2026: o código e as rotas continuam aqui, mas o `vercel.json` redireciona para `/`. Para religar, apagar as duas linhas de `redirects` e devolver `/fralda` ao `public/sitemap.xml` e ao `public/llms.txt`. `/membros` continua no ar para quem já comprou.
 
