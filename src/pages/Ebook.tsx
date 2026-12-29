@@ -1,5 +1,5 @@
 import DadosEmpresa from "@/components/DadosEmpresa";
-import { FIM_LANCAMENTO, PRECO_DEPOIS, comprarEbook, emLancamento, entregaEbook, precoEbook } from "@/lib/ebook";
+import { PRECO_DEPOIS, comprarEbook, entregaEbook, fimDaOferta, precoEbook } from "@/lib/ebook";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ebookCover from "@/assets/capa-ebook.png";
 import ebookHeroVideo from "@/assets/ebook-hero.mp4";
@@ -96,23 +96,22 @@ function AnimatedNumber({
   );
 }
 
-/* ─── Contador até o fim real do lançamento (src/lib/ebook.ts) ──────────── */
-const segundosRestantes = () => Math.max(0, Math.floor((FIM_LANCAMENTO - Date.now()) / 1000));
-
-function CountdownTimer({ aoTerminar }: { aoTerminar: () => void }) {
-  const [rem, setRem] = useState(segundosRestantes);
+/* ─── Contador da oferta desta pessoa (src/lib/ebook.ts) ───────────────── */
+function CountdownTimer({ fim, aoTerminar }: { fim: number; aoTerminar: () => void }) {
+  const restantes = useCallback(() => Math.max(0, Math.ceil((fim - Date.now()) / 1000)), [fim]);
+  const [rem, setRem] = useState(restantes);
 
   useEffect(() => {
     const id = setInterval(() => {
-      setRem(segundosRestantes());
-      if (!emLancamento()) aoTerminar();
+      const r = restantes();
+      setRem(r);
+      if (r === 0) aoTerminar();
     }, 1000);
     return () => clearInterval(id);
-  }, [aoTerminar]);
+  }, [restantes, aoTerminar]);
 
   const pad = (n: number) => String(n).padStart(2, "0");
-  const dias = Math.floor(rem / 86400);
-  const h = Math.floor((rem % 86400) / 3600);
+  const h = Math.floor(rem / 3600);
   const m = Math.floor((rem % 3600) / 60);
   const s = rem % 60;
 
@@ -121,11 +120,11 @@ function CountdownTimer({ aoTerminar }: { aoTerminar: () => void }) {
       <div className="flex items-center gap-1.5">
         <Clock className="w-3.5 h-3.5 shrink-0" style={{ color: "hsl(var(--emerald))" }} />
         <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "hsl(var(--emerald))" }}>
-          Lançamento até 31/12/2026, às 23h59
+          Sua oferta termina em
         </p>
       </div>
       <div className="flex items-center gap-1.5 sm:gap-2">
-        {[{ l: "dias", v: pad(dias) }, { l: "horas", v: pad(h) }, { l: "min", v: pad(m) }, { l: "seg", v: pad(s) }].map((u, i) => (
+        {[{ l: "horas", v: pad(h) }, { l: "min", v: pad(m) }, { l: "seg", v: pad(s) }].map((u, i) => (
           <div key={u.l} className="flex items-center gap-2">
             {i > 0 && (
               <span className="text-xl font-bold pb-4" style={{ color: "rgba(255,255,255,0.2)" }}>:</span>
@@ -277,10 +276,11 @@ const perguntas = (resposta: string) => [
 /* ─── Page ──────────────────────────────────────────────────────────────── */
 import { useSeo } from "@/lib/seo";
 const Ebook = () => {
-  const [lancamento, setLancamento] = useState(() => emLancamento());
-  const encerrarLancamento = useCallback(() => setLancamento(false), []);
-  const preco = precoEbook(lancamento);
-  const entrega = entregaEbook(lancamento);
+  const [fim] = useState(() => fimDaOferta());
+  const [oferta, setOferta] = useState(() => Date.now() < fim);
+  const encerrarOferta = useCallback(() => setOferta(false), []);
+  const preco = precoEbook(oferta);
+  const entrega = entregaEbook(oferta);
   const faqs = perguntas(entrega.resposta);
   useSeo({
     title: `O Código da Farmácia | E-book por R$ ${preco}`,
@@ -299,7 +299,6 @@ const Ebook = () => {
         offers: {
           "@type": "Offer",
           price: preco.toFixed(2),
-          ...(lancamento ? { priceValidUntil: "2026-12-31" } : {}),
           priceCurrency: "BRL",
           availability: "https://schema.org/InStock",
           url: "https://receitas.site/ebook",
@@ -335,7 +334,7 @@ const Ebook = () => {
         <span style={{ color: "rgba(255,255,255,0.25)" }}>·</span>
         <span className="flex items-center gap-1 font-medium" style={{ color: "rgba(255, 200, 100, 0.80)" }}>
           <AlertTriangle className="w-3 h-3 shrink-0" />
-          {lancamento ? "Oferta de lançamento até 31/12" : "E-book em PDF"}
+          {oferta ? "Oferta de 24 horas" : "E-book em PDF"}
         </span>
       </div>
 
@@ -360,7 +359,7 @@ const Ebook = () => {
                 >
                   <Eye className="w-3.5 h-3.5" style={{ color: "hsl(var(--emerald))" }} />
                   <span className="text-xs font-medium tracking-tight" style={{ color: "rgba(255,255,255,0.6)" }}>
-                    Publicação oficial receitas.site{lancamento && " · Oferta de lançamento até 31/12"}
+                    Publicação oficial receitas.site{oferta && " · Oferta de 24 horas"}
                   </span>
                 </div>
               </SR>
@@ -768,7 +767,7 @@ const Ebook = () => {
                 <span className="relative inline-flex rounded-full h-2 w-2" style={{ background: "hsl(var(--emerald))" }} />
               </span>
               <span className="text-xs font-medium tracking-tight" style={{ color: "rgba(255,255,255,0.55)" }}>
-                {lancamento ? "Oferta de lançamento até 31/12" : "E-book em PDF"} · {entrega.curta}
+                {oferta ? "Oferta de 24 horas" : "E-book em PDF"} · {entrega.curta}
               </span>
             </div>
 
@@ -848,40 +847,40 @@ const Ebook = () => {
                       >
                         R$ {preco}
                       </span>
-                      {lancamento && (
+                      {oferta && (
                         <span className="text-lg font-light" style={{ color: "rgba(255,255,255,0.55)" }}>
-                          no lançamento
+                          por 24 horas
                         </span>
                       )}
                     </div>
-                    {lancamento && (
+                    {oferta && (
                     <div
                       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold mb-5"
                       style={{ background: "hsl(var(--emerald)/0.15)", color: "hsl(var(--emerald))" }}
                     >
-                      R$ {PRECO_DEPOIS} a partir de 01/01/2027
+                      R$ {PRECO_DEPOIS} depois
                     </div>
                     )}
 
-                    {lancamento && (
+                    {oferta && (
                     <div
                       className="flex items-start gap-2.5 rounded-2xl px-4 py-3 mb-6 text-left"
                       style={{ background: "rgba(220, 50, 50, 0.08)", border: "1px solid rgba(220, 50, 50, 0.25)" }}
                     >
                       <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "rgba(255, 90, 90, 0.90)" }} />
                       <p className="text-xs leading-relaxed" style={{ color: "rgba(255, 110, 110, 0.80)" }}>
-                        <strong style={{ color: "rgba(255, 130, 130, 1)", fontWeight: 600 }}>Oferta de lançamento até 31/12.</strong>{" "}
-                        A partir de 01/01/2027, o e-book passa a custar R$ {PRECO_DEPOIS}.
+                        <strong style={{ color: "rgba(255, 130, 130, 1)", fontWeight: 600 }}>O preço sobe para R$ {PRECO_DEPOIS} quando o tempo acabar.</strong>{" "}
+                        As 24 horas contam da sua primeira visita a esta página.
                       </p>
                     </div>
                     )}
 
-                    {lancamento && (
+                    {oferta && (
                     <div
                       className="pt-6 mt-2"
                       style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}
                     >
-                      <CountdownTimer aoTerminar={encerrarLancamento} />
+                      <CountdownTimer fim={fim} aoTerminar={encerrarOferta} />
                     </div>
                     )}
                   </div>
@@ -891,7 +890,7 @@ const Ebook = () => {
               {/* CTA button */}
               <SR delay={0.20}>
                 <a
-                  href={comprarEbook(lancamento)}
+                  href={comprarEbook(oferta)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-3 w-full rounded-2xl py-5 text-lg font-bold transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl active:scale-[0.98]"
