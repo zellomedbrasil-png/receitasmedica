@@ -37,7 +37,7 @@ export const precoEbook = (oferta: boolean) => (oferta ? PRECO_OFERTA : PRECO_DE
  * Links de pagamento da Cakto, um por preço, porque cada oferta tem o seu valor.
  * Enquanto estiver vazio, a compra daquele preço segue pelo WhatsApp.
  */
-export const CHECKOUT = { oferta: "", depois: "" };
+export const CHECKOUT = { oferta: "https://pay.cakto.com.br/daitrcn_1575236", depois: "" };
 
 export const linkCheckout = (oferta: boolean) => (oferta ? CHECKOUT.oferta : CHECKOUT.depois);
 

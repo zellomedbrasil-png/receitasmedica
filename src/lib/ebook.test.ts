@@ -4,9 +4,10 @@ import { CHECKOUT, DURACAO_OFERTA, comprarEbook, entregaEbook, fimDaOferta, prec
 const T0 = 1_800_000_000_000;
 
 beforeEach(() => localStorage.clear());
+const LINKS = { ...CHECKOUT };
 afterEach(() => {
   vi.restoreAllMocks();
-  Object.assign(CHECKOUT, { oferta: "", depois: "" });
+  Object.assign(CHECKOUT, LINKS);
 });
 
 describe("oferta de 24 horas do e-book", () => {
@@ -34,12 +35,16 @@ describe("oferta de 24 horas do e-book", () => {
 });
 
 describe("compra do e-book", () => {
+  it("leva a oferta de R$ 49 para a Cakto", () => {
+    expect(comprarEbook(true)).toBe("https://pay.cakto.com.br/daitrcn_1575236");
+  });
   it("usa o WhatsApp enquanto não há link de pagamento", () => {
+    Object.assign(CHECKOUT, { oferta: "", depois: "" });
     expect(comprarEbook(true)).toContain("wa.me");
     expect(entregaEbook(true).curta).toContain("WhatsApp");
   });
   it("usa o link do preço vigente e não mistura os dois", () => {
-    CHECKOUT.oferta = "https://pagamento.test/49";
+    Object.assign(CHECKOUT, { oferta: "https://pagamento.test/49", depois: "" });
     expect(comprarEbook(true)).toBe("https://pagamento.test/49");
     expect(entregaEbook(true).curta).not.toContain("WhatsApp");
     expect(comprarEbook(false)).toContain("wa.me");
