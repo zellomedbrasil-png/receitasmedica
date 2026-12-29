@@ -869,8 +869,8 @@ const Ebook = () => {
                     >
                       <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "rgba(255, 90, 90, 0.90)" }} />
                       <p className="text-xs leading-relaxed" style={{ color: "rgba(255, 110, 110, 0.80)" }}>
-                        <strong style={{ color: "rgba(255, 130, 130, 1)", fontWeight: 600 }}>O preço sobe para R$ {PRECO_DEPOIS} quando o tempo acabar.</strong>{" "}
-                        As 24 horas contam da sua primeira visita a esta página.
+                        <strong style={{ color: "rgba(255, 130, 130, 1)", fontWeight: 600 }}>Não sei até quando este material ficará disponível.</strong>{" "}
+                        O preço vai subir para R$ {PRECO_DEPOIS}.
                       </p>
                     </div>
                     )}
