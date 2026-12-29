@@ -1,9 +1,12 @@
 import DadosEmpresa from "@/components/DadosEmpresa";
-import { FIM_LANCAMENTO, PRECO_DEPOIS, comprarEbook, emLancamento, precoEbook } from "@/lib/ebook";
+import { PRECO_DEPOIS, comprarEbook, entregaEbook, fimDaOferta, precoEbook } from "@/lib/ebook";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ebookCover from "@/assets/capa-ebook.png";
 import ebookHeroVideo from "@/assets/ebook-hero.mp4";
 import ebookCover3D from "@/assets/capa-ebook-3d.png";
+import paginaSumario from "@/assets/ebook-pagina-sumario.webp";
+import paginaComparacao from "@/assets/ebook-pagina-comparacao.webp";
+import paginaFicha from "@/assets/ebook-pagina-ficha.webp";
 import { motion } from "framer-motion";
 import {
   Eye,
@@ -93,23 +96,22 @@ function AnimatedNumber({
   );
 }
 
-/* ─── Contador até o fim real do lançamento (src/lib/ebook.ts) ──────────── */
-const segundosRestantes = () => Math.max(0, Math.floor((FIM_LANCAMENTO - Date.now()) / 1000));
-
-function CountdownTimer({ aoTerminar }: { aoTerminar: () => void }) {
-  const [rem, setRem] = useState(segundosRestantes);
+/* ─── Contador da oferta desta pessoa (src/lib/ebook.ts) ───────────────── */
+function CountdownTimer({ fim, aoTerminar }: { fim: number; aoTerminar: () => void }) {
+  const restantes = useCallback(() => Math.max(0, Math.ceil((fim - Date.now()) / 1000)), [fim]);
+  const [rem, setRem] = useState(restantes);
 
   useEffect(() => {
     const id = setInterval(() => {
-      setRem(segundosRestantes());
-      if (!emLancamento()) aoTerminar();
+      const r = restantes();
+      setRem(r);
+      if (r === 0) aoTerminar();
     }, 1000);
     return () => clearInterval(id);
-  }, [aoTerminar]);
+  }, [restantes, aoTerminar]);
 
   const pad = (n: number) => String(n).padStart(2, "0");
-  const dias = Math.floor(rem / 86400);
-  const h = Math.floor((rem % 86400) / 3600);
+  const h = Math.floor(rem / 3600);
   const m = Math.floor((rem % 3600) / 60);
   const s = rem % 60;
 
@@ -118,11 +120,11 @@ function CountdownTimer({ aoTerminar }: { aoTerminar: () => void }) {
       <div className="flex items-center gap-1.5">
         <Clock className="w-3.5 h-3.5 shrink-0" style={{ color: "hsl(var(--emerald))" }} />
         <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "hsl(var(--emerald))" }}>
-          Lançamento até 31/12/2026, às 23h59
+          Sua oferta termina em
         </p>
       </div>
       <div className="flex items-center gap-1.5 sm:gap-2">
-        {[{ l: "dias", v: pad(dias) }, { l: "horas", v: pad(h) }, { l: "min", v: pad(m) }, { l: "seg", v: pad(s) }].map((u, i) => (
+        {[{ l: "horas", v: pad(h) }, { l: "min", v: pad(m) }, { l: "seg", v: pad(s) }].map((u, i) => (
           <div key={u.l} className="flex items-center gap-2">
             {i > 0 && (
               <span className="text-xl font-bold pb-4" style={{ color: "rgba(255,255,255,0.2)" }}>:</span>
@@ -153,7 +155,7 @@ const painPoints = [
     Icon: DollarSign,
     num: "01",
     title: "O mesmo remédio tem até 3 preços diferentes no balcão",
-    desc: "Genérico, Similar ou Referência — e ninguém te explica qual escolher. Pela regra da Anvisa, o genérico deve custar no mínimo 35% menos que o de referência.",
+    desc: "Genérico, Similar ou Referência — e ninguém te explica qual escolher. O guia mostra quais trocas a Anvisa permite e como comparar o preço final.",
     dark: false,
   },
   {
@@ -172,43 +174,82 @@ const painPoints = [
   },
 ];
 
+/** Capítulos conforme o PDF vendido (edição de 2026, 27 páginas). */
 const chapters = [
   {
-    Icon: MapPin,
-    title: "O mapa completo das PBMs",
-    desc: "Programas de Benefícios em Medicamentos: quem oferece, como acessar e quais cláusulas estão escondidas nos contratos — reveladas pela equipe do receitas.site.",
-    highlight: true,
+    Icon: FileText,
+    etiqueta: "Capítulo 1",
+    title: "Entenda a receita",
+    desc: "Os quatro pontos para conferir na caixa, quando dá para levar outra marca e por que dois remédios com o mesmo número podem ser diferentes.",
+    highlight: false,
   },
   {
-    Icon: Search,
-    title: "Desconto real vs. ilusão de desconto",
-    desc: "Como identificar na hora se o 'desconto' oferecido é genuíno ou uma estratégia de marketing da farmácia para aumentar o ticket médio.",
+    Icon: MapPin,
+    etiqueta: "Capítulo 2",
+    title: "Como pedir pelo SUS",
+    desc: "Onde procurar, a pasta de documentos do alto custo (CEAF) e o que fazer enquanto o pedido é analisado.",
     highlight: false,
   },
   {
     Icon: CheckCircle2,
-    title: "Benefícios esquecidos do SUS",
-    desc: "Lista atualizada de medicamentos com cobertura federal gratuita e o passo a passo para ativá-la — sem burocracia, sem fila.",
-    highlight: false,
+    etiqueta: "Capítulo 3",
+    title: "Farmácia Popular",
+    desc: "O que o programa cobre de graça, o que levar para a retirada e o que responder se a farmácia disser não.",
+    highlight: true,
   },
   {
     Icon: TrendingDown,
-    title: "O checklist anti-preço-cheio",
-    desc: "Um protocolo prático desenvolvido com o receitas.site para você levar na farmácia e nunca mais pagar acima do necessário.",
+    etiqueta: "Capítulo 4",
+    title: "Descontos de laboratório",
+    desc: "Como usar os programas de benefício (PBMs) e por que um desconto de 40% pode sair mais caro que o preço sem cadastro.",
+    highlight: false,
+  },
+  {
+    Icon: Search,
+    etiqueta: "Capítulo 5",
+    title: "Compare o preço final",
+    desc: "A conta certa entre caixas, frete e transporte, e como consultar o preço máximo que a farmácia pode cobrar.",
+    highlight: false,
+  },
+  {
+    Icon: ShieldCheck,
+    etiqueta: "Capítulo 6",
+    title: "Compra e uso seguro",
+    desc: "Três verificações antes de comprar pela internet, como guardar o remédio e como agir se algo parecer errado.",
+    highlight: false,
+  },
+  {
+    Icon: Stethoscope,
+    etiqueta: "Capítulo 7",
+    title: "Seu plano de ação",
+    desc: "O checklist para usar antes de pagar e 7 perguntas para levar à consulta.",
+    highlight: false,
+  },
+  {
+    Icon: BookOpen,
+    etiqueta: "Extras",
+    title: "Fichas e fontes oficiais",
+    desc: "Duas fichas preenchíveis, de cotação e de próxima retirada, e links diretos para os canais oficiais.",
     highlight: false,
   },
 ];
 
-const faqs = [
+const paginas = [
+  { src: paginaSumario, legenda: "Sumário com links", alt: "Página do sumário do e-book, com os sete capítulos" },
+  { src: paginaComparacao, legenda: "Exemplo de comparação", alt: "Página do e-book que compara o preço de 60 comprimidos em duas lojas" },
+  { src: paginaFicha, legenda: "Ficha preenchível", alt: "Página do e-book com a ficha de cotação para preencher" },
+];
+
+const perguntas = (resposta: string) => [
   {
     category: "Sobre o conteúdo",
     q: "O conteúdo é baseado em fontes oficiais?",
-    a: "Sim. Tudo que está no guia é extraído de portarias do Ministério da Saúde, regulamentos da Anvisa e dos próprios sites dos laboratórios. Não há nada especulativo — são caminhos que existem, são públicos, mas que ninguém te ensina a usar.",
+    a: "Sim. O guia termina com links para canais oficiais, como Ministério da Saúde, Anvisa, CMED e Conitec. São caminhos que existem, são públicos, mas que ninguém te ensina a usar. Listas e regras mudam, por isso cada link leva você à fonte.",
   },
   {
     category: "Sobre o conteúdo",
     q: "Serve para qualquer tipo de medicamento?",
-    a: "O guia cobre desde medicamentos de uso contínuo (hipertensão, diabetes, colesterol) até os de alto custo fora da lista do SUS — incluindo programas de PBMs de laboratórios como Roche, Novo Nordisk e AstraZeneca. Se você paga algo na farmácia, há algo para você aqui.",
+    a: "Serve para quem compra ou retira remédios com receita. O guia explica a Farmácia Popular, o pedido de medicamentos de alto custo pelo SUS e os programas de desconto dos laboratórios. A cobertura depende do remédio, da receita e dos critérios de cada programa.",
   },
   {
     category: "Sobre o conteúdo",
@@ -218,7 +259,7 @@ const faqs = [
   {
     category: "Compra e acesso",
     q: "Como recebo o e-book depois que comprar?",
-    a: "O e-book é enviado pelo WhatsApp após a confirmação do pagamento, via Pix ou cartão. Formato PDF, compatível com celular, tablet e computador.",
+    a: `${resposta} Formato PDF, compatível com celular, tablet e computador.`,
   },
   {
     category: "Compra e acesso",
@@ -235,9 +276,12 @@ const faqs = [
 /* ─── Page ──────────────────────────────────────────────────────────────── */
 import { useSeo } from "@/lib/seo";
 const Ebook = () => {
-  const [lancamento, setLancamento] = useState(() => emLancamento());
-  const encerrarLancamento = useCallback(() => setLancamento(false), []);
-  const preco = precoEbook(lancamento);
+  const [fim] = useState(() => fimDaOferta());
+  const [oferta, setOferta] = useState(() => Date.now() < fim);
+  const encerrarOferta = useCallback(() => setOferta(false), []);
+  const preco = precoEbook(oferta);
+  const entrega = entregaEbook(oferta);
+  const faqs = perguntas(entrega.resposta);
   useSeo({
     title: `O Código da Farmácia | E-book por R$ ${preco}`,
     description:
@@ -255,7 +299,6 @@ const Ebook = () => {
         offers: {
           "@type": "Offer",
           price: preco.toFixed(2),
-          ...(lancamento ? { priceValidUntil: "2026-12-31" } : {}),
           priceCurrency: "BRL",
           availability: "https://schema.org/InStock",
           url: "https://receitas.site/ebook",
@@ -291,7 +334,7 @@ const Ebook = () => {
         <span style={{ color: "rgba(255,255,255,0.25)" }}>·</span>
         <span className="flex items-center gap-1 font-medium" style={{ color: "rgba(255, 200, 100, 0.80)" }}>
           <AlertTriangle className="w-3 h-3 shrink-0" />
-          {lancamento ? "Oferta de lançamento até 31/12" : "E-book em PDF"}
+          {oferta ? "Oferta de 24 horas" : "E-book em PDF"}
         </span>
       </div>
 
@@ -316,7 +359,7 @@ const Ebook = () => {
                 >
                   <Eye className="w-3.5 h-3.5" style={{ color: "hsl(var(--emerald))" }} />
                   <span className="text-xs font-medium tracking-tight" style={{ color: "rgba(255,255,255,0.6)" }}>
-                    Publicação oficial receitas.site{lancamento && " · Oferta de lançamento até 31/12"}
+                    Publicação oficial receitas.site{oferta && " · Oferta de 24 horas"}
                   </span>
                 </div>
               </SR>
@@ -360,7 +403,7 @@ const Ebook = () => {
                   <ArrowRight className="w-4 h-4 shrink-0" />
                 </a>
                 <p className="text-xs" style={{ color: "rgba(255,255,255,0.35)" }}>
-                  ✔ Enviado pelo WhatsApp após o pagamento &nbsp;·&nbsp; ✔ Garantia de 7 dias
+                  ✔ {entrega.curta} &nbsp;·&nbsp; ✔ Garantia de 7 dias
                 </p>
               </SR>
 
@@ -507,7 +550,7 @@ const Ebook = () => {
 
           <div className="grid md:grid-cols-2 gap-5">
             {chapters.map((c, i) => (
-              <SR key={c.title} delay={i * 0.09}>
+              <SR key={c.title} delay={(i % 2) * 0.09}>
                 <div
                   className="rounded-3xl p-8 relative overflow-hidden h-full transition-all duration-300 hover:-translate-y-1"
                   style={
@@ -532,6 +575,7 @@ const Ebook = () => {
                         : <CheckCircle2 className="w-5 h-5" style={{ color: "hsl(var(--emerald))" }} />
                       }
                     </div>
+                    <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: "hsl(var(--emerald))" }}>{c.etiqueta}</p>
                     <h3 className="text-lg font-semibold mb-2 tracking-tight" style={{ color: "white" }}>{c.title}</h3>
                     <p className="text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.45)" }}>{c.desc}</p>
                   </div>
@@ -544,6 +588,30 @@ const Ebook = () => {
               </SR>
             ))}
           </div>
+
+          {/* Amostra do produto: três páginas do PDF */}
+          <SR className="mt-16">
+            <h3 className="text-xl md:text-2xl font-bold tracking-tight mb-2" style={{ color: "white" }}>Veja por dentro</h3>
+            <p className="mb-8" style={{ color: "rgba(255,255,255,0.45)", fontWeight: 300 }}>
+              PDF de 27 páginas, com 7 capítulos, 2 fichas preenchíveis e links oficiais.
+            </p>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
+              {paginas.map((p, i) => (
+                <figure key={p.legenda} className={i === 0 ? "col-span-2 md:col-span-1 mx-auto w-1/2 md:w-full" : ""}>
+                  <img
+                    src={p.src}
+                    alt={p.alt}
+                    width={600}
+                    height={960}
+                    loading="lazy"
+                    className="w-full h-auto rounded-2xl transition-transform duration-300 hover:-translate-y-1"
+                    style={{ border: "1px solid rgba(255,255,255,0.10)", boxShadow: "0 24px 60px rgba(0,0,0,0.5)" }}
+                  />
+                  <figcaption className="mt-3 text-center text-xs" style={{ color: "rgba(255,255,255,0.55)" }}>{p.legenda}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </SR>
         </div>
       </section>
 
@@ -699,7 +767,7 @@ const Ebook = () => {
                 <span className="relative inline-flex rounded-full h-2 w-2" style={{ background: "hsl(var(--emerald))" }} />
               </span>
               <span className="text-xs font-medium tracking-tight" style={{ color: "rgba(255,255,255,0.55)" }}>
-                {lancamento ? "Oferta de lançamento até 31/12" : "E-book em PDF"} · Enviado pelo WhatsApp após o pagamento
+                {oferta ? "Oferta de 24 horas" : "E-book em PDF"} · {entrega.curta}
               </span>
             </div>
 
@@ -713,7 +781,7 @@ const Ebook = () => {
               </span>
             </h2>
             <p className="text-lg leading-relaxed font-light max-w-2xl mx-auto" style={{ color: "rgba(255,255,255,0.45)" }}>
-              O genérico deve custar no mínimo 35% menos que o remédio de referência, segundo a Anvisa.{" "}
+              Um desconto de 40% pode sair mais caro que o preço sem cadastro.{" "}
               <strong style={{ color: "white", fontWeight: 500 }}>Aprenda a conferir isso no balcão.</strong>
             </p>
           </SR>
@@ -779,40 +847,40 @@ const Ebook = () => {
                       >
                         R$ {preco}
                       </span>
-                      {lancamento && (
+                      {oferta && (
                         <span className="text-lg font-light" style={{ color: "rgba(255,255,255,0.55)" }}>
-                          no lançamento
+                          por 24 horas
                         </span>
                       )}
                     </div>
-                    {lancamento && (
+                    {oferta && (
                     <div
                       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold mb-5"
                       style={{ background: "hsl(var(--emerald)/0.15)", color: "hsl(var(--emerald))" }}
                     >
-                      R$ {PRECO_DEPOIS} a partir de 01/01/2027
+                      R$ {PRECO_DEPOIS} depois
                     </div>
                     )}
 
-                    {lancamento && (
+                    {oferta && (
                     <div
                       className="flex items-start gap-2.5 rounded-2xl px-4 py-3 mb-6 text-left"
                       style={{ background: "rgba(220, 50, 50, 0.08)", border: "1px solid rgba(220, 50, 50, 0.25)" }}
                     >
                       <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "rgba(255, 90, 90, 0.90)" }} />
                       <p className="text-xs leading-relaxed" style={{ color: "rgba(255, 110, 110, 0.80)" }}>
-                        <strong style={{ color: "rgba(255, 130, 130, 1)", fontWeight: 600 }}>Oferta de lançamento até 31/12.</strong>{" "}
-                        A partir de 01/01/2027, o e-book passa a custar R$ {PRECO_DEPOIS}.
+                        <strong style={{ color: "rgba(255, 130, 130, 1)", fontWeight: 600 }}>Não sei até quando este material ficará disponível.</strong>{" "}
+                        O preço vai subir para R$ {PRECO_DEPOIS}.
                       </p>
                     </div>
                     )}
 
-                    {lancamento && (
+                    {oferta && (
                     <div
                       className="pt-6 mt-2"
                       style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}
                     >
-                      <CountdownTimer aoTerminar={encerrarLancamento} />
+                      <CountdownTimer fim={fim} aoTerminar={encerrarOferta} />
                     </div>
                     )}
                   </div>
@@ -822,7 +890,7 @@ const Ebook = () => {
               {/* CTA button */}
               <SR delay={0.20}>
                 <a
-                  href={comprarEbook(lancamento)}
+                  href={comprarEbook(oferta)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-3 w-full rounded-2xl py-5 text-lg font-bold transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl active:scale-[0.98]"
