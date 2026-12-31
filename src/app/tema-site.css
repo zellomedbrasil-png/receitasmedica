@@ -3,8 +3,8 @@
  * fundo grafite #0F1115, cartões translúcidos com borda fina, verde esmeralda
  * hsl(160 84% 39%) e botões verdes com texto escuro.
  *
- * Vale só quando a classe `tema-site` está no <html> (posta pelo PacienteApp),
- * então o site e o painel da equipe não mudam. As cores das telas continuam
+ * Vale só quando a classe `tema-site` está no <html> (posta pelo PacienteApp
+ * e pelo EquipeApp), então o site não muda. As cores das telas continuam
  * escritas com as classes do Tailwind; aqui elas ganham a versão escura.
  */
 .tema-site {

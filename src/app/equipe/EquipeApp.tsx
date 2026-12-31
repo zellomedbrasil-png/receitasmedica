@@ -1,9 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   AlertTriangle,
+  ArrowLeft,
   CalendarClock,
   Check,
+  ChevronRight,
+  CircleUserRound,
   Clock,
   FileCheck2,
   LayoutDashboard,
@@ -20,6 +24,14 @@ import {
   Newspaper,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useSeo } from "@/lib/seo";
@@ -56,13 +68,19 @@ import {
   useEstado,
 } from "../dados";
 import { acoes } from "../acoes";
-import { ROTULO_NOTIFICACAO, ehAntidepressivo, exigeNotificacao } from "../regras";
+import {
+  ROTULO_NOTIFICACAO,
+  ehAntidepressivo,
+  exigeNotificacao,
+} from "../regras";
 import { r } from "../base";
-import { AvisoDemo, Cartao, Logo, Selo } from "../ui";
+import { AvisoDemo, Cartao, Logo, Selo, Sobretitulo } from "../ui";
 import { avisarErro, prazoTexto } from "../util";
 import { usePublicacoes } from "../comunidade/publicacoes";
 import PainelComunidade from "./PainelComunidade";
 import { BotaoPdf } from "../paciente/Receitas";
+import "../tema-site.css";
+import "./equipe.css";
 
 type Aba = "hoje" | "agenda" | "pacientes" | "mensagens" | "comunidade";
 
@@ -105,6 +123,109 @@ const useAcao = () => {
   return { ocupado, executar };
 };
 
+/* ─── Peças do painel ─── */
+const Cabecalho = ({
+  sobre,
+  sub,
+  className,
+  children,
+}: {
+  sobre?: ReactNode;
+  sub?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) => (
+  <div className={cn("mb-6", className)}>
+    {sobre && <Sobretitulo className="mb-1.5">{sobre}</Sobretitulo>}
+    <h1 className="titulo text-2xl text-slate-900 md:text-[1.75rem]">
+      {children}
+    </h1>
+    {sub && <p className="mt-2 text-sm text-slate-500">{sub}</p>}
+  </div>
+);
+
+const Secao = ({
+  id,
+  titulo,
+  total,
+  dica,
+  children,
+}: {
+  id?: string;
+  titulo: ReactNode;
+  total?: number;
+  dica?: ReactNode;
+  children: ReactNode;
+}) => (
+  <section id={id} className="scroll-mt-20">
+    <h2 className="mb-3 flex items-center gap-2 font-semibold tracking-tight text-slate-900">
+      <span className="first-letter:uppercase">{titulo}</span>
+      {!!total && (
+        <span className="rounded-full bg-white/[0.07] px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-500">
+          {total}
+        </span>
+      )}
+    </h2>
+    {dica && <p className="-mt-1 mb-3 text-sm text-slate-500">{dica}</p>}
+    {children}
+  </section>
+);
+
+const Painel = ({ children }: { children: ReactNode }) => (
+  <div className="overflow-hidden rounded-[22px] border border-slate-200 bg-white">
+    {children}
+  </div>
+);
+
+const Iniciais = ({ nome }: { nome: string }) => {
+  const partes = nome.trim().split(/\s+/);
+  return (
+    <span
+      aria-hidden="true"
+      className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-xs font-semibold text-emerald-700"
+    >
+      {partes[0]?.[0]}
+      {partes.length > 1 && partes[partes.length - 1][0]}
+    </span>
+  );
+};
+
+/** Escolha entre opções, em uma cápsula só. */
+const Alternar = <T extends string>({
+  valor,
+  opcoes,
+  mudar,
+  rotulo,
+}: {
+  valor: T | null;
+  opcoes: readonly (readonly [T, string])[];
+  mudar: (v: T) => void;
+  rotulo: string;
+}) => (
+  <div
+    role="group"
+    aria-label={rotulo}
+    className="flex gap-1 rounded-2xl border border-white/10 bg-white/[0.03] p-1"
+  >
+    {opcoes.map(([v, nome]) => (
+      <button
+        key={v}
+        type="button"
+        aria-pressed={valor === v}
+        onClick={() => mudar(v)}
+        className={cn(
+          "min-h-[44px] flex-1 rounded-xl px-3 text-sm font-semibold transition-colors",
+          valor === v
+            ? "bg-emerald-600 text-white"
+            : "text-slate-500 hover:text-slate-900",
+        )}
+      >
+        {nome}
+      </button>
+    ))}
+  </div>
+);
+
 /* ─── Marcar pago ─── */
 const MarcarPago = ({
   pedido,
@@ -119,7 +240,7 @@ const MarcarPago = ({
     <div className="flex items-center gap-2">
       <select
         aria-label="Forma de pagamento"
-        className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-sm"
+        className="h-9 min-w-0 flex-1 rounded-lg border border-white/15 bg-[#16191f] px-2 text-sm text-slate-900 md:flex-none"
         value={metodo}
         onChange={(ev) => setMetodo(ev.target.value as MetodoPagamento)}
       >
@@ -131,6 +252,7 @@ const MarcarPago = ({
       </select>
       <Button
         size="sm"
+        className="flex-1 md:flex-none"
         disabled={ocupado}
         onClick={() =>
           executar(() => acoes.confirmarPagamento(pedido.id, metodo))
@@ -168,7 +290,12 @@ const VerComprovante = ({ pedido }: { pedido: Pedido }) => {
   };
   return (
     <Button size="sm" variant="outline" onClick={abrir} disabled={abrindo}>
-      {abrindo ? <Loader2 className="h-4 w-4 animate-spin" /> : <Receipt className="h-4 w-4" />} Ver comprovante
+      {abrindo ? (
+        <Loader2 className="h-4 w-4 animate-spin" />
+      ) : (
+        <Receipt className="h-4 w-4" />
+      )}{" "}
+      Ver comprovante
     </Button>
   );
 };
@@ -236,8 +363,8 @@ const TriagemCartao = ({
     ),
     azul && (
       <Alerta key="azul" cor="amarelo">
-        Marcou que usa remédio de receita azul ou amarela (exige Notificação
-        de Receita).
+        Marcou que usa remédio de receita azul ou amarela (exige Notificação de
+        Receita).
       </Alerta>
     ),
     tri.mudouDose && (
@@ -293,7 +420,10 @@ const TriagemCartao = ({
             {meds.map((m) => {
               const b = exigeNotificacao(m.nome);
               return (
-                <li key={m.id} className={cn(b && "font-medium text-amber-800")}>
+                <li
+                  key={m.id}
+                  className={cn(b && "font-medium text-amber-800")}
+                >
                   {m.nome}: {m.posologia} ({m.condicao})
                   {b && ` · exige ${ROTULO_NOTIFICACAO[b]}`}
                   {!b && ehAntidepressivo(m.nome) && " · antidepressivo"}
@@ -333,6 +463,25 @@ const Atendimento = ({
   const [pdf, setPdf] = useState<File | null>(null);
   const [motivo, setMotivo] = useState("");
   const { ocupado, executar } = useAcao();
+  const painel = useRef<HTMLElement>(null);
+
+  // Fecha com Esc e trava a rolagem do fundo enquanto o atendimento está aberto.
+  const fecharRef = useRef(fechar);
+  fecharRef.current = fechar;
+  useEffect(() => {
+    const antes = document.activeElement as HTMLElement | null;
+    const rolagem = document.body.style.overflow;
+    const tecla = (ev: KeyboardEvent) =>
+      ev.key === "Escape" && fecharRef.current();
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", tecla);
+    painel.current?.focus();
+    return () => {
+      document.body.style.overflow = rolagem;
+      document.removeEventListener("keydown", tecla);
+      antes?.focus?.();
+    };
+  }, []);
   if (!pedido || !p) return null;
 
   const meds = p.medicamentos.filter((m) =>
@@ -347,41 +496,64 @@ const Atendimento = ({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex justify-end bg-slate-900/40 backdrop-blur-[2px]"
+      className="fixed inset-0 z-40 flex justify-end bg-black/60 backdrop-blur-[2px]"
       onClick={fechar}
     >
       <aside
-        className="h-full w-full max-w-2xl overflow-y-auto bg-slate-50 p-6 shadow-2xl"
+        ref={painel}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Atendimento de ${p.nome}`}
+        tabIndex={-1}
+        className="h-full w-full overflow-y-auto overscroll-contain bg-slate-50 shadow-2xl outline-none md:max-w-2xl md:border-l md:border-white/10"
         onClick={(ev) => ev.stopPropagation()}
       >
-        <div className="mb-5 flex items-start justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-              {ROTULO_TIPO[pedido.tipo]} · {dataHora(consulta.inicio)} · avulsa
+        <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-white/[0.07] bg-slate-50/85 px-4 py-2 backdrop-blur-xl md:px-6 md:py-3">
+          <div className="min-w-0 flex-1">
+            <h2 className="titulo truncate text-lg text-slate-900 md:text-2xl">
+              {p.nome}
+            </h2>
+            <p className="truncate text-xs text-slate-500">
+              {ROTULO_TIPO[pedido.tipo]} · {dataHora(consulta.inicio)}
             </p>
-            <h2 className="text-2xl font-bold text-slate-900">{p.nome}</h2>
-            <p className="text-sm text-slate-500">
-              {medico && anos !== null && `${anos} anos · CPF ${p.cpf} · `}
-              {telefone(p.whatsapp)}
-              {p.email && ` · ${p.email}`}
-            </p>
-            {medico && (
-              <p className="mt-1 text-sm">
-                <span className="text-slate-500">Alergias:</span>{" "}
-                <strong className="text-slate-800">{p.alergias}</strong>
-              </p>
-            )}
           </div>
           <button
             onClick={fechar}
             aria-label="Fechar"
-            className="rounded-lg p-1.5 hover:bg-slate-200"
+            className="-mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-slate-500 hover:bg-white/[0.06]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-4 p-4 pb-[calc(2rem+env(safe-area-inset-bottom))] md:p-6">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 px-1 text-sm">
+            {(
+              [
+                medico && anos !== null && ["Idade", `${anos} anos`],
+                medico && ["CPF", p.cpf],
+                ["WhatsApp", telefone(p.whatsapp)],
+                p.email && ["E-mail", p.email],
+              ].filter(Boolean) as [string, string][]
+            ).map(([t, v]) => (
+              <div
+                key={t}
+                className={cn("min-w-0", t === "E-mail" && "col-span-2")}
+              >
+                <dt className="text-xs text-slate-400">{t}</dt>
+                <dd className="break-words font-medium text-slate-800">{v}</dd>
+              </div>
+            ))}
+            {medico && (
+              <div className="col-span-2">
+                <dt className="text-xs text-slate-400">Alergias</dt>
+                <dd className="font-semibold text-slate-900">
+                  {p.alergias || "—"}
+                </dd>
+              </div>
+            )}
+          </dl>
+
           <Cartao>
             <div className="flex flex-wrap items-center gap-2">
               <Selo cor={COR_PEDIDO[pedido.status]}>
@@ -415,7 +587,7 @@ const Atendimento = ({
                 </div>
               </div>
             )}
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <Button asChild size="sm" variant="outline">
                 <a
                   href={linkWhatsappPaciente(
@@ -463,29 +635,18 @@ const Atendimento = ({
 
           {medico && pedido.status === "agendado" && (
             <Cartao>
-              <div className="mb-4 flex gap-2">
-                <button
-                  onClick={() => setModo("enviada")}
-                  className={cn(
-                    "rounded-xl px-4 py-2 text-sm font-semibold",
-                    modo === "enviada"
-                      ? "bg-emerald-600 text-white"
-                      : "bg-slate-100 text-slate-600",
-                  )}
-                >
-                  Receita enviada
-                </button>
-                <button
-                  onClick={() => setModo("nao")}
-                  className={cn(
-                    "rounded-xl px-4 py-2 text-sm font-semibold",
-                    modo === "nao"
-                      ? "bg-slate-800 text-white"
-                      : "bg-slate-100 text-slate-600",
-                  )}
-                >
-                  Não renovada
-                </button>
+              <div className="mb-4">
+                <Alternar<"enviada" | "nao">
+                  rotulo="Resultado da consulta"
+                  valor={modo}
+                  mudar={setModo}
+                  opcoes={
+                    [
+                      ["enviada", "Receita enviada"],
+                      ["nao", "Não renovada"],
+                    ] as const
+                  }
+                />
               </div>
               <label className="mb-3 flex items-center gap-2 text-sm text-slate-600">
                 Data
@@ -507,24 +668,14 @@ const Atendimento = ({
                     <p className="mb-1.5 text-sm font-semibold text-slate-700">
                       Onde a receita foi emitida?
                     </p>
-                    <div className="flex gap-2">
-                      {(["memed", "mevo"] as Plataforma[]).map((pl) => (
-                        <button
-                          key={pl}
-                          type="button"
-                          aria-pressed={plataforma === pl}
-                          onClick={() => setPlataforma(pl)}
-                          className={cn(
-                            "rounded-xl border-2 px-5 py-2 text-sm font-semibold",
-                            plataforma === pl
-                              ? "border-emerald-600 bg-emerald-50 text-emerald-800"
-                              : "border-slate-200 bg-white text-slate-600",
-                          )}
-                        >
-                          {ROTULO_PLATAFORMA[pl]}
-                        </button>
-                      ))}
-                    </div>
+                    <Alternar<Plataforma>
+                      rotulo="Plataforma da receita"
+                      valor={plataforma}
+                      mudar={setPlataforma}
+                      opcoes={(["memed", "mevo"] as Plataforma[]).map(
+                        (pl) => [pl, ROTULO_PLATAFORMA[pl]] as const,
+                      )}
+                    />
                   </div>
                   {meds.some((m) => exigeNotificacao(m.nome)) && (
                     <p className="flex gap-2 rounded-xl bg-amber-50 p-2.5 text-sm text-amber-800">
@@ -541,7 +692,7 @@ const Atendimento = ({
                   />
                   <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-white p-3 text-sm text-slate-600">
                     <Upload className="h-4 w-4" />
-                    <span className="flex-1">
+                    <span className="min-w-0 flex-1 truncate">
                       {pdf
                         ? pdf.name
                         : "Anexar o PDF assinado (opcional, até 5 MB)"}
@@ -637,7 +788,7 @@ const Atendimento = ({
                   </span>
                 )}
                 {medico && (
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                  <label className="inline-flex cursor-pointer items-center gap-2 h-9 rounded-md border border-white/15 px-3 text-sm font-medium text-slate-700 hover:bg-white/[0.04]">
                     <Upload className="h-4 w-4" />{" "}
                     {receita.pdf ? "Trocar PDF" : "Anexar PDF"}
                     <input
@@ -677,86 +828,130 @@ const LinhaConsulta = ({ c, abrir }: { c: Consulta; abrir: () => void }) => {
   const { ocupado, executar } = useAcao();
   if (!p || !ped) return null;
   const aguardando = ped.status === "aguardando_pagamento";
+  const atender = medico && !aguardando;
   return (
-    <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-4 py-3 last:border-0 hover:bg-slate-50">
-      <div className="w-16 text-center">
-        <p className="text-lg font-bold text-slate-900">{hora(c.inicio)}</p>
-        <p className="text-[11px] uppercase text-slate-400">
-          {diaSemana(c.inicio).split(",")[0]}
-        </p>
-      </div>
-      <button className="min-w-[10rem] flex-1 text-left" onClick={abrir}>
-        <p className="font-semibold text-slate-900">{p.nome}</p>
-        <p className="text-xs text-slate-500">
-          {medico
-            ? ped.tipo === "consulta"
-              ? `Consulta nova: ${ped.triagem?.sintomas ?? ""}`
-              : p.medicamentos
-                  .filter((m) => ped.medicamentoIds.includes(m.id))
-                  .map((m) => m.nome)
-                  .join(" · ")
-            : telefone(p.whatsapp)}
-        </p>
-      </button>
-      {medico && ped.triagem?.sintomaNovo && (
-        <Selo cor="vermelho">Sintoma novo</Selo>
-      )}
-      {ped.tipo === "consulta" && <Selo cor="azul">Consulta nova</Selo>}
-      {medico &&
-        (ped.triagem?.humorPiorou || ped.triagem?.pensamentosAutoagressao) && (
-          <Selo cor="vermelho">Risco: humor</Selo>
-        )}
-      {medico &&
-        (ped.triagem?.azulOuAmarela ??
-          ped.triagem?.controladoOuAntibiotico) && (
-          <Selo cor="amarelo">Azul/amarela</Selo>
-        )}
-      {aguardando ? (
-        <>
-          <Selo cor="amarelo">
-            <Clock className="mr-1 h-3 w-3" />{" "}
-            {ped.comprovante
-              ? "Plantão: comprovante enviado"
-              : reservaValida(ped)
-                ? `Pagar em ${prazoTexto(minutosParaPagar(ped))}`
-                : "Prazo vencido"}
-          </Selo>
-          <VerComprovante pedido={ped} />
-          <MarcarPago pedido={ped} compacto />
-        </>
-      ) : c.linkEnviadoEm ? (
-        <Selo cor="verde">Link enviado</Selo>
-      ) : (
-        <>
-          <Button asChild size="sm" variant="outline">
-            <a
-              href={linkWhatsappPaciente(
-                p.whatsapp,
-                textoLink(p.nome, c.inicio),
+    <div className="border-b border-slate-100 p-4 transition-colors last:border-0 hover:bg-white/[0.02] lg:flex lg:items-center lg:gap-4 lg:px-5 lg:py-3.5">
+      <button
+        className="flex w-full min-w-0 items-start gap-3 text-left lg:w-auto lg:flex-1 lg:items-center lg:gap-4"
+        onClick={abrir}
+        aria-label={`Abrir ${p.nome}, ${dataHora(c.inicio)}`}
+      >
+        <span className="w-[4.75rem] shrink-0">
+          <span className="block text-lg font-bold leading-6 tabular-nums text-slate-900">
+            {hora(c.inicio)}
+          </span>
+          <span className="block whitespace-nowrap text-xs text-slate-400">
+            {diaSemana(c.inicio)}
+          </span>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold leading-6 text-slate-900">
+            {p.nome}
+          </span>
+          <span className="line-clamp-2 text-sm text-slate-500 lg:line-clamp-1">
+            {medico
+              ? ped.tipo === "consulta"
+                ? `Consulta nova: ${ped.triagem?.sintomas ?? ""}`
+                : p.medicamentos
+                    .filter((m) => ped.medicamentoIds.includes(m.id))
+                    .map((m) => m.nome)
+                    .join(" · ")
+              : telefone(p.whatsapp)}
+          </span>
+          <span className="mt-2 flex flex-wrap gap-1.5 empty:hidden">
+            {medico && ped.triagem?.sintomaNovo && (
+              <Selo cor="vermelho">Sintoma novo</Selo>
+            )}
+            {medico &&
+              (ped.triagem?.humorPiorou ||
+                ped.triagem?.pensamentosAutoagressao) && (
+                <Selo cor="vermelho">Risco: humor</Selo>
               )}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <MessageCircle className="h-4 w-4" /> Enviar link
-            </a>
-          </Button>
+            {ped.tipo === "consulta" && <Selo cor="azul">Consulta nova</Selo>}
+            {medico &&
+              (ped.triagem?.azulOuAmarela ??
+                ped.triagem?.controladoOuAntibiotico) && (
+                <Selo cor="amarelo">Azul/amarela</Selo>
+              )}
+            {aguardando ? (
+              <Selo cor="amarelo">
+                <Clock className="mr-1 h-3 w-3" />{" "}
+                {ped.comprovante
+                  ? "Comprovante enviado"
+                  : reservaValida(ped)
+                    ? `Pagar em ${prazoTexto(minutosParaPagar(ped))}`
+                    : "Prazo vencido"}
+              </Selo>
+            ) : c.linkEnviadoEm ? (
+              <Selo cor="verde">Link enviado</Selo>
+            ) : (
+              <Selo cor="vermelho">Link não enviado</Selo>
+            )}
+          </span>
+        </span>
+        <ChevronRight
+          className="mt-1 h-4 w-4 shrink-0 text-slate-400 lg:hidden"
+          aria-hidden="true"
+        />
+      </button>
+      <div className="mt-4 grid grid-cols-2 gap-2 empty:hidden sm:flex sm:flex-wrap sm:justify-end lg:mt-0 lg:shrink-0 lg:flex-nowrap">
+        {atender && (
           <Button
             size="sm"
-            variant="ghost"
-            disabled={ocupado}
-            onClick={() => executar(() => acoes.registrarLinkEnviado(c.id))}
+            className="col-span-2 sm:order-last"
+            onClick={abrir}
           >
-            Marcar enviado
+            Atender
           </Button>
-        </>
-      )}
-      <Button
-        size="sm"
-        variant={medico && !aguardando ? "default" : "outline"}
-        onClick={abrir}
-      >
-        {medico && !aguardando ? "Atender" : "Abrir"}
-      </Button>
+        )}
+        {aguardando ? (
+          <>
+            {ped.comprovante && (
+              <div className="col-span-2 grid sm:block">
+                <VerComprovante pedido={ped} />
+              </div>
+            )}
+            <div className="col-span-2">
+              <MarcarPago pedido={ped} compacto />
+            </div>
+          </>
+        ) : (
+          !c.linkEnviadoEm && (
+            <>
+              <Button asChild size="sm" variant="outline">
+                <a
+                  href={linkWhatsappPaciente(
+                    p.whatsapp,
+                    textoLink(p.nome, c.inicio),
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <MessageCircle className="h-4 w-4" /> Enviar link
+                </a>
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={ocupado}
+                onClick={() => executar(() => acoes.registrarLinkEnviado(c.id))}
+              >
+                <Check className="h-4 w-4" /> Já enviei
+              </Button>
+            </>
+          )
+        )}
+        {!atender && (
+          <Button
+            size="sm"
+            variant="outline"
+            className="hidden lg:inline-flex"
+            onClick={abrir}
+          >
+            Abrir
+          </Button>
+        )}
+      </div>
     </div>
   );
 };
@@ -783,14 +978,18 @@ const Disponibilidade = () => {
   const atual = grade[diaSel];
   if (!atual) return null;
   const isos = atual.horarios.map((h) => h.toISOString());
+  // Horário que já passou e não teve consulta só ocupa espaço.
+  const visiveis = atual.horarios.filter(
+    (h) => h.getTime() >= Date.now() || marcados.has(h.getTime()),
+  );
   const todosFechados = atual.horarios.every(
     (h) => fechados.has(h.getTime()) || marcados.has(h.getTime()),
   );
 
   return (
     <Cartao>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 sm:flex-1">
           <p className="font-bold text-slate-900">Disponibilidade do médico</p>
           <p className="text-sm text-slate-500">
             Segunda a sexta, {AGENDA.horas[0]} às 20h (Brasília). Toque num
@@ -800,6 +999,8 @@ const Disponibilidade = () => {
         <Button
           size="sm"
           variant="outline"
+          className="w-full sm:w-auto"
+          disabled={!visiveis.length}
           onClick={() =>
             executar(() =>
               acoes.definirDia(
@@ -812,24 +1013,30 @@ const Disponibilidade = () => {
           {todosFechados ? "Abrir o dia" : "Fechar o dia"}
         </Button>
       </div>
-      <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+      <div className="rola-lado -mx-5 mt-4 flex gap-2 px-5">
         {grade.map(({ dia }, i) => (
           <button
             key={dia.toISOString()}
+            aria-pressed={i === diaSel}
             onClick={() => setDiaSel(i)}
             className={cn(
-              "whitespace-nowrap rounded-xl px-3 py-1.5 text-sm font-semibold",
+              "min-h-[44px] whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-colors",
               i === diaSel
-                ? "bg-slate-900 text-white"
-                : "bg-slate-100 text-slate-600",
+                ? "border-emerald-600 bg-emerald-50 text-emerald-800"
+                : "border-white/10 text-slate-500 hover:text-slate-900",
             )}
           >
             {diaSemana(dia)}
           </button>
         ))}
       </div>
-      <div className="mt-3 grid grid-cols-5 gap-2 sm:grid-cols-10">
-        {atual.horarios.map((h) => {
+      {!visiveis.length && (
+        <p className="mt-4 text-sm text-slate-500">
+          Os horários deste dia já passaram.
+        </p>
+      )}
+      <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6 xl:grid-cols-10">
+        {visiveis.map((h) => {
           const t = h.getTime();
           const c = marcados.get(t);
           const fechado = fechados.has(t);
@@ -851,7 +1058,7 @@ const Disponibilidade = () => {
                     : "Aberto"
               }
               className={cn(
-                "h-10 rounded-lg text-sm font-semibold transition",
+                "h-11 rounded-xl text-sm font-semibold tabular-nums transition",
                 c
                   ? c.status === "reservada"
                     ? "bg-amber-400 text-amber-950"
@@ -860,7 +1067,7 @@ const Disponibilidade = () => {
                     ? "bg-slate-50 text-slate-300"
                     : fechado
                       ? "bg-slate-100 text-slate-400 line-through"
-                      : "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-100",
+                      : "bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-200 hover:bg-emerald-100",
               )}
             >
               {hora(h)}
@@ -868,7 +1075,7 @@ const Disponibilidade = () => {
           );
         })}
       </div>
-      <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-500">
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-500">
         <span className="flex items-center gap-1">
           <span className="h-3 w-3 rounded bg-emerald-100 ring-1 ring-emerald-300" />{" "}
           Aberto
@@ -913,8 +1120,12 @@ const Mensagens = () => {
       );
   }, [e]);
   const [sel, setSel] = useState<string | undefined>(
-    conversas[0]?.paciente!.id,
+    // No celular a lista vem primeiro: abrir uma conversa a marca como lida.
+    window.matchMedia("(min-width: 768px)").matches
+      ? conversas[0]?.paciente!.id
+      : undefined,
   );
+  const fim = useRef<HTMLDivElement>(null);
   const [texto, setTexto] = useState("");
   const atual = conversas.find((c) => c.paciente!.id === sel);
 
@@ -923,31 +1134,45 @@ const Mensagens = () => {
       void acoes.marcarConversaLida(sel).catch(avisarErro);
   }, [sel, atual?.novas, atual?.alerta]);
 
+  // Abre sempre na mensagem mais recente.
+  useEffect(() => {
+    if (fim.current) fim.current.scrollTop = fim.current.scrollHeight;
+  }, [sel, atual?.msgs.length]);
+
   return (
-    <div className="grid h-[75vh] grid-cols-[minmax(0,240px)_1fr] overflow-hidden rounded-2xl border border-slate-200 bg-white">
-      <ul className="overflow-y-auto border-r border-slate-200">
+    <div className="overflow-hidden rounded-[22px] border border-slate-200 bg-white md:grid md:h-[calc(100dvh-13rem)] md:min-h-[420px] md:grid-cols-[minmax(0,260px)_minmax(0,1fr)] lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
+      <ul className="overflow-y-auto border-slate-200 md:border-r">
         {conversas.length === 0 && (
           <li className="p-4 text-sm text-slate-400">Nenhuma conversa.</li>
         )}
         {conversas.map((c) => (
-          <li key={c.paciente!.id}>
+          <li
+            key={c.paciente!.id}
+            className="border-b border-slate-100 last:border-0"
+          >
             <button
               onClick={() => setSel(c.paciente!.id)}
               className={cn(
-                "flex w-full items-start gap-2 px-4 py-3 text-left",
-                sel === c.paciente!.id ? "bg-emerald-50" : "hover:bg-slate-50",
+                "flex w-full items-center gap-3 px-4 py-3 text-left transition-colors",
+                sel === c.paciente!.id
+                  ? "bg-emerald-50"
+                  : "hover:bg-white/[0.03]",
               )}
             >
+              <Iniciais nome={c.paciente!.nome} />
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-slate-900">
+                <span className="block truncate text-sm font-semibold text-slate-900">
                   {c.paciente!.nome}
                 </span>
-                <span className="block truncate text-xs text-slate-500">
+                <span className="block truncate text-sm text-slate-500">
                   {c.msgs[c.msgs.length - 1]?.texto}
                 </span>
               </span>
               {c.novas > 0 && (
-                <span className="rounded-full bg-emerald-500 px-2 text-xs font-bold text-white">
+                <span
+                  className="grid h-5 min-w-5 place-items-center rounded-full bg-emerald-500 px-1.5 text-xs font-bold text-white"
+                  aria-label={`${c.novas} novas`}
+                >
                   {c.novas}
                 </span>
               )}
@@ -955,27 +1180,55 @@ const Mensagens = () => {
           </li>
         ))}
       </ul>
-      <div className="flex min-h-0 flex-col">
+      <div
+        className={cn(
+          "min-h-0 min-w-0 flex-col max-md:fixed max-md:inset-0 max-md:z-40 max-md:bg-slate-50",
+          atual ? "flex" : "hidden md:flex",
+        )}
+      >
         {atual?.paciente && (
-          <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2 text-sm">
-            <span className="font-semibold text-slate-800">
-              {atual.paciente.nome}
-            </span>
-            <a
-              className="flex items-center gap-1 text-emerald-700 underline"
-              href={linkWhatsappPaciente(
-                atual.paciente.whatsapp,
-                `Olá, ${atual.paciente.nome.split(" ")[0]}! Aqui é da equipe do receitas.site.`,
-              )}
-              target="_blank"
-              rel="noreferrer"
+          <div className="flex items-center gap-2 border-b border-slate-200 px-2 py-2 md:px-4">
+            <button
+              onClick={() => setSel(undefined)}
+              aria-label="Voltar para as conversas"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-slate-500 md:hidden"
             >
-              <MessageCircle className="h-4 w-4" />{" "}
-              {telefone(atual.paciente.whatsapp)}
-            </a>
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-semibold text-slate-900">
+                {atual.paciente.nome}
+              </span>
+              <span className="block text-xs text-slate-500">
+                {telefone(atual.paciente.whatsapp)}
+              </span>
+            </span>
+            <Button asChild size="sm" variant="outline">
+              <a
+                href={linkWhatsappPaciente(
+                  atual.paciente.whatsapp,
+                  `Olá, ${atual.paciente.nome.split(" ")[0]}! Aqui é da equipe do receitas.site.`,
+                )}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <MessageCircle className="h-4 w-4" /> WhatsApp
+              </a>
+            </Button>
           </div>
         )}
-        <div className="flex-1 space-y-2 overflow-y-auto p-4">
+        {!atual && (
+          <p className="m-auto p-6 text-sm text-slate-400">
+            Escolha uma conversa.
+          </p>
+        )}
+        <div
+          ref={fim}
+          className={cn(
+            "flex-1 space-y-2 overflow-y-auto overscroll-contain p-4",
+            !atual && "hidden",
+          )}
+        >
           {atual?.msgs.map((m) => (
             <div
               key={m.id}
@@ -986,15 +1239,15 @@ const Mensagens = () => {
             >
               <div
                 className={cn(
-                  "max-w-[75%] rounded-2xl px-3 py-2 text-sm",
+                  "max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-[0.95rem] leading-relaxed md:max-w-[70%]",
                   m.de === "paciente"
                     ? "bg-slate-100"
                     : m.de === "equipe"
-                      ? "bg-sky-600 text-white"
+                      ? "bg-emerald-600 text-white"
                       : "bg-emerald-50 text-emerald-900",
                 )}
               >
-                <p className="mb-0.5 text-[10px] uppercase opacity-60">
+                <p className="mb-0.5 text-xs opacity-70 first-letter:uppercase">
                   {m.de === "assistente" ? "assistente automático" : m.de} ·{" "}
                   {dataHora(m.em)}
                 </p>
@@ -1004,7 +1257,10 @@ const Mensagens = () => {
           ))}
         </div>
         <form
-          className="flex gap-2 border-t border-slate-200 p-3"
+          className={cn(
+            "flex gap-2 border-t border-slate-200 p-3 max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom))]",
+            !atual && "hidden",
+          )}
           onSubmit={(ev) => {
             ev.preventDefault();
             if (!texto.trim() || !sel) return;
@@ -1050,32 +1306,40 @@ const Pacientes = ({
   const anos = p ? idade(p.nascimento) : null;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_1.2fr]">
-      <div>
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-6">
+      <div className={cn(p && "max-lg:hidden")}>
         <div className="relative mb-3">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <Input
             className="pl-9"
-            placeholder={
+            type="search"
+            aria-label={
               medico
                 ? "Buscar por nome, CPF, WhatsApp ou e-mail"
                 : "Buscar por nome, WhatsApp ou e-mail"
             }
+            placeholder={medico ? "Nome, CPF ou WhatsApp" : "Nome ou WhatsApp"}
             value={busca}
             onChange={(ev) => setBusca(ev.target.value)}
           />
         </div>
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-[22px] border border-slate-200 bg-white">
+          {lista.length === 0 && (
+            <p className="p-4 text-sm text-slate-500">
+              Ninguém encontrado com essa busca.
+            </p>
+          )}
           {lista.map((x) => (
             <button
               key={x.id}
               onClick={() => setSel(x.id)}
               className={cn(
                 "flex w-full items-center gap-3 border-b border-slate-100 px-4 py-3 text-left last:border-0",
-                sel === x.id ? "bg-emerald-50" : "hover:bg-slate-50",
+                sel === x.id ? "bg-emerald-50" : "hover:bg-white/[0.03]",
               )}
             >
-              <span className="flex-1">
+              <Iniciais nome={x.nome} />
+              <span className="min-w-0 flex-1">
                 <span className="block font-semibold text-slate-900">
                   {x.nome}
                 </span>
@@ -1086,23 +1350,47 @@ const Pacientes = ({
                   {telefone(x.whatsapp)}
                 </span>
               </span>
+              <ChevronRight
+                className="h-4 w-4 shrink-0 text-slate-400"
+                aria-hidden="true"
+              />
             </button>
           ))}
         </div>
       </div>
       {p ? (
         <Cartao>
-          <h3 className="text-xl font-bold text-slate-900">{p.nome}</h3>
-          <p className="text-sm text-slate-500">
-            {medico &&
-              anos !== null &&
-              `${anos} anos · CPF ${p.cpf} · alergias: ${p.alergias} · `}
-            {telefone(p.whatsapp)}
-            {p.email && ` · ${p.email}`} · desde {dataCurta(p.criadoEm)}
-          </p>
+          <button
+            onClick={() => setSel(null)}
+            className="-mt-2 mb-1 inline-flex min-h-[44px] items-center gap-1 text-sm font-medium text-slate-500 lg:hidden"
+          >
+            <ArrowLeft className="h-4 w-4" /> Todos os{" "}
+            {medico ? "pacientes" : "contatos"}
+          </button>
+          <h3 className="titulo text-xl text-slate-900">{p.nome}</h3>
+          <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+            {(
+              [
+                medico && anos !== null && ["Idade", `${anos} anos`],
+                medico && ["CPF", p.cpf],
+                ["WhatsApp", telefone(p.whatsapp)],
+                ["Desde", dataCurta(p.criadoEm)],
+                p.email && ["E-mail", p.email],
+                medico && ["Alergias", p.alergias || "—"],
+              ].filter(Boolean) as [string, string][]
+            ).map(([t, v]) => (
+              <div
+                key={t}
+                className={cn("min-w-0", t === "E-mail" && "col-span-2")}
+              >
+                <dt className="text-xs text-slate-400">{t}</dt>
+                <dd className="break-words font-medium text-slate-800">{v}</dd>
+              </div>
+            ))}
+          </dl>
           {medico && (
             <>
-              <p className="mt-4 text-sm font-semibold text-slate-700">
+              <p className="mt-6 text-sm font-semibold text-slate-900">
                 Uso contínuo
               </p>
               <ul className="list-disc pl-5 text-sm text-slate-600">
@@ -1118,7 +1406,7 @@ const Pacientes = ({
               </ul>
             </>
           )}
-          <p className="mt-4 text-sm font-semibold text-slate-700">Histórico</p>
+          <p className="mt-6 text-sm font-semibold text-slate-900">Histórico</p>
           <ul className="mt-1 divide-y divide-slate-100 text-sm">
             {e.pedidos
               .filter((x) => x.pacienteId === p.id)
@@ -1127,10 +1415,10 @@ const Pacientes = ({
                 return (
                   <li
                     key={x.id}
-                    className="flex items-center justify-between py-2"
+                    className="flex flex-wrap items-center justify-between gap-x-3 pb-2 sm:pb-0"
                   >
                     <button
-                      className="text-left text-slate-700 hover:underline"
+                      className="min-h-[44px] text-left text-slate-700 underline-offset-4 hover:underline"
                       onClick={() => abrirConsulta(x.consultaId)}
                     >
                       Teleconsulta {c ? dataHora(c.inicio) : ""}
@@ -1146,7 +1434,7 @@ const Pacientes = ({
               .map((x) => (
                 <li
                   key={x.id}
-                  className="flex items-center justify-between py-2 text-slate-500"
+                  className="flex min-h-[44px] items-center justify-between gap-3 text-slate-500"
                 >
                   <span>Receita enviada {dataCurta(x.enviadaEm)}</span>
                   <span className="text-xs">
@@ -1162,7 +1450,7 @@ const Pacientes = ({
           )}
         </Cartao>
       ) : (
-        <Cartao className="grid place-items-center text-sm text-slate-400">
+        <Cartao className="grid min-h-[200px] place-items-center text-sm text-slate-400 max-lg:hidden">
           Escolha um paciente para ver o histórico.
         </Cartao>
       )}
@@ -1176,7 +1464,7 @@ const EntrarEquipe = () => {
   const [senha, setSenha] = useState("");
   const { ocupado, executar } = useAcao();
   return (
-    <div className="grid min-h-screen place-items-center bg-slate-100 px-6">
+    <div className="painel-equipe grid min-h-dvh place-items-center px-5">
       <Cartao className="w-full max-w-sm">
         <Logo pequeno />
         <h1 className="mt-6 text-xl font-bold text-slate-900">
@@ -1194,6 +1482,7 @@ const EntrarEquipe = () => {
         >
           <Input
             type="email"
+            aria-label="E-mail"
             autoComplete="username"
             placeholder="E-mail"
             value={email}
@@ -1201,6 +1490,7 @@ const EntrarEquipe = () => {
           />
           <Input
             type="password"
+            aria-label="Senha"
             autoComplete="current-password"
             placeholder="Senha"
             value={senha}
@@ -1254,6 +1544,28 @@ const EquipeApp = () => {
   const [aba, setAba] = useState<Aba>("hoje");
   const [aberta, setAberta] = useState<string | null>(null);
 
+  // Mesma identidade do site oficial e do app do paciente.
+  useEffect(() => {
+    const html = document.documentElement;
+    html.classList.add("tema-site");
+    const meta = document.querySelector<HTMLMetaElement>(
+      'meta[name="theme-color"]',
+    );
+    const corAntes = meta?.content;
+    if (meta) meta.content = "#0F1115";
+    return () => {
+      html.classList.remove("tema-site");
+      if (meta && corAntes) meta.content = corAntes;
+    };
+  }, []);
+
+  // Cada aba abre no topo.
+  const conteudo = useRef<HTMLElement>(null);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    conteudo.current?.scrollTo(0, 0);
+  }, [aba]);
+
   // Demonstração: abre como médico; dá para trocar para atendente no topo.
   useEffect(() => {
     if (e.modo === "demo" && !e.equipe) acoes.verComo("medico");
@@ -1272,7 +1584,7 @@ const EquipeApp = () => {
 
   if (e.carregando) {
     return (
-      <div className="grid min-h-screen place-items-center bg-slate-100">
+      <div className="painel-equipe grid min-h-dvh place-items-center">
         <Loader2
           className="h-8 w-8 animate-spin text-emerald-600"
           aria-label="Carregando"
@@ -1307,271 +1619,445 @@ const EquipeApp = () => {
     ["agenda", "Agenda", CalendarClock, abertas.length],
     ["pacientes", medico ? "Pacientes" : "Contatos", Users, 0],
     ["mensagens", "Mensagens", MessageCircle, novasMsgs],
-    ["comunidade", "Comunidade", Newspaper, comunidade.lista.filter((p) => p.status === (medico ? "aguardando" : "devolvida")).length],
+    [
+      "comunidade",
+      "Comunidade",
+      Newspaper,
+      comunidade.lista.filter(
+        (p) => p.status === (medico ? "aguardando" : "devolvida"),
+      ).length,
+    ],
   ];
 
   const lista = (cs: Consulta[], vazio: string) => (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <Painel>
       {cs.length ? (
         cs.map((c) => (
           <LinhaConsulta key={c.id} c={c} abrir={() => setAberta(c.id)} />
         ))
       ) : (
-        <p className="p-4 text-sm text-slate-500">{vazio}</p>
+        <p className="p-5 text-sm text-slate-500">{vazio}</p>
       )}
-    </div>
+    </Painel>
   );
 
+  const contagem = (n: number, className?: string) =>
+    n > 0 && (
+      <span
+        className={cn(
+          "grid h-5 min-w-5 place-items-center rounded-full bg-emerald-500 px-1.5 text-[11px] font-bold tabular-nums text-white",
+          className,
+        )}
+      >
+        {n}
+      </span>
+    );
+
+  const conta = (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label="Conta"
+        className="flex min-h-[44px] w-full items-center gap-3 rounded-xl text-left text-slate-500 outline-none transition-colors hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-ring max-lg:w-11 max-lg:justify-center lg:px-3"
+      >
+        <CircleUserRound className="h-5 w-5 shrink-0" />
+        <span className="hidden min-w-0 flex-1 lg:block">
+          <span className="block truncate text-sm font-medium text-slate-900">
+            {e.equipe.nome}
+          </span>
+          <span className="block text-xs text-slate-400">
+            {medico ? MEDICO.crm : "Atendimento"}
+          </span>
+        </span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-60">
+        <DropdownMenuLabel>
+          {e.equipe.nome}
+          <span className="block text-xs font-normal text-slate-400">
+            {medico ? MEDICO.crm : "Atendimento"}
+          </span>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild className="min-h-[44px]">
+          <Link to={r()}>Ver app do paciente</Link>
+        </DropdownMenuItem>
+        {e.modo === "banco" && (
+          <DropdownMenuItem
+            className="min-h-[44px]"
+            onSelect={() => void acoes.sairEquipe()}
+          >
+            <LogOut className="mr-2 h-4 w-4" /> Sair
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
+  const irPara = (id: string) =>
+    document
+      .getElementById(id)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  const numeros: [string, string | number, string, (() => void)?][] = [
+    [
+      "Aguardando pagamento",
+      aguardando.length,
+      aguardando.length ? "text-amber-600" : "text-slate-900",
+      () => irPara("aguardando"),
+    ],
+    [
+      "Consultas hoje",
+      hoje.length,
+      hoje.length ? "text-sky-600" : "text-slate-900",
+      () => setAba("agenda"),
+    ],
+    [
+      "Link não enviado",
+      semLink.length,
+      semLink.length ? "text-red-600" : "text-slate-900",
+      () => irPara("confirmadas"),
+    ],
+    ["Recebido no mês", reais(recebidoMes), "text-slate-900"],
+  ];
+
   return (
-    <div className="min-h-screen bg-slate-100 font-sans">
-      <AvisoDemo escuro />
+    <div className="painel-equipe relative min-h-dvh font-sans text-slate-900 antialiased md:flex md:h-dvh md:flex-col">
+      <div
+        className="luz-ambiente pointer-events-none absolute inset-x-0 top-0 h-[320px]"
+        aria-hidden="true"
+      />
       {e.modo === "demo" && (
-        <div className="flex items-center justify-center gap-2 bg-slate-900 px-3 py-1.5 text-xs text-slate-300">
-          Ver como:
-          {(["medico", "atendente"] as const).map((pp) => (
-            <button
-              key={pp}
-              onClick={() => acoes.verComo(pp)}
-              className={cn(
-                "rounded-full px-3 py-0.5 font-semibold",
-                e.equipe?.papel === pp
-                  ? "bg-white text-slate-900"
-                  : "bg-white/10",
-              )}
-            >
-              {pp === "medico" ? "Médico" : "Atendente"}
-            </button>
-          ))}
+        <div className="relative flex flex-col items-center justify-center bg-amber-100 md:flex-row">
+          <div className="faixa-demo">
+            <AvisoDemo />
+          </div>
+          <div
+            role="group"
+            aria-label="Ver como"
+            className="flex items-center gap-1 pb-1.5 text-xs md:py-1"
+          >
+            {(["medico", "atendente"] as const).map((pp) => (
+              <button
+                key={pp}
+                aria-pressed={e.equipe?.papel === pp}
+                onClick={() => acoes.verComo(pp)}
+                className={cn(
+                  "rounded-full px-3 py-1.5 font-semibold text-amber-800",
+                  e.equipe?.papel === pp && "bg-white/10",
+                )}
+              >
+                {pp === "medico" ? "Médico" : "Atendente"}
+              </button>
+            ))}
+          </div>
         </div>
       )}
-      <div className="flex">
-        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-slate-950 p-4 text-slate-300 md:flex">
-          <div className="mb-8 rounded-xl bg-white p-2">
-            <Logo pequeno />
+
+      {/* Celular: barra de cima */}
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/[0.07] bg-slate-50/85 py-1.5 pl-4 pr-2 backdrop-blur-xl md:hidden">
+        <Logo pequeno />
+        <div>{conta}</div>
+      </header>
+
+      <div className="relative md:flex md:min-h-0 md:flex-1">
+        {/* Tablet: trilho de ícones. Computador: menu completo. */}
+        <aside className="hidden w-[92px] shrink-0 flex-col border-r border-white/[0.07] bg-black/20 p-2.5 md:flex lg:w-64 lg:p-4">
+          <div className="mb-6 flex h-11 items-center justify-center lg:justify-start lg:px-3">
+            <span className="lg:hidden [&>span>span:last-child]:hidden">
+              <Logo pequeno />
+            </span>
+            <span className="hidden lg:block">
+              <Logo pequeno />
+            </span>
           </div>
-          {menu.map(([id, rotulo, Icone, n]) => (
-            <button
-              key={id}
-              onClick={() => setAba(id)}
-              className={cn(
-                "mb-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium",
-                aba === id ? "bg-white/10 text-white" : "hover:bg-white/5",
-              )}
-            >
-              <Icone className="h-4 w-4" />{" "}
-              <span className="flex-1 text-left">{rotulo}</span>
-              {n > 0 && (
-                <span className="rounded-full bg-emerald-500 px-2 text-xs font-bold text-white">
-                  {n}
-                </span>
-              )}
-            </button>
-          ))}
-          <div className="mt-auto text-xs leading-relaxed text-slate-500">
-            {e.equipe.nome}
-            <br />
-            {medico ? MEDICO.crm : "Atendimento"}
-            {e.modo === "banco" && (
+          <nav aria-label="Painel" className="space-y-1 overflow-y-auto">
+            {menu.map(([id, rotulo, Icone, n]) => (
               <button
-                className="mt-3 flex items-center gap-1 text-slate-400 underline"
-                onClick={() => void acoes.sairEquipe()}
+                key={id}
+                onClick={() => setAba(id)}
+                aria-current={aba === id ? "page" : undefined}
+                className={cn(
+                  "relative flex w-full flex-col items-center gap-1 rounded-xl px-0 py-2.5 text-[11px] max-lg:tracking-tight font-medium transition-colors lg:min-h-[44px] lg:flex-row lg:gap-3 lg:px-3 lg:text-sm",
+                  aba === id
+                    ? "bg-emerald-50 text-emerald-700"
+                    : "text-slate-500 hover:bg-white/[0.04] hover:text-slate-900",
+                )}
               >
-                <LogOut className="h-3 w-3" /> Sair
+                <Icone className="h-5 w-5 shrink-0" />
+                <span className="lg:flex-1 lg:text-left">{rotulo}</span>
+                {contagem(n, "max-lg:absolute max-lg:right-1.5 max-lg:top-1")}
               </button>
-            )}
-            <Link to={r()} className="mt-3 block text-slate-400 underline">
-              Ver app do paciente
-            </Link>
+            ))}
+          </nav>
+          <div className="mt-auto flex justify-center border-t border-white/[0.07] pt-3">
+            {conta}
           </div>
         </aside>
 
-        <main className="min-w-0 flex-1 p-6 lg:p-8">
-          <div className="mb-4 flex flex-wrap gap-2 md:hidden">
-            {menu.map(([id, rotulo]) => (
-              <Button
-                key={id}
-                size="sm"
-                variant={aba === id ? "default" : "outline"}
-                onClick={() => setAba(id)}
-              >
-                {rotulo}
-              </Button>
-            ))}
-          </div>
-
-          {alertas.length > 0 && (
-            <div className="mb-6 space-y-2">
-              {alertas.map((m) => {
-                const pac = e.pacientes.find((x) => x.id === m.pacienteId);
-                return (
-                  <div
-                    key={m.id}
-                    role="alert"
-                    className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-red-300 bg-red-50 p-4 text-red-900"
-                  >
-                    <Siren className="h-5 w-5 shrink-0" />
-                    <span className="min-w-[12rem] flex-1 text-sm">
-                      <strong>Alerta de risco · {dataHora(m.em)}.</strong>{" "}
-                      {m.texto.replace(PREFIXO_ALERTA, "").trim()}
-                    </span>
-                    {pac && (
-                      <Button
-                        asChild
-                        size="sm"
-                        className="bg-red-600 hover:bg-red-700"
-                      >
-                        <a
-                          href={linkWhatsappPaciente(
-                            pac.whatsapp,
-                            `Olá, ${pac.nome.split(" ")[0]}! Aqui é da equipe do receitas.site. Vimos a sua resposta no app e queremos falar com você agora. Como você está?`,
-                          )}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          <MessageCircle className="h-4 w-4" /> Falar agora
-                        </a>
-                      </Button>
-                    )}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() =>
-                        void acoes
-                          .marcarConversaLida(m.pacienteId)
-                          .catch(avisarErro)
-                      }
+        <main
+          ref={conteudo}
+          className="min-w-0 flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 md:overflow-y-auto md:p-6 lg:p-8"
+        >
+          <div className="mx-auto max-w-6xl">
+            {alertas.length > 0 && (
+              <div className="mb-6 space-y-2">
+                {alertas.map((m) => {
+                  const pac = e.pacientes.find((x) => x.id === m.pacienteId);
+                  return (
+                    <div
+                      key={m.id}
+                      role="alert"
+                      className="flex flex-col gap-3 rounded-[22px] border border-red-300 bg-red-50 p-4 text-red-900 lg:flex-row lg:items-center"
                     >
-                      Já falei com o paciente
-                    </Button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+                      <Siren className="hidden h-5 w-5 shrink-0 lg:block" />
+                      <span className="flex-1 text-sm leading-relaxed">
+                        <strong>Alerta de risco · {dataHora(m.em)}.</strong>{" "}
+                        {m.texto.replace(PREFIXO_ALERTA, "").trim()}
+                      </span>
+                      {pac && (
+                        <Button
+                          asChild
+                          size="sm"
+                          variant="destructive"
+                          className="bg-red-600 text-white hover:bg-red-700"
+                        >
+                          <a
+                            href={linkWhatsappPaciente(
+                              pac.whatsapp,
+                              `Olá, ${pac.nome.split(" ")[0]}! Aqui é da equipe do receitas.site. Vimos a sua resposta no app e queremos falar com você agora. Como você está?`,
+                            )}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            <MessageCircle className="h-4 w-4" /> Falar agora
+                          </a>
+                        </Button>
+                      )}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          void acoes
+                            .marcarConversaLida(m.pacienteId)
+                            .catch(avisarErro)
+                        }
+                      >
+                        Já falei com o paciente
+                      </Button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
-          {aba === "hoje" && (
-            <div className="space-y-6">
-              <div>
-                <h1 className="text-2xl font-bold text-slate-900">
-                  Bom trabalho,{" "}
-                  {e.equipe.nome.replace(/^Dr\.?\s+/, "").split(" ")[0]}
-                </h1>
-                <p className="text-slate-500 first-letter:uppercase">
-                  {new Date().toLocaleDateString("pt-BR", {
+            {aba === "hoje" && (
+              <>
+                <Cabecalho
+                  sobre={new Date().toLocaleDateString("pt-BR", {
                     timeZone: "America/Fortaleza",
                     weekday: "long",
                     day: "numeric",
                     month: "long",
                   })}
-                </p>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {(
-                  [
-                    [
-                      "Aguardando pagamento",
-                      aguardando.length,
-                      "text-amber-600",
-                    ],
-                    ["Consultas hoje", hoje.length, "text-sky-600"],
-                    ["Link não enviado", semLink.length, "text-rose-600"],
-                    ["Recebido no mês", reais(recebidoMes), "text-slate-900"],
-                  ] as const
-                ).map(([t, v, cor]) => (
-                  <Cartao key={t}>
-                    <p className="text-xs font-medium text-slate-500">{t}</p>
-                    <p className={cn("mt-1 text-3xl font-bold", cor)}>{v}</p>
-                  </Cartao>
-                ))}
-              </div>
-              <section>
-                <h2 className="mb-2 font-semibold text-slate-700">
-                  Aguardando pagamento
-                </h2>
-                <p className="mb-2 text-sm text-slate-500">
-                  Plantão: abra “Ver comprovante”, confira o valor na conta e
-                  marque “Pago”. O pedido com comprovante não vence; o médico
-                  de plantão chama o paciente pelo WhatsApp do cadastro.
-                </p>
-                {lista(aguardando, "Nenhum pedido aguardando pagamento.")}
-              </section>
-              <section>
-                <h2 className="mb-2 font-semibold text-slate-700">
-                  Próximas consultas confirmadas
-                </h2>
-                {lista(confirmadas.slice(0, 8), "Nenhuma consulta confirmada.")}
-              </section>
-              <section>
-                <h2 className="mb-2 font-semibold text-slate-700">
-                  Receitas enviadas recentemente
-                </h2>
-                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                  {entregas.length ? (
-                    entregas.map((rx) => {
-                      const p = e.pacientes.find((x) => x.id === rx.pacienteId);
-                      return (
-                        <div
-                          key={rx.id}
-                          className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-4 py-3 last:border-0"
-                        >
-                          <FileCheck2 className="h-4 w-4 text-emerald-600" />
-                          <span className="flex-1 text-sm">
-                            <span className="font-semibold text-slate-900">
-                              {p?.nome}
-                            </span>{" "}
-                            · enviada {dataCurta(rx.enviadaEm)}
-                          </span>
-                          {rx.pdf ? (
-                            <BotaoPdf receita={rx} />
-                          ) : (
-                            <span className="text-xs text-slate-400">
-                              sem PDF
-                            </span>
+                >
+                  Bom trabalho,{" "}
+                  {e.equipe.nome.replace(/^Dr\.?\s+/, "").split(" ")[0]}
+                </Cabecalho>
+                <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+                  {numeros.map(([t, v, cor, ir]) => {
+                    const miolo = (
+                      <>
+                        <span className="block text-sm leading-5 text-slate-500">
+                          {t}
+                        </span>
+                        <span
+                          className={cn(
+                            "mt-2 block whitespace-nowrap font-bold tabular-nums tracking-tight",
+                            typeof v === "string"
+                              ? "text-xl leading-9 sm:text-2xl sm:leading-9 xl:text-3xl"
+                              : "text-3xl",
+                            cor,
                           )}
-                        </div>
-                      );
-                    })
-                  ) : (
-                    <p className="p-4 text-sm text-slate-500">
-                      Nenhuma receita enviada ainda.
+                        >
+                          {v}
+                        </span>
+                      </>
+                    );
+                    const base =
+                      "flex flex-col justify-between rounded-[22px] border border-slate-200 bg-white p-4 text-left lg:p-5";
+                    return ir ? (
+                      <button
+                        key={t}
+                        onClick={ir}
+                        className={cn(
+                          base,
+                          "transition-colors hover:border-slate-300",
+                        )}
+                      >
+                        {miolo}
+                      </button>
+                    ) : (
+                      <div key={t} className={base}>
+                        {miolo}
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="space-y-8">
+                  <Secao
+                    id="aguardando"
+                    titulo="Aguardando pagamento"
+                    total={aguardando.length}
+                    dica={
+                      aguardando.some((c) =>
+                        e.pedidos.some(
+                          (x) => x.id === c.pedidoId && x.comprovante,
+                        ),
+                      ) &&
+                      "Plantão: abra “Ver comprovante”, confira o valor na conta e marque “Pago”. O pedido com comprovante não vence; o médico de plantão chama o paciente pelo WhatsApp do cadastro."
+                    }
+                  >
+                    {lista(aguardando, "Nenhum pedido aguardando pagamento.")}
+                  </Secao>
+                  <Secao
+                    id="confirmadas"
+                    titulo="Próximas consultas confirmadas"
+                    total={confirmadas.length}
+                  >
+                    {lista(
+                      confirmadas.slice(0, 8),
+                      "Nenhuma consulta confirmada.",
+                    )}
+                  </Secao>
+                  <Secao titulo="Receitas enviadas recentemente">
+                    <Painel>
+                      {entregas.length ? (
+                        entregas.map((rx) => {
+                          const p = e.pacientes.find(
+                            (x) => x.id === rx.pacienteId,
+                          );
+                          return (
+                            <div
+                              key={rx.id}
+                              className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-4 py-3 last:border-0 lg:px-5"
+                            >
+                              <FileCheck2 className="h-5 w-5 shrink-0 text-emerald-600" />
+                              <span className="min-w-0 flex-1 text-sm">
+                                <span className="block font-semibold text-slate-900">
+                                  {p?.nome}
+                                </span>
+                                <span className="block text-slate-500">
+                                  Enviada em {dataCurta(rx.enviadaEm)}
+                                </span>
+                              </span>
+                              {rx.pdf ? (
+                                <BotaoPdf receita={rx} />
+                              ) : (
+                                <span className="text-xs text-slate-400">
+                                  Sem PDF
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })
+                      ) : (
+                        <p className="p-5 text-sm text-slate-500">
+                          Nenhuma receita enviada ainda.
+                        </p>
+                      )}
+                    </Painel>
+                  </Secao>
+                </div>
+              </>
+            )}
+
+            {aba === "agenda" && (
+              <>
+                <Cabecalho>Agenda</Cabecalho>
+                <div className="space-y-8">
+                  <Disponibilidade />
+                  {Object.keys(porDia).length === 0 && (
+                    <p className="text-sm text-slate-500">
+                      Nenhuma consulta reservada ou marcada.
                     </p>
                   )}
+                  {Object.entries(porDia).map(([dia, cs]) => (
+                    <Secao
+                      key={dia}
+                      total={cs.length}
+                      titulo={new Date(cs[0].inicio).toLocaleDateString(
+                        "pt-BR",
+                        {
+                          timeZone: "America/Fortaleza",
+                          weekday: "long",
+                          day: "2-digit",
+                          month: "2-digit",
+                        },
+                      )}
+                    >
+                      {lista(cs, "")}
+                    </Secao>
+                  ))}
                 </div>
-              </section>
-            </div>
-          )}
+              </>
+            )}
 
-          {aba === "agenda" && (
-            <div className="space-y-6">
-              <Disponibilidade />
-              {Object.keys(porDia).length === 0 && (
-                <p className="text-sm text-slate-500">
-                  Nenhuma consulta reservada ou marcada.
-                </p>
-              )}
-              {Object.entries(porDia).map(([dia, cs]) => (
-                <section key={dia}>
-                  <h2 className="mb-2 font-semibold first-letter:uppercase text-slate-700">
-                    {new Date(cs[0].inicio).toLocaleDateString("pt-BR", {
-                      timeZone: "America/Fortaleza",
-                      weekday: "long",
-                      day: "2-digit",
-                      month: "2-digit",
-                    })}
-                  </h2>
-                  {lista(cs, "")}
-                </section>
-              ))}
-            </div>
-          )}
-
-          {aba === "pacientes" && (
-            <Pacientes abrirConsulta={(id) => setAberta(id)} />
-          )}
-          {aba === "mensagens" && <Mensagens />}
-          {aba === "comunidade" && <PainelComunidade medico={medico} lista={comunidade.lista} erro={comunidade.erro} />}
+            {aba === "pacientes" && (
+              <>
+                <Cabecalho>{medico ? "Pacientes" : "Contatos"}</Cabecalho>
+                <Pacientes abrirConsulta={(id) => setAberta(id)} />
+              </>
+            )}
+            {aba === "mensagens" && (
+              <>
+                <Cabecalho>Mensagens</Cabecalho>
+                <Mensagens />
+              </>
+            )}
+            {aba === "comunidade" && (
+              <PainelComunidade
+                medico={medico}
+                lista={comunidade.lista}
+                erro={comunidade.erro}
+              />
+            )}
+          </div>
         </main>
       </div>
+
+      {/* Celular: menu embaixo, ao alcance do polegar */}
+      <nav
+        aria-label="Painel"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.07] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+      >
+        <div className="grid grid-cols-5">
+          {menu.map(([id, rotulo, Icone, n]) => (
+            <button
+              key={id}
+              onClick={() => setAba(id)}
+              aria-current={aba === id ? "page" : undefined}
+              className={cn(
+                "relative flex h-[62px] min-w-0 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors max-[359px]:text-[10px] max-[359px]:tracking-tighter",
+                aba === id ? "text-emerald-600" : "text-slate-400",
+              )}
+            >
+              {aba === id && (
+                <motion.span
+                  layoutId="aba-equipe"
+                  className="fio-aba"
+                  transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                  aria-hidden="true"
+                />
+              )}
+              <Icone className="h-5 w-5" />
+              {rotulo}
+              {contagem(
+                n,
+                "absolute left-1/2 top-1.5 ml-1.5 h-[18px] min-w-[18px] px-1 text-[10px]",
+              )}
+            </button>
+          ))}
+        </div>
+      </nav>
       {consultaAberta && (
         <Atendimento
           key={consultaAberta.id}

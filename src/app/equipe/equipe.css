@@ -1,0 +1,43 @@
+/*
+ * Painel da equipe: usa o tema do site oficial (tema-site.css) e acrescenta
+ * só o que é de painel. Área de toque mínima de 44px no celular e no tablet.
+ */
+.painel-equipe {
+  background: #0f1115;
+}
+
+@media (max-width: 1023px), (pointer: coarse) {
+  .painel-equipe button.h-9,
+  .painel-equipe a.h-9,
+  .painel-equipe label.h-9,
+  .painel-equipe select.h-9,
+  .painel-equipe button.h-10,
+  .painel-equipe a.h-10,
+  .painel-equipe input.h-10 {
+    height: 2.75rem;
+  }
+  .painel-equipe button.w-10 {
+    width: 2.75rem;
+  }
+}
+
+/* No celular, campo com letra menor que 16px faz o iPhone dar zoom ao tocar. */
+@media (max-width: 767px) {
+  .painel-equipe :is(input, textarea, select) {
+    font-size: 16px;
+  }
+}
+
+/* Fileira de botões que rola de lado, sem barra aparecendo. */
+.rola-lado {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.rola-lado::-webkit-scrollbar {
+  display: none;
+}
+
+/* O aviso de demonstração já está dentro da faixa colorida do painel. */
+.painel-equipe .faixa-demo > div {
+  background: transparent;
+}

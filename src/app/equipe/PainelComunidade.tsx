@@ -70,11 +70,11 @@ const Editor = ({ inicial, fechar }: { inicial: Publicacao | null; fechar: () =>
   };
   return (
     <div>
-      <button onClick={fechar} className="mb-3 flex items-center gap-1 text-sm font-medium text-slate-500">
+      <button onClick={fechar} className="-mt-2 mb-1 inline-flex min-h-[44px] items-center gap-1 text-sm font-medium text-slate-500">
         <ArrowLeft className="h-4 w-4" /> Comunidade
       </button>
-      <h1 className="mb-4 text-2xl font-bold text-slate-900">{inicial ? "Editar publicação" : "Nova publicação"}</h1>
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_380px]">
+      <h1 className="mb-4 titulo text-2xl text-slate-900 md:text-[1.75rem]">{inicial ? "Editar publicação" : "Nova publicação"}</h1>
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <Cartao className="space-y-5">
           {inicial?.motivo && (
             <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">
@@ -105,13 +105,13 @@ const Editor = ({ inicial, fechar }: { inicial: Publicacao | null; fechar: () =>
                   aria-label={`Desenho: ${nome}`}
                   aria-pressed={!t.imagem && t.capa === c}
                   onClick={() => mudar({ capa: c, imagem: undefined })}
-                  className={cn("h-16 w-16 overflow-hidden rounded-xl ring-2 ring-offset-2", !t.imagem && t.capa === c ? "ring-emerald-600" : "ring-transparent")}
+                  className={cn("h-16 w-16 overflow-hidden rounded-xl ring-2 ring-offset-2 ring-offset-[#0F1115]", !t.imagem && t.capa === c ? "ring-emerald-600" : "ring-transparent")}
                 >
                   <ImagemCapa mini capa={c} className="h-full w-full" />
                 </button>
               ))}
-              {t.imagem && <img src={urlImagem(t.imagem)} alt="Imagem enviada" className="h-16 w-16 rounded-xl object-cover ring-2 ring-emerald-600 ring-offset-2" />}
-              <label className="flex h-16 cursor-pointer items-center gap-2 rounded-xl border-2 border-dashed border-slate-300 px-4 text-sm font-semibold text-slate-700 focus-within:ring-2 focus-within:ring-emerald-600">
+              {t.imagem && <img src={urlImagem(t.imagem)} alt="Imagem enviada" className="h-16 w-16 rounded-xl object-cover ring-2 ring-emerald-600 ring-offset-2 ring-offset-[#0F1115]" />}
+              <label className="flex h-16 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-slate-300 px-4 text-sm font-semibold text-slate-700 focus-within:ring-2 focus-within:ring-emerald-600">
                 {ocupado ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />} Enviar imagem
                 <input
                   type="file"
@@ -192,10 +192,10 @@ const Leitura = ({ p, medico, editar, fechar }: { p: Publicacao; medico: boolean
   const podeEditar = medico || !["publicada", "arquivada"].includes(p.status);
   return (
     <div>
-      <button onClick={fechar} className="mb-3 flex items-center gap-1 text-sm font-medium text-slate-500">
+      <button onClick={fechar} className="-mt-2 mb-1 inline-flex min-h-[44px] items-center gap-1 text-sm font-medium text-slate-500">
         <ArrowLeft className="h-4 w-4" /> Comunidade
       </button>
-      <div className="grid max-w-4xl items-start gap-6 lg:grid-cols-[380px_1fr]">
+      <div className="grid max-w-4xl items-start gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
         <div className="tema-site max-w-[380px] rounded-3xl bg-[#0F1115] p-3 text-white">
           <CartaoPublicacao p={p} previa />
         </div>
@@ -265,10 +265,10 @@ const PainelComunidade = ({ medico, lista, erro }: { medico: boolean; lista: Pub
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Comunidade</h1>
-          <p className="text-slate-500">{medico ? "A equipe escreve. Só aparece ao paciente o que você aprovar." : "Escreva e envie. O médico aprova antes de aparecer ao paciente."}</p>
+          <h1 className="titulo text-2xl text-slate-900 md:text-[1.75rem]">Comunidade</h1>
+          <p className="mt-2 text-sm text-slate-500">{medico ? "A equipe escreve. Só aparece ao paciente o que você aprovar." : "Escreva e envie. O médico aprova antes de aparecer ao paciente."}</p>
         </div>
-        <Button onClick={() => setTela({ modo: "nova" })}>
+        <Button className="w-full sm:w-auto" onClick={() => setTela({ modo: "nova" })}>
           <Plus className="h-4 w-4" /> Nova publicação
         </Button>
       </div>
@@ -278,10 +278,10 @@ const PainelComunidade = ({ medico, lista, erro }: { medico: boolean; lista: Pub
         if (!itens.length) return null;
         return (
           <section key={s}>
-            <h2 className="mb-2 font-semibold text-slate-700">
+            <h2 className="mb-3 font-semibold tracking-tight text-slate-900">
               {ROTULO[s]} ({itens.length})
             </h2>
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div className="overflow-hidden rounded-[22px] border border-slate-200 bg-white">
               {itens.map((p) => (
                 <button
                   key={p.id}
@@ -289,7 +289,7 @@ const PainelComunidade = ({ medico, lista, erro }: { medico: boolean; lista: Pub
                     setAberta(p);
                     setTela({ modo: "ler", id: p.id });
                   }}
-                  className="flex w-full items-center gap-3 border-b border-slate-100 p-3 text-left last:border-0 hover:bg-slate-50"
+                  className="flex w-full items-center gap-3 border-b border-slate-100 p-3 text-left last:border-0 hover:bg-white/[0.03]"
                 >
                   <span className="h-14 w-14 shrink-0 overflow-hidden rounded-xl">
                     {p.imagem ? <img src={urlImagem(p.imagem)} alt="" className="h-full w-full object-cover" /> : <ImagemCapa mini capa={p.capa} className="h-full w-full" />}
