@@ -9,7 +9,7 @@ import { linkLegal } from "./base";
 export const Cartao = ({ children, className, onClick }: { children: ReactNode; className?: string; onClick?: () => void }) => (
   <div
     onClick={onClick}
-    className={cn("rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] [.tema-site_&]:shadow-none", className)}
+    className={cn("rounded-[22px] border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)]", className)}
   >
     {children}
   </div>
@@ -29,22 +29,22 @@ export const Selo = ({ children, cor = "cinza" }: { children: ReactNode; cor?: "
 /** Linha pequena em verde acima do título, como nas seções do site oficial. */
 export const Sobretitulo = ({ children, className }: { children: ReactNode; className?: string }) => <p className={cn("sobretitulo", className)}>{children}</p>;
 
-/** Ícone na moldura do site: quadrado verde translúcido com borda fina. */
+/** Ícone de traço fino num círculo de vidro. */
 export const Moldura = ({ icone: Icone, className }: { icone: LucideIcon; className?: string }) => (
-  <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-emerald-500/25 bg-emerald-500/10 text-emerald-600", className)} aria-hidden="true">
-    <Icone className="h-5 w-5" />
+  <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-emerald-600", className)} aria-hidden="true">
+    <Icone className="h-[18px] w-[18px]" strokeWidth={1.5} />
   </span>
 );
 
-/** Cartão de destaque do site: filete verde no alto, luz no canto e ícone de traço fino ao fundo. */
+/** Cartão de destaque do site: fio de luz no alto, luz no canto e ícone de traço fino ao fundo. */
 export const Destaque = ({ icone: Icone, tom = "verde", children, className }: { icone: LucideIcon; tom?: "verde" | "ambar"; children: ReactNode; className?: string }) => {
   const ambar = tom === "ambar";
   return (
-    <div className={cn("relative overflow-hidden rounded-3xl border", ambar ? "border-amber-400/30 bg-amber-400/[0.07]" : "border-emerald-500/30 bg-emerald-500/[0.07]", className)}>
-      <div className={cn("h-[3px] w-full bg-gradient-to-r", ambar ? "from-amber-400 to-amber-400/20" : "from-[#10b981] to-[#10b981]/20")} aria-hidden="true" />
-      <div className={cn("pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full blur-3xl", ambar ? "bg-amber-400/10" : "bg-[#10b981]/15")} aria-hidden="true" />
-      <Icone className="pointer-events-none absolute -bottom-5 -right-5 h-36 w-36 -rotate-[15deg] text-white/[0.09]" strokeWidth={0.5} aria-hidden="true" />
-      <div className="relative p-6">{children}</div>
+    <div className={cn("relative overflow-hidden rounded-[22px] border", ambar ? "border-amber-400/25 bg-amber-400/[0.05]" : "border-white/10 bg-emerald-500/[0.05]", className)}>
+      <div className={cn("h-px w-full bg-gradient-to-r from-transparent to-transparent", ambar ? "via-amber-400" : "via-[#34d399]")} aria-hidden="true" />
+      <div className={cn("respira pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full blur-3xl", ambar ? "bg-amber-400/10" : "bg-[#10b981]/15")} aria-hidden="true" />
+      <Icone className="pointer-events-none absolute -bottom-5 -right-5 h-36 w-36 -rotate-[15deg] text-white/[0.06]" strokeWidth={0.5} aria-hidden="true" />
+      <div className="relative p-5">{children}</div>
     </div>
   );
 };
@@ -52,12 +52,12 @@ export const Destaque = ({ icone: Icone, tom = "verde", children, className }: {
 export const Titulo = ({ children, sub, voltar, sobre }: { children: ReactNode; sub?: ReactNode; voltar?: string; sobre?: ReactNode }) => (
   <div className="mb-7 pt-3">
     {voltar && (
-      <Link to={voltar} className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-slate-500">
+      <Link to={voltar} className="mb-1 inline-flex min-h-[44px] items-center gap-1 text-sm font-medium text-slate-500">
         <ArrowLeft className="h-4 w-4" /> Voltar
       </Link>
     )}
     {sobre && <Sobretitulo className="mb-2">{sobre}</Sobretitulo>}
-    <h1 className="titulo text-[1.9em] text-slate-900">{children}</h1>
+    <h1 className="titulo text-[1.7em] text-slate-900">{children}</h1>
     {sub && <p className="mt-3 text-[0.95em] leading-relaxed text-slate-500">{sub}</p>}
   </div>
 );
@@ -104,8 +104,8 @@ export const Opcao = ({ ativo, onClick, children, className }: { ativo: boolean;
     onClick={onClick}
     aria-pressed={ativo}
     className={cn(
-      "min-h-[52px] rounded-2xl border px-4 py-3 text-left text-[0.95em] font-medium transition duration-200 active:scale-[0.99]",
-      ativo ? "border-emerald-600 bg-emerald-50 text-emerald-900 shadow-[0_0_0_1px_hsl(160,84%,39%)]" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300",
+      "min-h-[50px] rounded-2xl border px-4 py-3 text-left text-[0.95em] font-medium transition duration-200 active:scale-[0.99]",
+      ativo ? "border-emerald-600 bg-emerald-50 text-emerald-900" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300",
       className,
     )}
   >
@@ -116,7 +116,7 @@ export const Opcao = ({ ativo, onClick, children, className }: { ativo: boolean;
 export const Passos = ({ total, atual }: { total: number; atual: number }) => (
   <div className="mb-3 flex gap-1.5" aria-label={`Etapa ${atual + 1} de ${total}`}>
     {Array.from({ length: total }).map((_, i) => (
-      <div key={i} className={cn("h-[3px] flex-1 rounded-full transition-colors", i <= atual ? "bg-emerald-500" : "bg-slate-200")} />
+      <div key={i} className={cn("h-[2px] flex-1 rounded-full transition-colors duration-500", i <= atual ? "bg-emerald-500" : "bg-slate-200")} />
     ))}
   </div>
 );

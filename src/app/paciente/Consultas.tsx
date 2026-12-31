@@ -40,7 +40,7 @@ export const Pagar = ({ pedido, inicio, nome }: { pedido: Pedido; inicio: string
     }
   };
   return (
-    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
+    <div className="overflow-hidden rounded-[22px] border border-slate-200 bg-white">
       <div className="p-5">
         <div className="flex items-center justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
@@ -58,7 +58,7 @@ export const Pagar = ({ pedido, inicio, nome }: { pedido: Pedido; inicio: string
           <p className="shrink-0 text-[1.75em] font-extrabold leading-none tracking-tight text-slate-900">{reais(PLANO.avulsa)}</p>
         </div>
         <Button
-          className="mt-5 h-auto min-h-[54px] w-full whitespace-normal rounded-2xl bg-[#25D366] px-3 py-3 text-[0.9rem] font-bold leading-tight text-[#0F1115] shadow-lg shadow-[#25D366]/20 hover:bg-[#1ebe5b]"
+          className="mt-5 h-auto min-h-[50px] w-full whitespace-normal rounded-full bg-[#25D366] px-3 py-3 text-[0.9rem] font-semibold leading-tight text-[#0F1115] shadow-lg shadow-[#25D366]/20 hover:bg-[#1ebe5b]"
           onClick={abrir}
           disabled={abrindo}
         >
@@ -105,7 +105,7 @@ export const Consultas = () => {
       {meus.length === 0 && (
         <Cartao className="text-center">
           <p className="text-slate-500">Você ainda não marcou nenhuma consulta.</p>
-          <Button asChild className="mt-4 h-[48px] rounded-2xl">
+          <Button asChild className="mt-4 h-[46px] rounded-full">
             <Link to={r("/renovar")}>Pedir renovação</Link>
           </Button>
         </Cartao>
@@ -154,7 +154,7 @@ const TesteCamera = ({ onOk }: { onOk: () => void }) => {
       </div>
       {estado === "erro" && <p className="mt-2 text-sm text-red-600">Não conseguimos abrir a câmera. Libere a câmera e o microfone nas permissões do navegador.</p>}
       {estado !== "ok" && (
-        <Button variant="outline" className="mt-3 h-[48px] w-full rounded-xl" onClick={testar}>
+        <Button variant="outline" className="mt-3 h-[46px] w-full rounded-full" onClick={testar}>
           <Camera className="h-4 w-4" /> Testar câmera e microfone
         </Button>
       )}
@@ -233,7 +233,7 @@ export const SalaEspera = () => {
             </div>
           )}
           {expirada && (
-            <Button className="mt-4 h-[48px] w-full rounded-2xl" onClick={() => nav(r("/renovar"))}>
+            <Button className="mt-4 h-[46px] w-full rounded-full" onClick={() => nav(r("/renovar"))}>
               Escolher novo horário
             </Button>
           )}
@@ -265,7 +265,7 @@ export const SalaEspera = () => {
         {plantao ? "Sua consulta" : reservada ? "Reserva" : "Sala de espera"}
       </Titulo>
 
-      <div className="rounded-3xl border border-emerald-200 bg-gradient-to-br from-[#123326] to-[#16191f] p-5 text-white">
+      <div className="rounded-[22px] border border-emerald-200 bg-gradient-to-br from-[#123326] to-[#16191f] p-5 text-white">
         <p className="flex items-center gap-2 text-sm text-white/70">
           <Clock className="h-4 w-4" /> {plantao ? (reservada ? "Na fila · comprovante em conferência" : "Na fila do médico de plantão") : faltaTexto}
         </p>
@@ -331,7 +331,7 @@ export const SalaEspera = () => {
             <SeletorHorario valor={novo} onChange={setNovo} />
             <div className="mt-4 flex gap-2">
               <Button
-                className="h-[48px] flex-1 rounded-xl"
+                className="h-[46px] flex-1 rounded-full"
                 disabled={!novo || ocupado}
                 onClick={async () => {
                   if (novo && (await executar(() => acoes.remarcar(c.id, novo)))) {
@@ -342,7 +342,7 @@ export const SalaEspera = () => {
               >
                 Confirmar
               </Button>
-              <Button variant="outline" className="h-[48px] rounded-xl" onClick={() => setRemarcando(false)}>
+              <Button variant="outline" className="h-[46px] rounded-full" onClick={() => setRemarcando(false)}>
                 Voltar
               </Button>
             </div>
@@ -350,13 +350,13 @@ export const SalaEspera = () => {
         ) : (
           <div className="flex gap-2">
             {!plantao && (
-              <Button variant="outline" className="h-[48px] flex-1 rounded-xl" onClick={() => setRemarcando(true)}>
+              <Button variant="outline" className="h-[46px] flex-1 rounded-full" onClick={() => setRemarcando(true)}>
                 Remarcar
               </Button>
             )}
             <Button
               variant="ghost"
-              className={cn("h-[48px] rounded-xl text-slate-500", plantao && "flex-1")}
+              className={cn("h-[46px] rounded-full text-slate-500", plantao && "flex-1")}
               disabled={ocupado}
               onClick={async () => {
                 const pergunta = plantao

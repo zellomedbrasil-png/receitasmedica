@@ -19,10 +19,10 @@ import { PlantaoEnviado, TelaComprovante, TelaPagamento } from "./Plantao";
 
 const SimNao = ({ valor, set, sim = "Sim", nao = "Não" }: { valor: boolean | null; set: (v: boolean) => void; sim?: string; nao?: string }) => (
   <div className="mt-3 grid gap-2">
-    <Opcao ativo={valor === false} onClick={() => set(false)} className="min-h-14 text-center text-lg">
+    <Opcao ativo={valor === false} onClick={() => set(false)} className="min-h-[50px] text-center">
       {nao}
     </Opcao>
-    <Opcao ativo={valor === true} onClick={() => set(true)} className="min-h-14 text-center text-lg">
+    <Opcao ativo={valor === true} onClick={() => set(true)} className="min-h-[50px] text-center">
       {sim}
     </Opcao>
   </div>
@@ -47,6 +47,7 @@ const Renovar = () => {
   const p = e.pacientes.find((x) => x.id === e.pacienteLogadoId)!;
   const ativos = p.medicamentos.filter((m) => m.ativo);
 
+  const [incluindo, setIncluindo] = useState(false);
   // Volta de onde parou, se a página fechou enquanto a pessoa pagava no banco.
   const [salvo] = useState(() => lerRascunho<Rascunho>("renovacao", p.id));
   const [passo, setPasso] = useState(salvo.passo ?? 0);
@@ -92,7 +93,7 @@ const Renovar = () => {
         <p className="mt-2 text-slate-500">
           {comprovante ? "A secretária confere o pagamento e o médico de plantão chama você pelo WhatsApp." : aguardando ? "Falta combinar o pagamento para confirmar." : "Para mudar o horário, abra a sala de espera."}
         </p>
-        <Button className="mt-5 h-[48px] w-full rounded-2xl" onClick={() => nav(r(`/consultas/${aberto.consultaId}`))}>
+        <Button className="mt-5 h-[46px] w-full rounded-full" onClick={() => nav(r(`/consultas/${aberto.consultaId}`))}>
           {comprovante ? "Ver minha consulta" : aguardando ? "Ver reserva e pagamento" : "Abrir sala de espera"}
         </Button>
       </Cartao>
@@ -198,7 +199,7 @@ const Renovar = () => {
               );
             })}
             {ativos.length === 0 && <p className="text-[0.95em] text-slate-500">Escreva aqui os remédios que você usa todo dia. Dá para mudar depois.</p>}
-            <NovoRemedio pacienteId={p.id} destaque={ativos.length === 0} />
+            <NovoRemedio pacienteId={p.id} destaque={ativos.length === 0} aoAbrir={setIncluindo} />
             {ativos.length === 0 && (
               <Link to={r("/nova-consulta")} className="block pt-1 text-sm font-medium text-emerald-700 underline">
                 Não usa remédio todo dia? Peça uma consulta nova.
@@ -280,9 +281,9 @@ const Renovar = () => {
 
       {etapa < 2 && (
         <>
-          {/* Respondeu: o botão fica à vista, acima do menu, sem precisar rolar. Com sintoma novo não, para não cobrir o aviso do SAMU. */}
-          <div className={cn("mt-4 rounded-2xl", podeAvancar && !(etapa === 1 && sintoma) && "sticky bottom-[calc(4.6rem+env(safe-area-inset-bottom))] z-10 bg-white")}>
-          <Button className="h-[54px] w-full rounded-2xl text-base font-semibold shadow-lg shadow-emerald-600/20" disabled={!podeAvancar} onClick={avancar}>
+          {/* Respondeu: o botão fica à vista, acima do menu, sem precisar rolar. Com sintoma novo não, para não cobrir o aviso do SAMU; nem com a caixa de remédio aberta, para não cobrir os campos. */}
+          <div className={cn("mt-4", podeAvancar && !incluindo && !(etapa === 1 && sintoma) && "barra-acao")}>
+          <Button className="h-[50px] w-full rounded-full text-base font-semibold" disabled={!podeAvancar} onClick={avancar}>
             {etapa === 1 && q === respondidas.length - 1 ? "Ir para o pagamento" : "Continuar"} <ArrowRight className="h-4 w-4" />
           </Button>
           </div>

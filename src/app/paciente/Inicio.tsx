@@ -34,7 +34,7 @@ const Inicio = () => {
     <div className="space-y-4">
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="pb-2 pt-3">
         <Sobretitulo>{saudacao()}</Sobretitulo>
-        <h1 className="titulo mt-2 text-[2.3em] text-slate-900">
+        <h1 className="titulo mt-2 text-[2em] text-slate-900">
           {p.nome.split(" ")[0]}
           <span className="text-emerald-600">.</span>
         </h1>
@@ -70,20 +70,25 @@ const Inicio = () => {
       {!aberto && !continuar && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
           <Destaque icone={ClipboardCheck}>
-            <Moldura icone={RefreshCw} />
-            <p className="titulo mt-5 text-[1.45em] text-white">Renovar receita</p>
+            <div className="flex items-center justify-between gap-3">
+              <Moldura icone={RefreshCw} />
+              <p className="text-right text-sm leading-tight text-white/60">
+                <span className="block text-[1.25rem] font-semibold tracking-tight text-white">{reais(PLANO.avulsa)}</span>
+                pagamento único
+              </p>
+            </div>
+            <p className="titulo mt-4 text-[1.4em] text-white">Renovar receita</p>
             <p className="mt-2 text-[0.95em] leading-relaxed text-white/70">Escolha os remédios, responda 3 perguntas e pague. O médico de plantão chama você por vídeo e decide a renovação na consulta.</p>
-            <Button className="mt-6 h-[52px] w-full rounded-2xl text-base" onClick={() => nav(r("/renovar"))}>
+            <Button className="mt-5 h-[50px] w-full rounded-full text-base" onClick={() => nav(r("/renovar"))}>
               Pedir renovação <ArrowRight className="h-4 w-4" />
             </Button>
-            <p className="mt-3 text-center text-sm text-white/60">{reais(PLANO.avulsa)} · pagamento único</p>
           </Destaque>
         </motion.div>
       )}
 
       {ultima && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-          <Cartao className="p-6">
+          <Cartao>
             <div className="flex items-start justify-between gap-3">
               <Sobretitulo>Última receita</Sobretitulo>
               <Selo cor="verde">Enviada</Selo>
@@ -122,7 +127,7 @@ const Seguir = ({ children, className }: { children: ReactNode; className?: stri
 );
 
 const Atalho = ({ icone, titulo, sub, para }: { icone: LucideIcon; titulo: string; sub: string; para: string }) => (
-  <Link to={para} className="flex items-center gap-4 px-5 py-4 transition active:bg-white/[0.03]">
+  <Link to={para} className="flex items-center gap-4 px-5 py-3.5 transition active:bg-white/[0.03]">
     <Moldura icone={icone} />
     <span className="min-w-0 flex-1">
       <span className="block font-semibold tracking-tight text-slate-900">{titulo}</span>

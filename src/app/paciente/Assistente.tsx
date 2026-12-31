@@ -61,7 +61,7 @@ const Assistente = () => {
         </div>
       </div>
 
-      <div className="flex-1 space-y-3 overflow-y-auto rounded-3xl bg-white/[0.03] p-4 ring-1 ring-white/[0.08]">
+      <div className="flex-1 space-y-3 overflow-y-auto rounded-[22px] bg-white/[0.03] p-4 ring-1 ring-white/[0.08]">
         {msgs.map((m) => (
           <div key={m.id} className={cn("flex flex-col", m.de === "paciente" ? "items-end" : "items-start")}>
             {m.de === "equipe" && (
@@ -87,7 +87,7 @@ const Assistente = () => {
                   <button
                     key={a}
                     onClick={() => clicarAcao(a)}
-                    className="rounded-full border border-emerald-600 px-3 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50"
+                    className="rounded-full border border-emerald-200 min-h-[44px] px-4 text-sm font-medium text-emerald-700 hover:bg-emerald-50"
                   >
                     {ROTULO_ACAO[a].rotulo}
                   </button>
@@ -107,7 +107,7 @@ const Assistente = () => {
         }}
       >
         <Input placeholder="Escreva sua mensagem" value={texto} onChange={(ev) => setTexto(ev.target.value)} className="h-11" />
-        <Button type="submit" size="icon" className="h-11 w-11" aria-label="Enviar">
+        <Button type="submit" size="icon" className="h-11 w-11 shrink-0 rounded-full" aria-label="Enviar">
           <Send className="h-4 w-4" />
         </Button>
       </form>

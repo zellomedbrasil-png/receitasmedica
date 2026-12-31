@@ -80,7 +80,7 @@ const Entrar = () => {
           </ul>
         </motion.div>
 
-        <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-5">
+        <div className="mt-8 rounded-[22px] border border-slate-200 bg-white p-5">
           {etapa === "destino" ? (
             <form
               className="space-y-3"
@@ -101,7 +101,7 @@ const Entrar = () => {
                   placeholder="seuemail@exemplo.com"
                   value={destino}
                   onChange={(ev) => setDestino(ev.target.value)}
-                  className="h-14 rounded-2xl text-lg"
+                  className="h-[52px] rounded-2xl text-lg"
                 />
               ) : (
                 <Input
@@ -111,10 +111,10 @@ const Entrar = () => {
                   placeholder="(85) 9 0000-0000"
                   value={destino}
                   onChange={(ev) => setDestino(mascaraTelefone(ev.target.value))}
-                  className="h-14 rounded-2xl text-lg"
+                  className="h-[52px] rounded-2xl text-lg"
                 />
               )}
-              <Button type="submit" className="h-[54px] w-full rounded-2xl text-base font-semibold" disabled={!destinoOk || ocupado}>
+              <Button type="submit" className="h-[50px] w-full rounded-full text-base font-semibold" disabled={!destinoOk || ocupado}>
                 {ocupado && <Loader2 className="h-4 w-4 animate-spin" />}
                 {porEmail ? "Receber código por e-mail" : "Receber código no WhatsApp"}
               </Button>
@@ -157,9 +157,9 @@ const Entrar = () => {
                   setCodigo(v);
                   if (v.length === 6 && !ocupado) void confirmar(v);
                 }}
-                className="h-14 rounded-2xl text-center text-2xl tracking-[0.5em]"
+                className="h-[52px] rounded-2xl text-center text-2xl tracking-[0.5em]"
               />
-              <Button type="submit" className="h-[54px] w-full rounded-2xl text-base font-semibold" disabled={codigo.length !== 6 || ocupado}>
+              <Button type="submit" className="h-[50px] w-full rounded-full text-base font-semibold" disabled={codigo.length !== 6 || ocupado}>
                 {ocupado && <Loader2 className="h-4 w-4 animate-spin" />}
                 Continuar
               </Button>

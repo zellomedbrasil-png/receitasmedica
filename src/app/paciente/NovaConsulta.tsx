@@ -62,7 +62,7 @@ const NovaConsulta = () => {
         <CalendarCheck className="mx-auto h-12 w-12 text-emerald-500" />
         <h1 className="mt-3 text-xl font-bold text-slate-900">{aberto.comprovante && aberto.status === "aguardando_pagamento" ? "Recebemos o seu comprovante" : "Você já tem uma consulta reservada ou marcada"}</h1>
         <p className="mt-2 text-slate-500">Conte ao médico nessa consulta, ou cancele e peça outra.</p>
-        <Button className="mt-5 h-[48px] w-full rounded-2xl" onClick={() => nav(r(`/consultas/${aberto.consultaId}`))}>
+        <Button className="mt-5 h-[46px] w-full rounded-full" onClick={() => nav(r(`/consultas/${aberto.consultaId}`))}>
           Ver minha consulta
         </Button>
       </Cartao>
@@ -155,10 +155,10 @@ const NovaConsulta = () => {
             <Cartao>
               <p className="text-lg font-semibold text-slate-900">Teve febre?</p>
               <div className="mt-3 grid gap-2">
-                <Opcao ativo={febre === false} onClick={() => setFebre(false)} className="min-h-14 text-center text-lg">
+                <Opcao ativo={febre === false} onClick={() => setFebre(false)} className="min-h-[50px] text-center">
                   Não
                 </Opcao>
-                <Opcao ativo={febre === true} onClick={() => setFebre(true)} className="min-h-14 text-center text-lg">
+                <Opcao ativo={febre === true} onClick={() => setFebre(true)} className="min-h-[50px] text-center">
                   Sim
                 </Opcao>
               </div>
@@ -178,10 +178,10 @@ const NovaConsulta = () => {
           <Cartao>
             <p className="text-lg font-semibold text-slate-900">Está com falta de ar, dor no peito, confusão, desmaio, manchas roxas na pele ou febre acima de 39 °C que não baixa?</p>
             <div className="mt-3 grid gap-2">
-              <Opcao ativo={alarme === false} onClick={() => setAlarme(false)} className="min-h-14 text-center text-lg">
+              <Opcao ativo={alarme === false} onClick={() => setAlarme(false)} className="min-h-[50px] text-center">
                 Não
               </Opcao>
-              <Opcao ativo={alarme === true} onClick={() => setAlarme(true)} className="min-h-14 text-center text-lg">
+              <Opcao ativo={alarme === true} onClick={() => setAlarme(true)} className="min-h-[50px] text-center">
                 Sim
               </Opcao>
             </div>
@@ -207,8 +207,8 @@ const NovaConsulta = () => {
       {etapa < 2 && (
         <>
           {/* Respondeu: o botão fica à vista, acima do menu, sem precisar rolar. */}
-          <div className={cn("mt-4 rounded-2xl", podeAvancar && "sticky bottom-[calc(4.6rem+env(safe-area-inset-bottom))] z-10 bg-white")}>
-          <Button className="h-[54px] w-full rounded-2xl text-base font-semibold shadow-lg shadow-emerald-600/20" disabled={!podeAvancar} onClick={avancar}>
+          <div className={cn("mt-4", podeAvancar && "barra-acao")}>
+          <Button className="h-[50px] w-full rounded-full text-base font-semibold" disabled={!podeAvancar} onClick={avancar}>
             {etapa === 1 ? "Ir para o pagamento" : "Continuar"} <ArrowRight className="h-4 w-4" />
           </Button>
           </div>

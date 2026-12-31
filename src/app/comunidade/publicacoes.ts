@@ -62,7 +62,7 @@ const exemplo = (): Publicacao[] =>
   MODELOS.map((m, i) => ({
     ...m,
     id: `modelo-${i + 1}`,
-    data: "2026-12-31T12:00:00-03:00",
+    data: "2026-12-30T12:00:00-03:00",
     // O último fica na fila, para mostrar a aprovação no painel.
     status: i === MODELOS.length - 1 ? "aguardando" : "publicada",
     versao: 1,

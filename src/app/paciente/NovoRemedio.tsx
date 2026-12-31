@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,10 +12,15 @@ const CONDICOES = ["Pressão alta", "Diabetes", "Colesterol", "Tireoide", "Outro
  * Caixa para incluir um remédio ali mesmo, sem mandar o paciente para outra tela.
  * Usada na renovação (antes ficava no cadastro e no Perfil).
  */
-const NovoRemedio = ({ pacienteId, destaque = false }: { pacienteId: string; destaque?: boolean }) => {
+const NovoRemedio = ({ pacienteId, destaque = false, aoAbrir }: { pacienteId: string; destaque?: boolean; aoAbrir?: (aberto: boolean) => void }) => {
   // Quem chegou sem nenhum remédio fica com a caixa aberta para incluir vários seguidos.
   const [fixo] = useState(destaque);
   const [aberto, setAberto] = useState(destaque);
+  // Avisa a tela, para o botão fixo não cobrir os campos.
+  useEffect(() => {
+    aoAbrir?.(aberto);
+    return () => aoAbrir?.(false);
+  }, [aberto, aoAbrir]);
   const [novo, setNovo] = useState({ nome: "", posologia: "", condicao: "" });
   const [faltaCondicao, setFaltaCondicao] = useState(false);
   const [ocupado, setOcupado] = useState(false);
@@ -23,7 +28,7 @@ const NovoRemedio = ({ pacienteId, destaque = false }: { pacienteId: string; des
 
   if (!aberto)
     return (
-      <Button variant="outline" className="h-[48px] w-full rounded-2xl border-dashed text-base" onClick={() => setAberto(true)}>
+      <Button variant="outline" className="h-[46px] w-full rounded-full border-dashed text-base" onClick={() => setAberto(true)}>
         <Plus className="h-4 w-4" /> Incluir outro remédio
       </Button>
     );
@@ -66,7 +71,7 @@ const NovoRemedio = ({ pacienteId, destaque = false }: { pacienteId: string; des
         ))}
       </div>
       {faltaCondicao && <p role="alert" className="text-sm font-semibold text-amber-800">Toque em uma das opções acima para dizer para que serve.</p>}
-      <Button variant="outline" className="h-[48px] w-full rounded-xl" onClick={() => void incluir()} disabled={!novo.nome.trim() || ocupado}>
+      <Button variant="outline" className="h-[46px] w-full rounded-full" onClick={() => void incluir()} disabled={!novo.nome.trim() || ocupado}>
         {ocupado ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Adicionar remédio
       </Button>
     </div>

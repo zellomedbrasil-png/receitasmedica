@@ -50,7 +50,7 @@ const Receitas = () => {
         {lista.length === 0 && (
           <Cartao className="text-center text-slate-500">
             Nenhuma receita enviada ainda. Depois da teleconsulta, o envio aparece aqui.
-            <Button asChild className="mt-4 h-[48px] w-full rounded-2xl">
+            <Button asChild className="mt-4 h-[46px] w-full rounded-full">
               <Link to={r("/renovar")}>Pedir renovação</Link>
             </Button>
           </Cartao>

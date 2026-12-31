@@ -1386,7 +1386,7 @@ const EquipeApp = () => {
         </aside>
 
         <main className="min-w-0 flex-1 p-6 lg:p-8">
-          <div className="mb-4 flex gap-2 overflow-x-auto md:hidden">
+          <div className="mb-4 flex flex-wrap gap-2 md:hidden">
             {menu.map(([id, rotulo]) => (
               <Button
                 key={id}

@@ -210,11 +210,11 @@
 
 /* ─── Linguagem do site oficial (Dr. Roberto, 31/12/2026: "o site oficial deve servir de base") ─── */
 
-/* Títulos: peso 800, letras juntas, linha curta, como os h1 e h2 da home. */
+/* Títulos: peso 700, letras juntas, linha curta, como os h1 e h2 da home. */
 .titulo {
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
   text-wrap: balance;
 }
 .sobretitulo {
@@ -231,25 +231,49 @@
 
 /* Cartão translúcido com luz de cima, como os da home. */
 .tema-site .bg-white.border {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.025)), #0f1115;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015)), #0f1115;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
-/* Botão principal: o degradê e o brilho do "Contratar Consulta Avulsa". */
+/* Botão principal: fino, em pílula, com fio de luz no alto e um brilho que atravessa ao tocar. */
 .tema-site .bg-primary {
-  background-image: linear-gradient(90deg, #6ee7b7, #34d399 50%, #10b981);
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(180deg, #4fdcab, #1fbf8a);
   color: #04241a;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
-  box-shadow: 0 12px 32px -14px rgba(16, 185, 129, 0.7);
-  transition: transform 0.25s, box-shadow 0.25s, filter 0.25s;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 22px -14px rgba(16, 185, 129, 0.75);
+  transition: transform 0.3s, box-shadow 0.3s, filter 0.3s;
+}
+.tema-site .bg-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
+  transform: translateX(-110%);
+  pointer-events: none;
 }
 .tema-site .bg-primary:active {
   transform: scale(0.985);
 }
+.tema-site .bg-primary:active::after {
+  transform: translateX(110%);
+  transition: transform 0.6s ease-out;
+}
+.tema-site .lucide-arrow-right {
+  transition: transform 0.3s;
+}
 @media (hover: hover) {
   .tema-site .bg-primary:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 16px 40px -12px rgba(16, 185, 129, 0.85);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 12px 28px -14px rgba(16, 185, 129, 0.95);
+  }
+  .tema-site .bg-primary:hover::after {
+    transform: translateX(110%);
+    transition: transform 0.8s ease-out;
+  }
+  .tema-site :is(a, button):hover .lucide-arrow-right {
+    transform: translateX(3px);
   }
 }
 .tema-site .bg-primary:disabled {
@@ -261,10 +285,10 @@
 
 /* Botão secundário: vidro, borda fina. */
 .tema-site .border-input.bg-background {
-  background: rgba(255, 255, 255, 0.045);
-  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.025);
+  border-color: rgba(255, 255, 255, 0.13);
   color: rgba(255, 255, 255, 0.92);
-  font-weight: 600;
+  font-weight: 500;
 }
 .tema-site input.border-input.bg-background,
 .tema-site textarea.border-input.bg-background {
@@ -274,4 +298,55 @@
 /* Luz ambiente no alto da página, como no hero. */
 .luz-ambiente {
   background: radial-gradient(ellipse 100% 100% at 50% 0%, rgba(16, 185, 129, 0.15), transparent);
+}
+
+/* ─── Versão minimalista (Dr. Roberto, 31/12/2026). Altura de toque mínima: 44px. ─── */
+
+/* Ícones de traço fino (os que já definem o próprio traço ficam como estão). */
+.tema-site svg.lucide[stroke-width="2"] {
+  stroke-width: 1.6;
+}
+
+/* Botão que acompanha a tela, 10px acima do menu (62px), com o conteúdo sumindo por trás. */
+.barra-acao {
+  position: sticky;
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  z-index: 10;
+}
+.barra-acao::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -20px -20px -12px;
+  background: linear-gradient(180deg, transparent, #0f1115 45%);
+  pointer-events: none;
+}
+
+/* Fio de luz da aba aberta: desliza de uma aba para outra. */
+.fio-aba {
+  position: absolute;
+  top: -1px;
+  height: 2px;
+  width: 28px;
+  border-radius: 2px;
+  background: #34d399;
+  box-shadow: 0 2px 12px 1px rgba(52, 211, 153, 0.55);
+}
+
+/* Luz do cartão de destaque, respirando devagar. */
+.respira {
+  animation: respira 7s ease-in-out infinite;
+}
+@keyframes respira {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .respira {
+    animation: none;
+  }
+  .tema-site .bg-primary::after {
+    display: none;
+  }
 }

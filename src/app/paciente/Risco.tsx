@@ -7,7 +7,7 @@ import { linkWhatsappClinica } from "../pagamentos";
  * equipe é avisada na hora por um alerta no painel.
  */
 const ApoioRisco = ({ equipeAvisada }: { equipeAvisada: boolean }) => (
-  <div className="space-y-3 rounded-3xl border-2 border-rose-200 bg-rose-50 p-5 text-rose-950">
+  <div className="space-y-3 rounded-[22px] border-2 border-rose-200 bg-rose-50 p-5 text-rose-950">
     <p className="flex items-center gap-2 font-bold">
       <HeartHandshake className="h-5 w-5" /> Obrigado por contar. Você não está sozinho(a).
     </p>

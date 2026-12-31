@@ -37,7 +37,7 @@ const Instalar = () => {
         <Download className="h-5 w-5" /> Tenha o app na tela do celular
       </p>
       {evento ? (
-        <Button className="mt-3 h-[48px] w-full rounded-xl" onClick={() => evento.prompt()}>
+        <Button className="mt-3 h-[46px] w-full rounded-full" onClick={() => evento.prompt()}>
           Instalar o app
         </Button>
       ) : (
@@ -72,7 +72,7 @@ const Perfil = () => {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-4">
-        <div className="grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-xl font-bold text-white">
+        <div className="grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-xl font-bold text-white">
           {p.nome
             .split(" ")
             .filter((_, i, a) => i === 0 || i === a.length - 1)
@@ -134,7 +134,7 @@ const Perfil = () => {
                 <button
                   aria-label={`Parei de usar ${m.nome}`}
                   title="Parei de usar"
-                  className="flex items-center gap-1 rounded-lg p-2 text-xs text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  className="min-h-[44px] flex items-center gap-1 rounded-lg p-2 text-xs text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                   onClick={() => tentar(acoes.alterarRemedio(m.id, { ativo: false }))}
                 >
                   <PauseCircle className="h-4 w-4" /> Parei
@@ -189,7 +189,7 @@ const Perfil = () => {
         </label>
       </Cartao>
 
-      <Button variant="outline" className="h-[48px] w-full rounded-2xl" onClick={() => tentar(acoes.sair())}>
+      <Button variant="outline" className="h-[46px] w-full rounded-full" onClick={() => tentar(acoes.sair())}>
         Sair da conta
       </Button>
     </div>

@@ -82,7 +82,7 @@ const Cadastro = ({ email, whatsapp, voltar }: { email: string; whatsapp: string
             <Campo rotulo="Alergia a algum remédio?">
               <Input className={input} placeholder="Se não tiver, escreva “nenhuma”" value={d.alergias} onChange={(e) => setD({ ...d, alergias: e.target.value })} />
             </Campo>
-            <Button className="h-[54px] w-full rounded-2xl text-base font-semibold" disabled={!dadosOk} onClick={() => setPasso(1)}>
+            <Button className="h-[50px] w-full rounded-full text-base font-semibold" disabled={!dadosOk} onClick={() => setPasso(1)}>
               Continuar
             </Button>
           </div>
@@ -119,7 +119,7 @@ const Cadastro = ({ email, whatsapp, voltar }: { email: string; whatsapp: string
               .
             </p>
             <Button
-              className="h-[54px] w-full rounded-2xl text-base font-semibold"
+              className="h-[50px] w-full rounded-full text-base font-semibold"
               disabled={!aceite.tele || !aceite.lgpd || ocupado}
               onClick={async () => {
                 setOcupado(true);

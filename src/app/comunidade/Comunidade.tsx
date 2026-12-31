@@ -75,7 +75,7 @@ const Acoes = ({ p }: { p: Publicacao }) => {
 };
 
 const FaleConosco = ({ titulo }: { titulo?: string }) => (
-  <Cartao className="p-6">
+  <Cartao>
     <p className="text-[1.1em] font-semibold tracking-tight text-slate-900">{titulo ? "Ficou com dúvida?" : "Sobre o que você quer ler?"}</p>
     <p className="mt-1 text-[0.95em] text-slate-500">
       {titulo ? "Fale com a nossa equipe no WhatsApp." : "Mande sua sugestão para a nossa equipe no WhatsApp."} A conversa é privada e não substitui a consulta.
@@ -84,7 +84,7 @@ const FaleConosco = ({ titulo }: { titulo?: string }) => (
       href={linkWhatsappClinica(titulo ? `Olá! Li "${titulo}" na Comunidade do app e tenho uma dúvida.` : "Olá! Tenho uma sugestão de assunto para a Comunidade do app.")}
       target="_blank"
       rel="noreferrer"
-      className="mt-3 flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-white/[0.14] bg-white/[0.045] font-semibold text-slate-800"
+      className="mt-3 flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-white/[0.14] bg-white/[0.045] font-semibold text-slate-800"
     >
       <MessageCircle className="h-5 w-5" /> {titulo ? "Perguntar no WhatsApp" : "Sugerir um assunto"}
     </a>

@@ -156,18 +156,18 @@ const PacienteApp = () => {
         <AvisoDemo />
       </div>
       <div className="relative mx-auto flex min-h-[calc(100dvh-24px)] max-w-md flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/[0.07] bg-slate-50/85 px-5 py-3 backdrop-blur-xl print:hidden">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/[0.07] bg-slate-50/85 px-5 py-2 backdrop-blur-xl print:hidden">
           <Link to={r()} aria-label="Início">
             <Logo pequeno />
           </Link>
           <Link
             to={r("/avisos")}
             aria-label={`Avisos${naoLidas ? `, ${naoLidas} novos` : ""}`}
-            className="relative grid h-10 w-10 place-items-center rounded-xl bg-white/[0.05] text-slate-600 ring-1 ring-white/10"
+            className="relative grid h-11 w-11 place-items-center rounded-full text-slate-600 transition active:bg-white/[0.06]"
           >
             <Bell className="h-5 w-5" />
             {naoLidas > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{naoLidas}</span>
+              <span className="absolute right-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{naoLidas}</span>
             )}
           </Link>
         </header>
@@ -203,13 +203,12 @@ const PacienteApp = () => {
                 key={para}
                 to={para}
                 end={fim}
-                className={({ isActive }) => cn("flex flex-col items-center gap-1 py-2 text-xs max-[359px]:!text-[0.68rem] font-semibold", isActive ? "text-emerald-600" : "text-slate-400")}
+                className={({ isActive }) => cn("relative flex h-[62px] flex-col items-center justify-center gap-1 text-xs max-[359px]:!text-[0.68rem] font-medium transition-colors", isActive ? "text-emerald-600" : "text-slate-400")}
               >
                 {({ isActive }) => (
                   <>
-                    <span className={cn("grid h-8 w-14 place-items-center rounded-full transition", isActive && "bg-emerald-500/[0.14]")}>
-                      <Icone className="h-5 w-5" />
-                    </span>
+                    {isActive && <motion.span layoutId="aba-ativa" className="fio-aba" transition={{ type: "spring", stiffness: 420, damping: 36 }} aria-hidden="true" />}
+                    <Icone className="h-5 w-5" />
                     {rotulo}
                   </>
                 )}
