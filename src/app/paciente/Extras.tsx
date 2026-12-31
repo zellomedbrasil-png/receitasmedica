@@ -66,7 +66,7 @@ const PERGUNTAS = [
   },
   {
     p: "Quais remédios vocês renovam?",
-    r: "Remédios de uso contínuo de um tratamento que você já faz, como pressão, diabetes, colesterol, tireoide e antidepressivos, sempre com avaliação na teleconsulta e sem garantia de receita. Não renovamos remédios de receita azul (B) ou amarela (A), como calmantes e alguns remédios para dormir. Antibiótico não é renovação: peça uma consulta nova e o médico avalia. A consulta nova também serve para quem ainda não tem tratamento, pelo mesmo valor de R$ 39.",
+    r: "Remédios de uso contínuo de um tratamento que você já faz, como pressão, diabetes, colesterol, tireoide e antidepressivos, sempre com avaliação na teleconsulta e sem garantia de receita. Remédios de receita azul (B) ou amarela (A), como calmantes e alguns remédios para dormir, também são avaliados na consulta. Antibiótico não é renovação: peça uma consulta nova e o médico avalia. A consulta nova também serve para quem ainda não tem tratamento, pelo mesmo valor de R$ 39.",
   },
   {
     p: "Como recebo a receita?",

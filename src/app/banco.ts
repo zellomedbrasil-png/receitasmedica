@@ -29,6 +29,7 @@ import {
   Pedido,
   Receita,
   estadoVazio,
+  validarComprovante,
   lerEstado,
   atualizar,
   salvar,
@@ -109,6 +110,8 @@ const pedido = (l: Linha, consultas: Linha[]): Pedido => ({
   status: l.status as Pedido["status"],
   consultaId: txt(consultas.find((c) => c.pedido_id === l.id)?.id),
   reservadoAte: opc(l.reservado_ate),
+  comprovante: opc(l.comprovante_path),
+  comprovanteEm: opc(l.comprovante_em),
   pagoEm: opc(l.pago_em),
   concluidoEm: opc(l.concluido_em),
   motivoNaoRenovado: opc(l.motivo_nao_renovado),
@@ -247,6 +250,8 @@ async function lerEquipe(base: Estado, papel: Papel): Promise<Estado> {
             status: a.pedido_status,
             pagamento: a.pagamento,
             reservado_ate: a.reservado_ate,
+            comprovante_path: a.comprovante_path,
+            comprovante_em: a.comprovante_em,
             pago_em: a.pago_em,
             concluido_em: a.concluido_em,
             motivo_nao_renovado: a.motivo_nao_renovado,
@@ -421,6 +426,13 @@ export const acoesBanco: Acoes = {
   alterarRemedio: (remedioId, campos) => depois(checar(sb().from("medicamentos").update(campos).eq("id", remedioId))).then(() => undefined),
 
   reservar: async (d) => txt(await rpc("reservar_consulta", { p_medicamento_ids: d.medicamentoIds, p_triagem: d.triagem, p_inicio: d.inicio, p_pagamento: "avulsa", p_tipo: d.tipo })),
+  pedirPlantao: async (d) => {
+    validarComprovante(d.comprovante);
+    const ext = (d.comprovante.name.split(".").pop() || "").toLowerCase().replace(/[^a-z0-9]/g, "") || (d.comprovante.type === "application/pdf" ? "pdf" : "jpg");
+    const caminho = `${d.pacienteId}/comprovante-${Date.now()}.${ext}`;
+    await checar(sb().storage.from("comprovantes").upload(caminho, d.comprovante, { contentType: d.comprovante.type, upsert: false }));
+    return txt(await rpc("pedir_plantao", { p_medicamento_ids: d.medicamentoIds, p_triagem: d.triagem, p_tipo: d.tipo, p_comprovante_path: caminho }));
+  },
   remarcar: (consultaId, inicio) => rpc("remarcar_consulta", { p_consulta: consultaId, p_inicio: inicio }).then(() => undefined),
   cancelarConsulta: (consultaId) => rpc("cancelar_consulta", { p_consulta: consultaId }).then(() => undefined),
 
@@ -501,6 +513,13 @@ export const acoesBanco: Acoes = {
   urlPdf: async (rx) => {
     if (!rx.pdf) return null;
     const { data, error } = await sb().storage.from("receitas").createSignedUrl(rx.pdf, 300);
+    if (error) erroAmigavel(error);
+    return data?.signedUrl ?? null;
+  },
+
+  urlComprovante: async (p) => {
+    if (!p.comprovante) return null;
+    const { data, error } = await sb().storage.from("comprovantes").createSignedUrl(p.comprovante, 300);
     if (error) erroAmigavel(error);
     return data?.signedUrl ?? null;
   },

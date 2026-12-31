@@ -33,6 +33,8 @@ import {
   salvar,
   soDigitos,
   uid,
+  Pedido,
+  validarComprovante,
 } from "./dados";
 import { acoesBanco } from "./banco";
 
@@ -62,6 +64,8 @@ export type Acoes = {
   incluirRemedio: (pacienteId: string, m: Omit<Medicamento, "id" | "ativo">) => Promise<void>;
   alterarRemedio: (remedioId: string, campos: Partial<Omit<Medicamento, "id">>) => Promise<void>;
   reservar: (dados: { pacienteId: string; tipo: TipoPedido; medicamentoIds: string[]; triagem: Triagem; inicio: string }) => Promise<string>;
+  /** Plantão (31/12/2026): paciente pagou e envia o comprovante; o pedido vai para o médico de plantão. Devolve a consulta. */
+  pedirPlantao: (dados: { pacienteId: string; tipo: TipoPedido; medicamentoIds: string[]; triagem: Triagem; comprovante: File }) => Promise<string>;
   remarcar: (consultaId: string, inicio: string) => Promise<void>;
   cancelarConsulta: (consultaId: string) => Promise<void>;
   enviarMensagem: (pacienteId: string, de: Mensagem["de"], texto: string, acoesChat?: AcaoChat[]) => Promise<void>;
@@ -82,6 +86,8 @@ export type Acoes = {
   expirarReservas: () => Promise<void>;
   /** Endereço para abrir o PDF da receita (link temporário no banco). */
   urlPdf: (receita: Receita) => Promise<string | null>;
+  /** Endereço para abrir o comprovante de pagamento (link temporário no banco). */
+  urlComprovante: (pedido: Pedido) => Promise<string | null>;
   recarregar: () => Promise<void>;
 };
 
@@ -98,6 +104,19 @@ const lerArquivo = (f: File) =>
   new Promise<string>((ok, erro) => {
     if (f.type !== "application/pdf") return erro(new Error("Envie o arquivo em PDF."));
     if (f.size > 3 * 1024 * 1024) return erro(new Error("Na demonstração, o PDF pode ter até 3 MB."));
+    const leitor = new FileReader();
+    leitor.onload = () => ok(String(leitor.result));
+    leitor.onerror = () => erro(new Error("Não foi possível ler o arquivo."));
+    leitor.readAsDataURL(f);
+  });
+
+const lerComprovante = (f: File) =>
+  new Promise<string>((ok, erro) => {
+    try {
+      validarComprovante(f, 3);
+    } catch (err) {
+      return erro(err);
+    }
     const leitor = new FileReader();
     leitor.onload = () => ok(String(leitor.result));
     leitor.onerror = () => erro(new Error("Não foi possível ler o arquivo."));
@@ -228,6 +247,47 @@ export const acoesDemo: Acoes = {
         `/consultas/${consultaId}`,
       ),
     });
+    return consultaId;
+  },
+
+  pedirPlantao: async (d) => {
+    const arquivo = await lerComprovante(d.comprovante);
+    let e = expirarDemo(lerEstado());
+    if (e.pedidos.some((p) => p.pacienteId === d.pacienteId && (p.status === "agendado" || reservaValida(p))))
+      falhar("Você já tem uma consulta em andamento. Abra a aba Consultas.");
+    const pedidoId = uid("ped");
+    const consultaId = uid("c");
+    e = {
+      ...e,
+      pedidos: [
+        {
+          id: pedidoId,
+          pacienteId: d.pacienteId,
+          tipo: d.tipo,
+          criadoEm: agora(),
+          medicamentoIds: d.medicamentoIds,
+          triagem: d.triagem,
+          pagamento: "avulsa",
+          status: "aguardando_pagamento",
+          consultaId,
+          comprovante: arquivo,
+          comprovanteEm: agora(),
+        },
+        ...e.pedidos,
+      ],
+      consultas: [...e.consultas, { id: consultaId, pacienteId: d.pacienteId, pedidoId, inicio: agora(), status: "reservada" }],
+      pagamentos: [{ id: uid("pg"), pacienteId: d.pacienteId, pedidoId, em: agora(), valor: PLANO.avulsa, descricao: "Consulta avulsa", status: "pendente" }, ...e.pagamentos],
+      mensagens: [
+        ...e.mensagens,
+        msg(
+          d.pacienteId,
+          "assistente",
+          "Recebemos o seu comprovante. A secretária confere o pagamento e o médico de plantão chama você pelo WhatsApp para a consulta.",
+          ["consultas"],
+        ),
+      ],
+    };
+    salvar({ ...e, notificacoes: notificar(e, d.pacienteId, "Comprovante recebido", "A secretária confere o pagamento e o médico de plantão chama você pelo WhatsApp.", `/consultas/${consultaId}`) });
     return consultaId;
   },
 
@@ -371,6 +431,8 @@ export const acoesDemo: Acoes = {
   },
 
   urlPdf: async (rx) => rx.pdf ?? null,
+  // Na demonstração o arquivo fica no navegador; vira endereço blob (o navegador não abre data: em aba nova).
+  urlComprovante: async (p) => (p.comprovante ? URL.createObjectURL(await (await fetch(p.comprovante)).blob()) : null),
   recarregar: async () => undefined,
 };
 

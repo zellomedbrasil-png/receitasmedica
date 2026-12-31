@@ -102,6 +102,9 @@ export type Pedido = {
   status: StatusPedido;
   consultaId: string;
   reservadoAte?: string; // fim do prazo para pagar (2 horas após a reserva)
+  /** Plantão (31/12/2026): comprovante de pagamento enviado pelo paciente (caminho no banco ou arquivo na demonstração). */
+  comprovante?: string;
+  comprovanteEm?: string;
   pagoEm?: string;
   concluidoEm?: string;
   motivoNaoRenovado?: string;
@@ -251,7 +254,39 @@ export const agora = () => new Date().toISOString();
 export const soDigitos = (s: string) => s.replace(/\D/g, "");
 
 /** Reserva ainda dentro do prazo de pagamento. */
-export const reservaValida = (p: Pedido) => p.status === "aguardando_pagamento" && !!p.reservadoAte && new Date(p.reservadoAte).getTime() > Date.now();
+/** Agora é horário de atendimento (seg a sex, 10h às 20h de Fortaleza, fora dos feriados)? */
+export const emAtendimento = (agoraMs = Date.now()) => {
+  const f = new Date(agoraMs - DESLOCAMENTO_MS);
+  const mmdd = `${String(f.getUTCMonth() + 1).padStart(2, "0")}-${String(f.getUTCDate()).padStart(2, "0")}`;
+  const min = f.getUTCHours() * 60 + f.getUTCMinutes();
+  return AGENDA.diasDaSemana.includes(f.getUTCDay()) && !AGENDA.feriados.includes(mmdd) && min >= 10 * 60 && min < 20 * 60;
+};
+
+/** Fora do horário: "hoje", "amanhã" ou o dia da semana do próximo atendimento (às 10h). */
+export const proximoAtendimento = (agoraMs = Date.now()) => {
+  const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+  const f = new Date(agoraMs - DESLOCAMENTO_MS);
+  const util = (d: Date) => {
+    const mmdd = `${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+    return AGENDA.diasDaSemana.includes(d.getUTCDay()) && !AGENDA.feriados.includes(mmdd);
+  };
+  if (util(f) && f.getUTCHours() < 10) return "hoje";
+  for (let i = 1; i <= 14; i++) {
+    const d = new Date(Date.UTC(f.getUTCFullYear(), f.getUTCMonth(), f.getUTCDate() + i, 12));
+    if (util(d)) return i === 1 ? "amanhã" : DIAS[d.getUTCDay()];
+  }
+  return "o próximo dia útil";
+};
+
+/** Comprovante: foto ou PDF. */
+export const TIPOS_COMPROVANTE = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "application/pdf"];
+export const validarComprovante = (f: File, limiteMb = 10) => {
+  if (!TIPOS_COMPROVANTE.includes(f.type)) throw new Error("Envie uma foto (JPG ou PNG) ou um PDF do comprovante.");
+  if (f.size > limiteMb * 1024 * 1024) throw new Error(`O arquivo pode ter até ${limiteMb} MB.`);
+};
+/** Pedido aguardando pagamento que ainda vale: com comprovante enviado (plantão, não vence) ou dentro do prazo da reserva. */
+export const reservaValida = (p: Pedido) =>
+  p.status === "aguardando_pagamento" && (!!p.comprovante || (!!p.reservadoAte && new Date(p.reservadoAte).getTime() > Date.now()));
 
 /** Minutos que faltam para a reserva vencer (0 se já venceu). */
 export const minutosParaPagar = (p: Pedido) => (p.reservadoAte ? Math.max(0, Math.ceil((new Date(p.reservadoAte).getTime() - Date.now()) / 60000)) : 0);

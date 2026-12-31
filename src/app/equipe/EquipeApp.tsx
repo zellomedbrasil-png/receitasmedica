@@ -16,6 +16,7 @@ import {
   Upload,
   Users,
   X,
+  Receipt,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,7 +55,7 @@ import {
   useEstado,
 } from "../dados";
 import { acoes } from "../acoes";
-import { ROTULO_BLOQUEIO, ehAntidepressivo, motivoBloqueio } from "../regras";
+import { ROTULO_NOTIFICACAO, ehAntidepressivo, exigeNotificacao } from "../regras";
 import { r } from "../base";
 import { AvisoDemo, Cartao, Logo, Selo } from "../ui";
 import { avisarErro, prazoTexto } from "../util";
@@ -143,6 +144,32 @@ const MarcarPago = ({
   );
 };
 
+/* ─── Comprovante enviado pelo paciente (plantão) ─── */
+const VerComprovante = ({ pedido }: { pedido: Pedido }) => {
+  const [abrindo, setAbrindo] = useState(false);
+  if (!pedido.comprovante) return null;
+  const abrir = async () => {
+    setAbrindo(true);
+    const aba = window.open("", "_blank");
+    try {
+      const url = await acoes.urlComprovante(pedido);
+      if (!url) throw new Error("Comprovante não encontrado.");
+      if (aba) aba.location.href = url;
+      else window.location.href = url;
+    } catch (err) {
+      aba?.close();
+      avisarErro(err);
+    } finally {
+      setAbrindo(false);
+    }
+  };
+  return (
+    <Button size="sm" variant="outline" onClick={abrir} disabled={abrindo}>
+      {abrindo ? <Loader2 className="h-4 w-4 animate-spin" /> : <Receipt className="h-4 w-4" />} Ver comprovante
+    </Button>
+  );
+};
+
 /* ─── Triagem (só o médico vê) ─── */
 const Alerta = ({
   cor,
@@ -206,8 +233,8 @@ const TriagemCartao = ({
     ),
     azul && (
       <Alerta key="azul" cor="amarelo">
-        Marcou que usa remédio de receita azul ou amarela (não renovar pelo
-        app).
+        Marcou que usa remédio de receita azul ou amarela (exige Notificação
+        de Receita).
       </Alerta>
     ),
     tri.mudouDose && (
@@ -261,11 +288,11 @@ const TriagemCartao = ({
           </p>
           <ul className="mt-1 list-disc pl-5 text-sm text-slate-600">
             {meds.map((m) => {
-              const b = motivoBloqueio(m.nome);
+              const b = exigeNotificacao(m.nome);
               return (
-                <li key={m.id} className={cn(b && "font-medium text-red-700")}>
+                <li key={m.id} className={cn(b && "font-medium text-amber-800")}>
                   {m.nome}: {m.posologia} ({m.condicao})
-                  {b && ` · NÃO renovar pelo app: ${ROTULO_BLOQUEIO[b]}`}
+                  {b && ` · exige ${ROTULO_NOTIFICACAO[b]}`}
                   {!b && ehAntidepressivo(m.nome) && " · antidepressivo"}
                 </li>
               );
@@ -373,11 +400,16 @@ const Atendimento = ({
             {pedido.status === "aguardando_pagamento" && (
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
                 <span>
-                  {reservaValida(pedido)
-                    ? `Reserva vence em ${prazoTexto(minutosParaPagar(pedido))}`
-                    : "Prazo de 2 horas vencido"}
+                  {pedido.comprovante
+                    ? `Plantão: comprovante enviado ${pedido.comprovanteEm ? dataHora(pedido.comprovanteEm) : ""}. Confira e marque pago.`
+                    : reservaValida(pedido)
+                      ? `Reserva vence em ${prazoTexto(minutosParaPagar(pedido))}`
+                      : "Prazo de 2 horas vencido"}
                 </span>
-                <MarcarPago pedido={pedido} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <VerComprovante pedido={pedido} />
+                  <MarcarPago pedido={pedido} />
+                </div>
               </div>
             )}
             <div className="mt-3 flex flex-wrap gap-2">
@@ -491,11 +523,12 @@ const Atendimento = ({
                       ))}
                     </div>
                   </div>
-                  {meds.some((m) => motivoBloqueio(m.nome)) && (
-                    <p className="flex gap-2 rounded-xl bg-red-50 p-2.5 text-sm text-red-800">
+                  {meds.some((m) => exigeNotificacao(m.nome)) && (
+                    <p className="flex gap-2 rounded-xl bg-amber-50 p-2.5 text-sm text-amber-800">
                       <AlertTriangle className="h-4 w-4 shrink-0" /> O pedido
-                      inclui remédio que não é renovado pelo app. Não inclua
-                      esse item na receita.
+                      inclui remédio de receita azul ou amarela: emita a
+                      Notificação de Receita com numeração da Vigilância, em
+                      plataforma integrada ao SNCR.
                     </p>
                   )}
                   <Textarea
@@ -679,10 +712,13 @@ const LinhaConsulta = ({ c, abrir }: { c: Consulta; abrir: () => void }) => {
         <>
           <Selo cor="amarelo">
             <Clock className="mr-1 h-3 w-3" />{" "}
-            {reservaValida(ped)
-              ? `Pagar em ${prazoTexto(minutosParaPagar(ped))}`
-              : "Prazo vencido"}
+            {ped.comprovante
+              ? "Plantão: comprovante enviado"
+              : reservaValida(ped)
+                ? `Pagar em ${prazoTexto(minutosParaPagar(ped))}`
+                : "Prazo vencido"}
           </Selo>
+          <VerComprovante pedido={ped} />
           <MarcarPago pedido={ped} compacto />
         </>
       ) : c.linkEnviadoEm ? (

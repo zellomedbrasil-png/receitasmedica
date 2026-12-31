@@ -21,6 +21,7 @@ const Inicio = () => {
   const aberto = e.pedidos.find((x) => x.pacienteId === p.id && (x.status === "agendado" || reservaValida(x)));
   const consulta = aberto ? e.consultas.find((c) => c.id === aberto.consultaId) : undefined;
   const aguardando = aberto?.status === "aguardando_pagamento";
+  const plantao = aguardando && !!aberto?.comprovante;
 
   return (
     <div className="space-y-4">
@@ -39,15 +40,15 @@ const Inicio = () => {
             )}
           >
             <p className="text-xs font-semibold uppercase tracking-wide text-white/80">
-              {aguardando ? "Horário reservado · falta o pagamento" : "Sua teleconsulta está confirmada"}
+              {plantao ? "Comprovante enviado · em conferência" : aguardando ? "Horário reservado · falta o pagamento" : "Sua teleconsulta está confirmada"}
             </p>
             <p className="mt-1 text-[1.3em] font-bold first-letter:uppercase">{quandoLongo(consulta.inicio)}</p>
             <div className="mt-4 flex items-center justify-between gap-3">
               <span className={cn("inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-2.5 text-sm font-bold", aguardando ? "text-orange-700" : "text-emerald-700")}>
-                {aguardando ? <Clock className="h-4 w-4" /> : <Video className="h-4 w-4" />} {aguardando ? "Combinar pagamento" : "Abrir sala de espera"}
+                {aguardando ? <Clock className="h-4 w-4" /> : <Video className="h-4 w-4" />} {plantao ? "Ver consulta" : aguardando ? "Combinar pagamento" : "Abrir sala de espera"}
               </span>
               <span className="text-right text-sm text-white/85">
-                {aguardando ? `Libera em ${prazoTexto(minutosParaPagar(aberto))}` : consulta.linkEnviadoEm ? "Link enviado no WhatsApp" : "Link chega pelo WhatsApp"}
+                {plantao ? "O médico chama no WhatsApp" : aguardando ? `Libera em ${prazoTexto(minutosParaPagar(aberto))}` : consulta.linkEnviadoEm ? "Link enviado no WhatsApp" : "Link chega pelo WhatsApp"}
               </span>
             </div>
           </Link>

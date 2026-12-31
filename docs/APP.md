@@ -13,10 +13,11 @@ As telas usam a mesma interface de ações (`src/app/acoes.ts`): `acoesDemo` ou 
 - Link do Google Meet criado fora e enviado pelo WhatsApp. O painel tem o botão do WhatsApp do paciente e "Marquei: link enviado".
 - Pagamento sem gateway: o paciente reserva, o pedido fica "aguardando pagamento", o app abre o WhatsApp da clínica. A equipe marca "Pago" e só então a consulta é confirmada. Sem pagamento em 2 horas, o horário volta a ficar livre. Para ligar o Asaas depois: `src/app/pagamentos.ts`.
 - Só a consulta avulsa de R$ 39, de **renovação** ou **consulta nova** (quem ainda não tem tratamento ou tem um quadro novo). Plano de R$ 29 aparece como "em breve".
+- **Plantão (31/12/2026), substitui a escolha de horário:** depois das perguntas vem a tela de pagamento (Pix e cartão da InfinitePay de `src/lib/pagamento.ts`, "Dr. Roberto Arcanjo (Online)" piscando no horário de atendimento, avaliações reais do Trustpilot e "Tirar dúvidas com a atendente"). O único caminho adiante é "Já paguei: anexar comprovante". Na tela seguinte o paciente anexa foto ou PDF (bucket privado `comprovantes`, pasta do paciente), o app chama `pedir_plantao` e abre o WhatsApp da secretária com a mensagem pronta (o link não leva anexo). O pedido fica "aguardando pagamento" sem prazo; no painel, "Ver comprovante" e "Marcar pago". Telas em `src/app/paciente/Plantao.tsx`. Fora do horário aparece "Atendimento a partir das 10h" com o dia (texto provisório).
 - Atendimento de segunda a sexta, 10h às 20h, horário de Fortaleza (`AGENDA` em `src/app/dados.ts`; o banco confere em `validar_horario`).
 
-## Regra de remédios (22/12/2026)
-- Nunca receita azul (B) ou amarela (A): travadas em `src/app/regras.ts`.
+## Regra de remédios (22/12/2026, mudada em 31/12/2026)
+- Receita azul (B) e amarela (A): desde 31/12/2026 podem ser renovadas no app, com avaliação. Não travam mais; o painel avisa o médico que o item exige Notificação de Receita (numeração da Vigilância Sanitária e plataforma integrada ao SNCR, RDC Anvisa 1.000/2025). Detecção em `src/app/regras.ts` (`exigeNotificacao`).
 - Antidepressivo e outros controlados de receita branca: renovação com avaliação. A triagem pergunta piora do humor e pensamentos de se machucar. Se sim, o fluxo para, mostra SAMU 192 e CVV 188 e manda um alerta à equipe.
 - Antibiótico: não é renovação. Vai para a consulta nova (`/nova-consulta`, tipo `consulta`), que pergunta queixa, início, febre, alergias e sinais de alarme.
 - O assistente também manda alerta quando o paciente escreve algo sobre se machucar.
@@ -24,7 +25,7 @@ As telas usam a mesma interface de ações (`src/app/acoes.ts`): `acoesDemo` ou 
 
 ## Banco (Supabase)
 - Projeto `receitas-site` (São Paulo). O `supabase/schema.sql` já foi aplicado uma vez: não rodar de novo.
-- Mudanças vão em `supabase/migrations/`. A atual é `20261222080000_acessos_e_protecao.sql`: rodar **uma vez** no SQL Editor.
+- Mudanças vão em `supabase/migrations/`, cada uma rodada **uma vez** no SQL Editor, na ordem: `20261222080000_acessos_e_protecao.sql`, depois `20261231090000_plantao_comprovante.sql` (comprovante no pedido, função `pedir_plantao` e bucket `comprovantes`).
 - O que ela garante:
   - nenhum registro clínico pode ser apagado (DELETE e TRUNCATE bloqueados em todas as tabelas; remédio vira "parei de usar");
   - só o médico registra receita e "não renovada";

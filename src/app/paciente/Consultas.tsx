@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { COR_PEDIDO, PLANO, PRAZO_PAGAMENTO_MIN, Pedido, ROTULO_PEDIDO, dataCurta, dataHora, minutosParaPagar, quandoLongo, reais, reservaValida, useEstado } from "../dados";
 import { acoes } from "../acoes";
 import { PROVEDOR } from "../pagamentos";
+import { ComprovanteEmConferencia } from "./Plantao";
 import { r } from "../base";
 import { Cartao, Marca, Selo, Titulo } from "../ui";
 import { avisarErro, prazoTexto } from "../util";
@@ -89,7 +90,7 @@ export const Consultas = () => {
           </div>
           <div className="min-w-0 flex-1">
             <p className="font-bold first-letter:uppercase text-slate-900">{c ? quandoLongo(c.inicio) : dataCurta(ped.criadoEm)}</p>
-            <p className="text-sm text-slate-500">Renovação de receita</p>
+            <p className="text-sm text-slate-500">{ped.tipo === "consulta" ? "Consulta nova" : "Renovação de receita"}</p>
           </div>
           <Selo cor={COR_PEDIDO[ped.status]}>{ROTULO_PEDIDO[ped.status]}</Selo>
           <ChevronRight className="h-4 w-4 shrink-0 text-slate-300" />
@@ -269,7 +270,7 @@ export const SalaEspera = () => {
         )}
       </div>
 
-      {reservada && pedido && <Pagar pedido={pedido} inicio={c.inicio} nome={p.nome} />}
+      {reservada && pedido && (pedido.comprovante ? <ComprovanteEmConferencia nome={p.nome} tipo={pedido.tipo} /> : <Pagar pedido={pedido} inicio={c.inicio} nome={p.nome} />)}
 
       {!reservada && (
         <>

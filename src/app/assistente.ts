@@ -9,7 +9,7 @@
  */
 import type { AcaoChat } from "./dados";
 import { r } from "./base";
-import { textoMencionaAntibiotico, textoMencionaBloqueado } from "./regras";
+import { textoMencionaAntibiotico, textoMencionaNotificacao } from "./regras";
 
 /** alerta: a equipe recebe um ALERTA na hora (risco de se machucar). */
 export type Resposta = { texto: string; acoes?: AcaoChat[]; paraEquipe?: boolean; alerta?: boolean };
@@ -36,10 +36,10 @@ export const responder = (entrada: string): Resposta => {
       paraEquipe: true,
     };
   }
-  if (textoMencionaBloqueado(entrada)) {
+  if (textoMencionaNotificacao(entrada)) {
     return {
       texto:
-        "Pelo app não renovamos remédios de receita azul ou amarela, como calmantes e alguns remédios para dormir. Para esses, procure o médico que acompanha o seu tratamento. Os outros remédios de uso contínuo, inclusive antidepressivos, podem ser avaliados na teleconsulta, sem garantia de receita.",
+        "Remédios de receita azul ou amarela também podem ser avaliados na teleconsulta, como os outros de uso contínuo. O médico decide na consulta, sem garantia de receita.",
       acoes: ["renovar", "humano"],
     };
   }

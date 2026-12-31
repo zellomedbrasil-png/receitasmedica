@@ -1,17 +1,15 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, CalendarCheck, Clock, Loader2, Siren } from "lucide-react";
+import { ArrowLeft, CalendarCheck, Siren } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { PLANO, quandoLongo, reais, reservaValida, useEstado } from "../dados";
+import { reservaValida, useEstado } from "../dados";
 import { acoes } from "../acoes";
 import { r } from "../base";
 import { Cartao, Opcao, Passos } from "../ui";
-import { avisarErro } from "../util";
-import SeletorHorario from "./SeletorHorario";
-import { Pagar } from "./Consultas";
+import { PlantaoEnviado, TelaComprovante, TelaPagamento } from "./Plantao";
 
 const INICIO = ["Hoje", "1 a 3 dias", "4 a 7 dias", "Mais de 7 dias"];
 
@@ -33,16 +31,14 @@ const NovaConsulta = () => {
   const [temperatura, setTemperatura] = useState("");
   const [alergias, setAlergias] = useState(p.alergias);
   const [alarme, setAlarme] = useState<boolean | null>(null);
-  const [inicio, setInicio] = useState<string | null>(null);
-  const [consultaId, setConsultaId] = useState<string | null>(null);
-  const [ocupado, setOcupado] = useState(false);
+  const [enviado, setEnviado] = useState<{ consultaId: string; whatsapp: string } | null>(null);
 
   const aberto = e.pedidos.find((x) => x.pacienteId === p.id && (x.status === "agendado" || reservaValida(x)));
-  if (aberto && !consultaId) {
+  if (aberto && !enviado) {
     return (
       <Cartao className="mt-4 text-center">
         <CalendarCheck className="mx-auto h-12 w-12 text-emerald-500" />
-        <h1 className="mt-3 text-xl font-bold text-slate-900">Você já tem uma consulta reservada ou marcada</h1>
+        <h1 className="mt-3 text-xl font-bold text-slate-900">{aberto.comprovante && aberto.status === "aguardando_pagamento" ? "Recebemos o seu comprovante" : "Você já tem uma consulta reservada ou marcada"}</h1>
         <p className="mt-2 text-slate-500">Conte ao médico nessa consulta, ou cancele e peça outra.</p>
         <Button className="mt-5 h-12 w-full rounded-2xl" onClick={() => nav(r(`/consultas/${aberto.consultaId}`))}>
           Ver minha consulta
@@ -51,51 +47,20 @@ const NovaConsulta = () => {
     );
   }
 
-  if (consultaId) {
-    const c = e.consultas.find((x) => x.id === consultaId);
-    const ped = e.pedidos.find((x) => x.id === c?.pedidoId);
-    return (
-      <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="space-y-4">
-        <Cartao className="mt-4 text-center">
-          <Clock className="mx-auto h-14 w-14 text-amber-500" />
-          <h1 className="mt-3 text-[1.4em] font-bold text-slate-900">Horário reservado!</h1>
-          {c && <p className="mt-1 text-lg font-semibold first-letter:uppercase text-emerald-700">{quandoLongo(c.inicio)}</p>}
-          <p className="mt-3 text-[0.95em] text-slate-600">
-            Falta só o pagamento de <strong>{reais(PLANO.avulsa)}</strong>. Combine com a clínica pelo WhatsApp em até 2 horas. Se piorar antes da consulta, procure atendimento presencial ou ligue 192.
-          </p>
-        </Cartao>
-        {ped && c && <Pagar pedido={ped} inicio={c.inicio} nome={p.nome} />}
-        <Button variant="outline" className="h-12 w-full rounded-2xl" onClick={() => nav(r(`/consultas/${consultaId}`))}>
-          Ver minha reserva
-        </Button>
-      </motion.div>
-    );
-  }
+  if (enviado) return <PlantaoEnviado consultaId={enviado.consultaId} whatsapp={enviado.whatsapp} telefone={p.whatsapp} />;
 
   const queixaOk = !!motivo && sintomas.trim().length >= 5 && !!inicioSint && febre !== null && alergias.trim().length > 0;
-  const podeAvancar = [queixaOk, alarme === false, !!inicio && !ocupado][passo];
-  const titulos = ["Por que você quer a consulta?", "Sinais de alarme", "Escolha o horário"];
+  const podeAvancar = [queixaOk, alarme === false][passo];
+  const titulos = ["Por que você quer a consulta?", "Sinais de alarme", "Pagamento da consulta", "Envie o comprovante"];
 
-  const confirmar = async () => {
-    if (!inicio) return;
-    setOcupado(true);
-    try {
-      const id = await acoes.reservar({
-        pacienteId: p.id,
-        tipo: "consulta",
-        medicamentoIds: [],
-        triagem: { motivo: motivo ?? "quadro_novo", sintomas: sintomas.trim(), inicioSintomas: inicioSint ?? "", febre: !!febre, temperatura: temperatura.trim(), alergias: alergias.trim(), sinaisAlarme: false, observacao: "" },
-        inicio,
-      });
-      setConsultaId(id);
-    } catch (err) {
-      avisarErro(err);
-      setInicio(null);
-      setPasso(2);
-    } finally {
-      setOcupado(false);
-    }
-  };
+  const enviar = (comprovante: File) =>
+    acoes.pedirPlantao({
+      pacienteId: p.id,
+      tipo: "consulta",
+      medicamentoIds: [],
+      triagem: { motivo: motivo ?? "quadro_novo", sintomas: sintomas.trim(), inicioSintomas: inicioSint ?? "", febre: !!febre, temperatura: temperatura.trim(), alergias: alergias.trim(), sinaisAlarme: false, observacao: "" },
+      comprovante,
+    });
 
   return (
     <div>
@@ -109,9 +74,9 @@ const NovaConsulta = () => {
             <ArrowLeft className="h-4 w-4" /> Voltar
           </button>
         )}
-        <span className="text-xs font-semibold text-slate-400">Etapa {passo + 1} de 3</span>
+        <span className="text-xs font-semibold text-slate-400">Etapa {passo + 1} de 4</span>
       </div>
-      <Passos total={3} atual={passo} />
+      <Passos total={4} atual={passo} />
       <h1 className="mb-1 text-[1.6em] font-bold leading-tight tracking-tight text-slate-900">{titulos[passo]}</h1>
       {passo === 0 && <p className="mb-4 text-[0.95em] text-slate-500">Consulta nova, para quem ainda não tem tratamento ou apresenta um quadro novo, como uma infecção. O médico avalia e decide o tratamento.</p>}
 
@@ -184,38 +149,19 @@ const NovaConsulta = () => {
           </Cartao>
         )}
 
-        {passo === 2 && (
-          <Cartao>
-            <SeletorHorario valor={inicio} onChange={setInicio} />
-          </Cartao>
-        )}
+        {passo === 2 && <TelaPagamento nome={p.nome} tipo="consulta" resumo={sintomas.trim()} onPago={() => setPasso(3)} />}
 
-        {passo === 2 && inicio && (
-          <>
-            <Cartao>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Consulta nova por vídeo</p>
-              <p className="mt-1 text-lg font-bold first-letter:uppercase text-slate-900">{quandoLongo(inicio)}</p>
-              <p className="text-sm text-slate-500">Horário de Brasília · link do Google Meet enviado no seu WhatsApp</p>
-              <p className="mt-3 text-sm text-slate-700">{sintomas.trim()}</p>
-            </Cartao>
-            <Cartao>
-              <div className="flex items-center justify-between">
-                <p className="font-semibold text-slate-900">Consulta avulsa</p>
-                <p className="text-xl font-bold text-slate-900">{reais(PLANO.avulsa)}</p>
-              </div>
-              <p className="mt-2 text-sm text-slate-500">Depois de reservar, você combina o pagamento com a clínica pelo WhatsApp. O horário fica guardado por 2 horas.</p>
-            </Cartao>
-            <p className="px-1 text-xs text-slate-400">O médico decide o tratamento durante a consulta. A consulta não garante receita.</p>
-          </>
-        )}
+        {passo === 3 && <TelaComprovante nome={p.nome} tipo="consulta" enviar={enviar} onEnviado={(consultaId, whatsapp) => setEnviado({ consultaId, whatsapp })} />}
       </motion.div>
 
-      <div className="sticky bottom-20 mt-6 bg-gradient-to-t from-slate-50 via-slate-50 pt-3">
-        <Button className="h-14 w-full rounded-2xl text-base font-semibold shadow-lg shadow-emerald-600/20" disabled={!podeAvancar} onClick={() => (passo < 2 ? setPasso(passo + 1) : void confirmar())}>
-          {ocupado && <Loader2 className="h-4 w-4 animate-spin" />}
-          {passo < 2 ? "Continuar" : inicio ? "Reservar horário" : "Escolha um horário acima"}
-        </Button>
-      </div>
+      {passo < 2 && (
+        <div className="sticky bottom-20 mt-6 bg-gradient-to-t from-slate-50 via-slate-50 pt-3">
+          <Button className="h-14 w-full rounded-2xl text-base font-semibold shadow-lg shadow-emerald-600/20" disabled={!podeAvancar} onClick={() => setPasso(passo + 1)}>
+            {passo === 1 ? "Ir para o pagamento" : "Continuar"}
+          </Button>
+          {passo === 1 && <p className="mt-2 px-1 text-center text-xs text-slate-400">O médico decide o tratamento durante a consulta. A consulta não garante receita.</p>}
+        </div>
+      )}
     </div>
   );
 };

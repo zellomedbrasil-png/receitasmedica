@@ -274,6 +274,22 @@ def main(dsn: str) -> None:
     igual("atendente vê o tipo sem a triagem", ok(T, "atendente lê tipo", "select tipo from equipe_agenda where consulta_id = %s", (conC,))[0][0], "consulta")
     ok(B, "B cancela a consulta de quadro novo", "select cancelar_consulta(%s)", (conC,))
 
+    # ── Plantão com comprovante (31/12/2026): sem horário, consulta começa agora
+    plantao = "select pedir_plantao(array[]::uuid[], %s, 'consulta', %s)"
+    erro(B, "B pede plantão sem comprovante", plantao, (tri_c, ""))
+    erro(B, "B usa comprovante na pasta de A", plantao, (tri_c, f"{pacA}/comp.jpg"))
+    conP = ok(B, "B pede plantão com comprovante", plantao, (tri_c, f"{pacB}/comp.jpg"))[0][0]
+    erro(B, "B pede outro plantão com um em andamento", plantao, (tri_c, f"{pacB}/comp2.jpg"))
+    igual("plantão fica aguardando a equipe", ok(B, "B lê status do plantão", "select pe.status from pedidos pe join consultas c on c.pedido_id = pe.id where c.id = %s", (conP,))[0][0], "aguardando_pagamento")
+    ok(srv, "reserva antiga vence", "update pedidos set reservado_ate = now() - interval '1 minute' where status = 'aguardando_pagamento' and comprovante_path is null")
+    ok(T, "atendente roda expiração", "select expirar_reservas()")
+    igual("plantão com comprovante não expira", ok(B, "B relê status do plantão", "select pe.status from pedidos pe join consultas c on c.pedido_id = pe.id where c.id = %s", (conP,))[0][0], "aguardando_pagamento")
+    igual("atendente vê o comprovante", ok(T, "atendente lê comprovante", "select comprovante_path from equipe_agenda where consulta_id = %s", (conP,))[0][0], f"{pacB}/comp.jpg")
+    pedP = ok(T, "atendente lê pedido do plantão", "select pedido_id from equipe_agenda where consulta_id = %s", (conP,))[0][0]
+    ok(T, "atendente confirma o pagamento do plantão", "select confirmar_pagamento(%s, 'pix')", (pedP,))
+    erro(anon, "sem login pede plantão", plantao, (tri_c, "x/comp.jpg"))
+    ok(B, "B cancela o plantão", "select cancelar_consulta(%s)", (conP,))
+
     # ── Plano (fica pronto para quando o Asaas entrar)
     ok(srv, "gateway ativa o plano de A", "update assinaturas set status = 'ativa', plano = 'mensal' where paciente_id = %s", (pacA,))
     h6 = horario(5, 10)

@@ -93,7 +93,7 @@ const Cadastro = ({ email, whatsapp, voltar }: { email: string; whatsapp: string
             <h1 className="text-[1.6em] font-bold leading-tight text-slate-900">Antes de começar</h1>
             <div className="space-y-3 rounded-2xl bg-white p-4 text-[0.95em] leading-relaxed text-slate-600">
               <p>O atendimento é feito por teleconsulta com médico, conforme a Res. CFM 2.314/2022. A renovação é decidida pelo médico depois de avaliar você.</p>
-              <p>Não renovamos remédios de receita azul ou amarela. A receita depende da avaliação do médico. Atendimento de segunda a sexta, das 10h às 20h. Em emergência, ligue 192.</p>
+              <p>A receita depende da avaliação do médico, sem garantia de renovação. Atendimento de segunda a sexta, das 10h às 20h. Em emergência, ligue 192.</p>
             </div>
             <Opcao ativo={aceite.tele} onClick={() => setAceite({ ...aceite, tele: !aceite.tele })} className="flex w-full items-start gap-3">
               <Marca ativo={aceite.tele} />
