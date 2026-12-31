@@ -1,0 +1,16 @@
+{
+  "name": "receitas.site",
+  "short_name": "Receitas",
+  "description": "Renovação de receita de uso contínuo por teleconsulta.",
+  "lang": "pt-BR",
+  "start_url": "/app",
+  "scope": "/app",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#059669",
+  "icons": [
+    { "src": "/app/app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/app/app-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/app/app-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
