@@ -302,6 +302,48 @@ def main(dsn: str) -> None:
     if h7.month == h6.month:
         erro(A, "A usa o plano 2x no mesmo mês", "select reservar_consulta(array[%s]::uuid[], %s, %s, 'plano')", (med, tri, h7))
 
+    # ── Comunidade: equipe escreve, só o médico publica
+    fila = "select count(*) from publicacoes where status = 'aguardando'"
+    igual("modelos entram na fila, não no ar", ok(M, "médico conta a fila", fila)[0][0], 6)
+    igual("nada publicado sem aprovação", len(ok(anon, "visitante lê o feed", "select * from publicacoes_publicas")), 0)
+    texto = {"tema": "Saúde", "titulo": "Beba água", "resumo": "Resumo de teste da equipe.", "topicos": ["Um", " ", "Dois"], "fonteNome": "Fonte", "fonteUrl": "https://exemplo.org/x", "capa": "guardar", "imagem": ""}
+    salva = "select salvar_publicacao(%s, %s, %s)"
+    decide = "select decidir_publicacao(%s, %s, %s, %s)"
+    pub = ok(T, "atendente envia publicação", salva, (None, json.dumps(texto), True))[0][0]
+    ver = lambda: ok(M, "médico lê versão", "select versao, status, topicos from publicacoes where id = %s", (pub,))[0]
+    igual("fica aguardando, sem ponto vazio", ver()[1:], ("aguardando", ["Um", "Dois"]))
+    erro(T, "atendente publica", decide, (pub, ver()[0], "publicar", ""))
+    erro(T, "atendente publica direto na tabela", "update publicacoes set status = 'publicada' where id = %s", (pub,))
+    erro(T, "atendente insere já publicada", "insert into publicacoes (tema, titulo, resumo, status) values ('Saúde', 'Título', 'Resumo longo', 'publicada')")
+    erro(M, "médico grava direto na tabela", "update publicacoes set titulo = 'Outro título' where id = %s", (pub,))
+    for quem, c in (("paciente", A), ("visitante", anon)):
+        erro(c, f"{quem} escreve", salva, (None, json.dumps(texto), True))
+        erro(c, f"{quem} publica", decide, (pub, ver()[0], "publicar", ""))
+        erro(c, f"{quem} grava pela visão", "update publicacoes_publicas set titulo = 'Invadido'")
+    igual("paciente não vê a fila", len(ok(A, "paciente lê a tabela", "select id from publicacoes")), 0)
+    erro(anon, "visitante lê a tabela", "select id from publicacoes")
+    erro(T, "envia sem fonte", salva, (None, json.dumps({**texto, "fonteNome": ""}), True))
+    erro(T, "link perigoso na fonte", salva, (None, json.dumps({**texto, "fonteUrl": "javascript:alert(1)"}), True))
+    erro(T, "imagem de fora do bucket", salva, (None, json.dumps({**texto, "imagem": "https://x.com/a.jpg"}), True))
+    velha = ver()[0]
+    ok(T, "atendente corrige na fila", salva, (pub, json.dumps({**texto, "titulo": "Beba mais água"}), True))
+    erro(M, "médico aprova versão antiga", decide, (pub, velha, "publicar", ""))
+    erro(M, "devolve sem motivo", decide, (pub, ver()[0], "devolver", ""))
+    ok(M, "médico devolve", decide, (pub, ver()[0], "devolver", "Trocar a fonte"))
+    erro(M, "publica devolvida", decide, (pub, ver()[0], "publicar", ""))
+    ok(T, "atendente reenvia", salva, (pub, json.dumps(texto), True))
+    ok(M, "médico publica", decide, (pub, ver()[0], "publicar", ""))
+    igual("visitante lê a publicada", len(ok(anon, "visitante lê o feed 2", "select id from publicacoes_publicas")), 1)
+    igual("paciente lê a publicada", len(ok(A, "paciente lê o feed", "select id from publicacoes_publicas")), 1)
+    erro(T, "atendente altera publicada", salva, (pub, json.dumps(texto), True))
+    ok(M, "médico altera publicada", salva, (pub, json.dumps(texto), True))
+    igual("alterada sai do ar", len(ok(anon, "visitante lê o feed 3", "select id from publicacoes_publicas")), 0)
+    ok(M, "médico publica de novo", decide, (pub, ver()[0], "publicar", ""))
+    ok(M, "médico tira do ar", decide, (pub, ver()[0], "tirar", ""))
+    igual("tirada do ar some", len(ok(anon, "visitante lê o feed 4", "select id from publicacoes_publicas")), 0)
+    erro(M, "médico apaga", "delete from publicacoes where id = %s", (pub,))
+    erro(srv, "servidor apaga publicação", "delete from publicacoes where id = %s", (pub,))
+
     # ── Sem login e servidor
     erro(anon, "sem login lê pacientes", "select * from pacientes")
     erro(anon, "sem login lê receitas", "select * from receitas")

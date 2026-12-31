@@ -6,6 +6,7 @@
  * - `acoesBanco` (em banco.ts): chama o Supabase.
  * As telas importam só `acoes`, que escolhe sozinho conforme as variáveis de ambiente.
  */
+import { restaurarComunidade } from "./comunidade/publicacoes";
 import {
   AcaoChat,
   Estado,
@@ -143,6 +144,7 @@ const horarioOcupado = (e: Estado, inicio: string, ignorar?: string) =>
 export const acoesDemo: Acoes = {
   restaurarExemplo: () => {
     limparRascunhos();
+    restaurarComunidade();
     salvar({ ...dadosDeExemplo(), equipe: lerEstado().equipe });
   },
   alternarLetraGrande: () => atualizar((e) => ({ ...e, letraGrande: !e.letraGrande })),

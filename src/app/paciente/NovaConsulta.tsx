@@ -207,7 +207,7 @@ const NovaConsulta = () => {
       {etapa < 2 && (
         <>
           {/* Respondeu: o botão fica à vista, acima do menu, sem precisar rolar. */}
-          <div className={cn("mt-4 rounded-2xl", podeAvancar && "sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-10 bg-white")}>
+          <div className={cn("mt-4 rounded-2xl", podeAvancar && "sticky bottom-[calc(4.6rem+env(safe-area-inset-bottom))] z-10 bg-white")}>
           <Button className="h-14 w-full rounded-2xl text-base font-semibold shadow-lg shadow-emerald-600/20" disabled={!podeAvancar} onClick={avancar}>
             {etapa === 1 ? "Ir para o pagamento" : "Continuar"}
           </Button>

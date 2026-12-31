@@ -1,15 +1,21 @@
 import { useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { ArrowLeft, Bookmark, ChevronRight, ExternalLink, Leaf, MessageCircle, Share2 } from "lucide-react";
+import { ArrowLeft, Bookmark, ChevronRight, ExternalLink, Leaf, Loader2, MessageCircle, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { r } from "../base";
 import { linkWhatsappClinica } from "../pagamentos";
 import { AvisoDemo, Cartao, Logo, Rodape, Titulo } from "../ui";
 import { ImagemCapa } from "./Capas";
-import { PUBLICACOES, Publicacao, TEMAS, Tema, alternarSalvo, linkPublicacao, useSalvos } from "./publicacoes";
+import { Publicacao, TEMAS, Tema, alternarSalvo, linkPublicacao, urlImagem, usePublicacoes, useSalvos } from "./publicacoes";
 
-const dataBr = (d: string) => d.split("-").reverse().join("/");
+const dataBr = (d: string) => new Date(d).toLocaleDateString("pt-BR", { timeZone: "America/Fortaleza" });
+
+const Carregando = () => (
+  <div className="grid place-items-center py-16">
+    <Loader2 className="h-8 w-8 animate-spin text-emerald-600" aria-label="Carregando" />
+  </div>
+);
 
 const compartilhar = async (p: Publicacao) => {
   const url = linkPublicacao(p.id);
@@ -24,9 +30,12 @@ const compartilhar = async (p: Publicacao) => {
   window.open(`https://wa.me/?text=${encodeURIComponent(`${p.titulo}\n${url}`)}`, "_blank", "noopener");
 };
 
+const Figura = ({ p, className }: { p: Publicacao; className?: string }) =>
+  p.imagem ? <img src={urlImagem(p.imagem)} alt="" loading="lazy" className={cn("object-cover", className)} /> : <ImagemCapa capa={p.capa} className={className} />;
+
 const Imagem = ({ p }: { p: Publicacao }) => (
   <div className="relative aspect-square overflow-hidden">
-    <ImagemCapa capa={p.capa} className="h-full w-full" />
+    <Figura p={p} className="h-full w-full" />
     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/60 to-transparent px-5 pb-5 pt-12">
       <h2 className="text-balance text-[1.4em] font-extrabold leading-tight tracking-tight text-white">{p.titulo}</h2>
     </div>
@@ -44,7 +53,7 @@ const Cabecalho = ({ p }: { p: Publicacao }) => (
         {p.tema} · {dataBr(p.data)}
       </span>
     </span>
-    {!p.revisado && <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">Modelo</span>}
+    {p.modelo && <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">Modelo</span>}
   </div>
 );
 
@@ -84,7 +93,8 @@ const FaleConosco = ({ titulo }: { titulo?: string }) => (
 export const Comunidade = () => {
   const [filtro, setFiltro] = useState<Tema | "Tudo" | "Salvos">("Tudo");
   const salvos = useSalvos();
-  const lista = PUBLICACOES.filter((p) => filtro === "Tudo" || (filtro === "Salvos" ? salvos.includes(p.id) : p.tema === filtro));
+  const { lista: todas, carregando, erro } = usePublicacoes();
+  const lista = todas.filter((p) => filtro === "Tudo" || (filtro === "Salvos" ? salvos.includes(p.id) : p.tema === filtro));
   return (
     <div>
       <Titulo sub="Saúde, remédios e notícias em textos curtos, com a fonte.">Comunidade</Titulo>
@@ -118,8 +128,9 @@ export const Comunidade = () => {
             </Cartao>
           </article>
         ))}
-        {lista.length === 0 && (
-          <p className="py-8 text-center text-slate-500">{filtro === "Salvos" ? "Toque em “Salvar” numa publicação para achar aqui depois." : "Em breve, novas publicações."}</p>
+        {carregando && <Carregando />}
+        {!carregando && lista.length === 0 && (
+          <p className="py-8 text-center text-slate-500">{erro ? "Não foi possível carregar agora. Tente de novo em um minuto." : filtro === "Salvos" ? "Toque em “Salvar” numa publicação para achar aqui depois." : "Em breve, novas publicações."}</p>
         )}
         <FaleConosco />
       </div>
@@ -127,10 +138,42 @@ export const Comunidade = () => {
   );
 };
 
+/** A publicação inteira. Em `previa` (painel da equipe), sem os botões do paciente. */
+export const CartaoPublicacao = ({ p, previa = false }: { p: Publicacao; previa?: boolean }) => (
+        <Cartao className="overflow-hidden p-0">
+          <Cabecalho p={p} />
+          <Imagem p={p} />
+          <div className="p-5">
+            <p className="text-lg leading-relaxed text-slate-800">{p.resumo}</p>
+            {p.topicos.length > 0 && <ol className="mt-4 space-y-3">
+              {p.topicos.map((t, i) => (
+                <li key={t} className="flex gap-3 text-slate-700">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-emerald-50 text-sm font-bold text-emerald-700">{i + 1}</span>
+                  <span className="leading-relaxed">{t}</span>
+                </li>
+              ))}
+            </ol>}
+            {p.final && <p className="mt-4 rounded-2xl bg-slate-100 p-4 leading-relaxed text-slate-700">{p.final}</p>}
+            <a href={p.fonte.url} target="_blank" rel="noreferrer" className="mt-4 flex items-start gap-2 text-sm text-slate-500 underline">
+              <ExternalLink className="mt-0.5 h-4 w-4 shrink-0" /> Fonte: {p.fonte.nome}
+            </a>
+            <p className="mt-3 text-sm text-slate-500">Conteúdo educativo, que não substitui a consulta.</p>
+            {p.modelo && <p className="mt-3 text-sm font-semibold text-amber-800">Modelo de publicação, aguardando a revisão do Dr. Roberto Arcanjo.</p>}
+            {!previa && (
+              <div className="mt-4">
+                <Acoes p={p} />
+              </div>
+            )}
+          </div>
+        </Cartao>
+);
+
 /** Uma publicação. Abre também sem login, pelo link compartilhado. */
 export const PublicacaoAberta = () => {
   const { id } = useParams();
-  const p = PUBLICACOES.find((x) => x.id === id);
+  const { lista, carregando } = usePublicacoes();
+  const p = lista.find((x) => x.id === id);
+  if (!p && carregando) return <Carregando />;
   if (!p) return <Navigate to={r("/comunidade")} replace />;
   return (
     <div>
@@ -138,30 +181,7 @@ export const PublicacaoAberta = () => {
         <ArrowLeft className="h-4 w-4" /> Comunidade
       </Link>
       <article className="space-y-4">
-        <Cartao className="overflow-hidden p-0">
-          <Cabecalho p={p} />
-          <Imagem p={p} />
-          <div className="p-5">
-            <p className="text-lg leading-relaxed text-slate-800">{p.resumo}</p>
-            <ol className="mt-4 space-y-3">
-              {p.topicos.map((t, i) => (
-                <li key={t} className="flex gap-3 text-slate-700">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-emerald-50 text-sm font-bold text-emerald-700">{i + 1}</span>
-                  <span className="leading-relaxed">{t}</span>
-                </li>
-              ))}
-            </ol>
-            {p.final && <p className="mt-4 rounded-2xl bg-slate-100 p-4 leading-relaxed text-slate-700">{p.final}</p>}
-            <a href={p.fonte.url} target="_blank" rel="noreferrer" className="mt-4 flex items-start gap-2 text-sm text-slate-500 underline">
-              <ExternalLink className="mt-0.5 h-4 w-4 shrink-0" /> Fonte: {p.fonte.nome}
-            </a>
-            <p className="mt-3 text-sm text-slate-500">Conteúdo educativo, que não substitui a consulta.</p>
-            {!p.revisado && <p className="mt-3 text-sm font-semibold text-amber-800">Modelo de publicação, aguardando a revisão do Dr. Roberto Arcanjo.</p>}
-            <div className="mt-4">
-              <Acoes p={p} />
-            </div>
-          </div>
-        </Cartao>
+        <CartaoPublicacao p={p} />
         <FaleConosco titulo={p.titulo} />
       </article>
     </div>
@@ -191,13 +211,13 @@ export const ComunidadePublica = ({ aberta = false }: { aberta?: boolean }) => {
 
 /** Botão da Comunidade na tela inicial, com a publicação mais recente. */
 export const BotaoComunidade = () => {
-  const p = PUBLICACOES[0];
+  const p = usePublicacoes().lista[0];
   return (
     <Link to={r("/comunidade")} className="block transition active:scale-[0.98]">
       <Cartao className="flex items-center gap-4 p-3">
         {p && (
           <span className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl">
-            <ImagemCapa capa={p.capa} className="h-full w-full" />
+            <Figura p={p} className="h-full w-full" />
           </span>
         )}
         <span className="min-w-0 flex-1">

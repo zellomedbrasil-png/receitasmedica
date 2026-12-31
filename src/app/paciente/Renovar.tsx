@@ -166,9 +166,9 @@ const Renovar = () => {
         <span className="text-xs font-semibold text-slate-400">{etapa === 1 ? `Pergunta ${q + 1} de ${respondidas.length}` : `Etapa ${etapa + 1} de 4`}</span>
       </div>
       <Passos total={4} atual={etapa} />
-      <h1 className="mb-4 text-[1.4em] font-bold leading-tight tracking-tight text-slate-900">{titulos[etapa]}</h1>
+      <h1 className={cn("text-[1.4em] font-bold leading-tight tracking-tight text-slate-900", etapa === 0 ? "mb-2" : "mb-4")}>{titulos[etapa]}</h1>
 
-      <motion.div key={`${etapa}-${q}`} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }} className="space-y-3">
+      <motion.div key={`${etapa}-${q}`} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }} className={etapa === 0 ? "space-y-2" : "space-y-3"}>
         {etapa === 0 && (
           <>
             {ativos.map((m) => {
@@ -186,7 +186,7 @@ const Renovar = () => {
                   </div>
                 );
               return (
-                <Opcao key={m.id} ativo={ativo} onClick={() => setSel((s) => (ativo ? s.filter((x) => x !== m.id) : [...s, m.id]))} className="flex w-full items-start gap-3">
+                <Opcao key={m.id} ativo={ativo} onClick={() => setSel((s) => (ativo ? s.filter((x) => x !== m.id) : [...s, m.id]))} className="flex w-full items-start gap-3 py-2">
                   <Marca ativo={ativo} />
                   <span>
                     <span className="block text-slate-900">{m.nome}</span>
@@ -281,7 +281,7 @@ const Renovar = () => {
       {etapa < 2 && (
         <>
           {/* Respondeu: o botão fica à vista, acima do menu, sem precisar rolar. Com sintoma novo não, para não cobrir o aviso do SAMU. */}
-          <div className={cn("mt-4 rounded-2xl", podeAvancar && !(etapa === 1 && sintoma) && "sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-10 bg-white")}>
+          <div className={cn("mt-4 rounded-2xl", podeAvancar && !(etapa === 1 && sintoma) && "sticky bottom-[calc(4.6rem+env(safe-area-inset-bottom))] z-10 bg-white")}>
           <Button className="h-14 w-full rounded-2xl text-base font-semibold shadow-lg shadow-emerald-600/20" disabled={!podeAvancar} onClick={avancar}>
             {etapa === 1 && q === respondidas.length - 1 ? "Ir para o pagamento" : "Continuar"}
           </Button>

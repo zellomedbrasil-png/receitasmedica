@@ -17,6 +17,7 @@ import {
   Users,
   X,
   Receipt,
+  Newspaper,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,9 +60,11 @@ import { ROTULO_NOTIFICACAO, ehAntidepressivo, exigeNotificacao } from "../regra
 import { r } from "../base";
 import { AvisoDemo, Cartao, Logo, Selo } from "../ui";
 import { avisarErro, prazoTexto } from "../util";
+import { usePublicacoes } from "../comunidade/publicacoes";
+import PainelComunidade from "./PainelComunidade";
 import { BotaoPdf } from "../paciente/Receitas";
 
-type Aba = "hoje" | "agenda" | "pacientes" | "mensagens";
+type Aba = "hoje" | "agenda" | "pacientes" | "mensagens" | "comunidade";
 
 const idade = (nasc: string) =>
   nasc
@@ -1247,6 +1250,7 @@ const EquipeApp = () => {
     noindex: true,
   });
   const e = useEstado();
+  const comunidade = usePublicacoes(Boolean(e.equipe));
   const [aba, setAba] = useState<Aba>("hoje");
   const [aberta, setAberta] = useState<string | null>(null);
 
@@ -1303,6 +1307,7 @@ const EquipeApp = () => {
     ["agenda", "Agenda", CalendarClock, abertas.length],
     ["pacientes", medico ? "Pacientes" : "Contatos", Users, 0],
     ["mensagens", "Mensagens", MessageCircle, novasMsgs],
+    ["comunidade", "Comunidade", Newspaper, comunidade.lista.filter((p) => p.status === (medico ? "aguardando" : "devolvida")).length],
   ];
 
   const lista = (cs: Consulta[], vazio: string) => (
@@ -1564,6 +1569,7 @@ const EquipeApp = () => {
             <Pacientes abrirConsulta={(id) => setAberta(id)} />
           )}
           {aba === "mensagens" && <Mensagens />}
+          {aba === "comunidade" && <PainelComunidade medico={medico} lista={comunidade.lista} erro={comunidade.erro} />}
         </main>
       </div>
       {consultaAberta && (
