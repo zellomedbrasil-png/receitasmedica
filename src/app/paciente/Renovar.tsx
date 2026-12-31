@@ -42,6 +42,10 @@ const Renovar = () => {
   const [pensamentos, setPensamentos] = useState<boolean | null>(null);
   const [alertaEnviado, setAlertaEnviado] = useState(false);
   const [enviado, setEnviado] = useState<{ consultaId: string; whatsapp: string } | null>(null);
+  // Cada tela nova abre no topo, com o título à vista.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [passo, enviado]);
 
   // Remédio incluído aqui mesmo já entra marcado.
   const idsAtivos = ativos.map((m) => m.id).join(",");

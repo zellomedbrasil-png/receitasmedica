@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, CalendarCheck, Siren } from "lucide-react";
@@ -32,6 +32,10 @@ const NovaConsulta = () => {
   const [alergias, setAlergias] = useState(p.alergias);
   const [alarme, setAlarme] = useState<boolean | null>(null);
   const [enviado, setEnviado] = useState<{ consultaId: string; whatsapp: string } | null>(null);
+  // Cada tela nova abre no topo, com o título à vista.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [passo, enviado]);
 
   const aberto = e.pedidos.find((x) => x.pacienteId === p.id && (x.status === "agendado" || reservaValida(x)));
   if (aberto && !enviado) {
