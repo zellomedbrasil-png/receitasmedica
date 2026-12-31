@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, CalendarCheck, Siren } from "lucide-react";
+import { ArrowRight, ArrowLeft, CalendarCheck, Siren } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -62,7 +62,7 @@ const NovaConsulta = () => {
         <CalendarCheck className="mx-auto h-12 w-12 text-emerald-500" />
         <h1 className="mt-3 text-xl font-bold text-slate-900">{aberto.comprovante && aberto.status === "aguardando_pagamento" ? "Recebemos o seu comprovante" : "Você já tem uma consulta reservada ou marcada"}</h1>
         <p className="mt-2 text-slate-500">Conte ao médico nessa consulta, ou cancele e peça outra.</p>
-        <Button className="mt-5 h-12 w-full rounded-2xl" onClick={() => nav(r(`/consultas/${aberto.consultaId}`))}>
+        <Button className="mt-5 h-[48px] w-full rounded-2xl" onClick={() => nav(r(`/consultas/${aberto.consultaId}`))}>
           Ver minha consulta
         </Button>
       </Cartao>
@@ -114,7 +114,7 @@ const NovaConsulta = () => {
         <span className="text-xs font-semibold text-slate-400">{etapa === 0 ? `Pergunta ${q + 1} de ${respondidas.length}` : `Etapa ${etapa + 1} de 4`}</span>
       </div>
       <Passos total={4} atual={etapa} />
-      <h1 className="mb-1 text-[1.4em] font-bold leading-tight tracking-tight text-slate-900">{titulos[etapa]}</h1>
+      <h1 className="mb-3 mt-5 titulo text-[1.7em] text-slate-900">{titulos[etapa]}</h1>
       {etapa === 0 && q === 0 && <p className="mb-4 text-[0.95em] text-slate-500">Consulta nova, para quem ainda não tem tratamento ou apresenta um quadro novo, como uma infecção. O médico avalia e decide o tratamento.</p>}
 
       <motion.div key={`${etapa}-${q}`} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }} className="mt-4 space-y-3">
@@ -208,8 +208,8 @@ const NovaConsulta = () => {
         <>
           {/* Respondeu: o botão fica à vista, acima do menu, sem precisar rolar. */}
           <div className={cn("mt-4 rounded-2xl", podeAvancar && "sticky bottom-[calc(4.6rem+env(safe-area-inset-bottom))] z-10 bg-white")}>
-          <Button className="h-14 w-full rounded-2xl text-base font-semibold shadow-lg shadow-emerald-600/20" disabled={!podeAvancar} onClick={avancar}>
-            {etapa === 1 ? "Ir para o pagamento" : "Continuar"}
+          <Button className="h-[54px] w-full rounded-2xl text-base font-semibold shadow-lg shadow-emerald-600/20" disabled={!podeAvancar} onClick={avancar}>
+            {etapa === 1 ? "Ir para o pagamento" : "Continuar"} <ArrowRight className="h-4 w-4" />
           </Button>
           </div>
           {etapa === 1 && <p className="mt-2 px-1 text-center text-xs text-slate-400">O médico decide o tratamento durante a consulta. A consulta não garante receita.</p>}

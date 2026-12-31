@@ -167,7 +167,7 @@ export const TelaPagamento = ({ nome, tipo, resumo, onPago }: { nome: string; ti
         <div className="p-4">
           {aba === "pix" ? (
             <div>
-              <Button variant={pagando ? "outline" : "default"} className="h-14 w-full rounded-2xl text-lg font-bold" onClick={() => void copiar()}>
+              <Button variant={pagando ? "outline" : "default"} className="h-[54px] w-full rounded-2xl text-base" onClick={() => void copiar()}>
                 {pagando && !mostrarCodigo ? <CheckCircle2 className="h-5 w-5" /> : <Copy className="h-5 w-5" />} {pagando && !mostrarCodigo ? "Código copiado" : "Copiar código Pix"}
               </Button>
               {mostrarCodigo && <p className="mt-3 select-all break-all rounded-xl bg-slate-100 p-3 text-sm text-slate-700">{PIX_COPIA_E_COLA}</p>}
@@ -191,7 +191,7 @@ export const TelaPagamento = ({ nome, tipo, resumo, onPago }: { nome: string; ti
           ) : (
             <div>
               <p className="text-sm text-slate-500">Pague com cartão de crédito na página segura da InfinitePay. Depois, tire um print da tela de pagamento aprovado, volte aqui e anexe.</p>
-              <Button asChild variant={pagando ? "outline" : "default"} className="mt-3 h-14 w-full rounded-2xl text-lg font-bold">
+              <Button asChild variant={pagando ? "outline" : "default"} className="mt-3 h-[54px] w-full rounded-2xl text-base">
                 <a href={CHECKOUT_CARTAO} target="_blank" rel="noreferrer" onClick={() => setPagando(true)}>
                   <CreditCard className="h-4 w-4" /> Pagar com cartão
                 </a>
@@ -210,7 +210,7 @@ export const TelaPagamento = ({ nome, tipo, resumo, onPago }: { nome: string; ti
 
       {/* Só acompanha a tela depois que a pessoa começou a pagar, para não cobrir o Pix. */}
       <div className={pagando ? "sticky bottom-[4.5rem] z-10 space-y-1 bg-[#0F1115] pb-1 pt-2 shadow-[0_-18px_18px_#0F1115]" : "space-y-1"}>
-        <Button variant={pagando ? "default" : "outline"} className="h-auto min-h-14 w-full whitespace-normal rounded-2xl text-base font-bold" onClick={onPago}>
+        <Button variant={pagando ? "default" : "outline"} className="h-auto min-h-[54px] w-full whitespace-normal rounded-2xl text-base font-bold" onClick={onPago}>
           <Paperclip className="h-5 w-5" /> Já paguei: anexar comprovante
         </Button>
         <Atendente nome={nome} tipo={tipo} />
@@ -290,7 +290,7 @@ export const TelaComprovante = ({
       {!arquivo ? (
         <button
           onClick={() => entrada.current?.click()}
-          className="flex w-full flex-col items-center gap-2 rounded-3xl border-2 border-dashed border-emerald-500/50 bg-white px-5 py-6 text-center"
+          className="flex w-full flex-col items-center gap-2 rounded-3xl border border-dashed border-emerald-500/50 bg-white px-5 py-6 text-center"
         >
           <span className="grid h-16 w-16 place-items-center rounded-full bg-emerald-50 text-emerald-700">
             <Upload className="h-7 w-7" />
@@ -327,7 +327,7 @@ export const TelaComprovante = ({
 
       {/* Fica no lugar, sem acompanhar a tela: em celular pequeno cobria a área de anexar. */}
       <div className="space-y-1 pt-1">
-        <Button className="h-auto min-h-14 w-full whitespace-normal rounded-2xl py-3 text-base font-bold shadow-lg shadow-emerald-600/20" disabled={!arquivo || ocupado} onClick={() => void confirmar()}>
+        <Button className="h-auto min-h-[54px] w-full whitespace-normal rounded-2xl py-3 text-base font-bold shadow-lg shadow-emerald-600/20" disabled={!arquivo || ocupado} onClick={() => void confirmar()}>
           {ocupado ? <Loader2 className="h-5 w-5 animate-spin" /> : <MessageCircle className="h-5 w-5" />}
           {arquivo ? "Enviar comprovante e avisar a secretária" : "Anexe o comprovante para continuar"}
         </Button>
@@ -353,12 +353,12 @@ export const PlantaoEnviado = ({ consultaId, whatsapp, telefone }: { consultaId:
       <p className="mt-2 text-sm text-slate-500">Deixe o celular por perto. Se o número estiver errado, avise a secretária.</p>
     </Cartao>
     <MedicoPlantao />
-    <Button asChild className="h-auto min-h-14 w-full whitespace-normal rounded-2xl bg-[#25D366] text-center text-base font-bold text-[#0F1115] hover:bg-[#1ebe5b]">
+    <Button asChild className="h-auto min-h-[54px] w-full whitespace-normal rounded-2xl bg-[#25D366] text-center text-base font-bold text-[#0F1115] hover:bg-[#1ebe5b]">
       <a href={whatsapp} target="_blank" rel="noreferrer">
         <MessageCircle className="h-5 w-5" /> Abrir o WhatsApp da secretária
       </a>
     </Button>
-    <Button asChild variant="outline" className="h-12 w-full rounded-2xl">
+    <Button asChild variant="outline" className="h-[48px] w-full rounded-2xl">
       <Link to={r(`/consultas/${consultaId}`)}>Ver minha consulta</Link>
     </Button>
   </motion.div>

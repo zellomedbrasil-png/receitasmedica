@@ -37,7 +37,7 @@ const Instalar = () => {
         <Download className="h-5 w-5" /> Tenha o app na tela do celular
       </p>
       {evento ? (
-        <Button className="mt-3 h-12 w-full rounded-xl" onClick={() => evento.prompt()}>
+        <Button className="mt-3 h-[48px] w-full rounded-xl" onClick={() => evento.prompt()}>
           Instalar o app
         </Button>
       ) : (
@@ -55,9 +55,9 @@ const Perfil = () => {
   const [novo, setNovo] = useState({ nome: "", posologia: "", condicao: "" });
 
   const campo = (rotulo: string, valor: string) => (
-    <div className="flex justify-between gap-4 py-2.5 text-[0.95em]">
+    <div className="flex flex-wrap justify-between gap-x-4 py-2.5 text-[0.95em]">
       <span className="text-slate-500">{rotulo}</span>
-      <span className="text-right font-medium text-slate-900">{valor}</span>
+      <span className="ml-auto min-w-0 break-words text-right font-medium text-slate-900">{valor}</span>
     </div>
   );
 
@@ -80,7 +80,7 @@ const Perfil = () => {
             .join("")}
         </div>
         <div>
-          <Titulo>{p.nome.split(" ")[0]}</Titulo>
+          <Titulo sobre="Seu perfil">{p.nome.split(" ")[0]}</Titulo>
         </div>
       </div>
 
@@ -110,7 +110,7 @@ const Perfil = () => {
         <div className="divide-y divide-slate-100">
           {campo("Nome", p.nome)}
           {campo("WhatsApp", telefone(p.whatsapp))}
-          {p.email && campo("E-mail", p.email)}
+          {p.email && campo("E‑mail", p.email)}
           {campo("Nascimento", new Date(p.nascimento + "T12:00").toLocaleDateString("pt-BR"))}
           {campo("CPF", p.cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4"))}
           {campo("Alergias", p.alergias)}
@@ -189,7 +189,7 @@ const Perfil = () => {
         </label>
       </Cartao>
 
-      <Button variant="outline" className="h-12 w-full rounded-2xl" onClick={() => tentar(acoes.sair())}>
+      <Button variant="outline" className="h-[48px] w-full rounded-2xl" onClick={() => tentar(acoes.sair())}>
         Sair da conta
       </Button>
     </div>

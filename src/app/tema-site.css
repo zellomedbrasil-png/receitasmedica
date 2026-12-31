@@ -207,3 +207,71 @@
   font-size: 0.8rem;
   line-height: 1.15rem;
 }
+
+/* ─── Linguagem do site oficial (Dr. Roberto, 31/12/2026: "o site oficial deve servir de base") ─── */
+
+/* Títulos: peso 800, letras juntas, linha curta, como os h1 e h2 da home. */
+.titulo {
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.sobretitulo {
+  font-size: 0.72rem;
+  line-height: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: hsl(160 84% 39%);
+}
+.tema-site .sobretitulo {
+  color: hsl(160 84% 45%);
+}
+
+/* Cartão translúcido com luz de cima, como os da home. */
+.tema-site .bg-white.border {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.025)), #0f1115;
+}
+
+/* Botão principal: o degradê e o brilho do "Contratar Consulta Avulsa". */
+.tema-site .bg-primary {
+  background-image: linear-gradient(90deg, #6ee7b7, #34d399 50%, #10b981);
+  color: #04241a;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: 0 12px 32px -14px rgba(16, 185, 129, 0.7);
+  transition: transform 0.25s, box-shadow 0.25s, filter 0.25s;
+}
+.tema-site .bg-primary:active {
+  transform: scale(0.985);
+}
+@media (hover: hover) {
+  .tema-site .bg-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 40px -12px rgba(16, 185, 129, 0.85);
+  }
+}
+.tema-site .bg-primary:disabled {
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.62);
+  opacity: 1;
+}
+
+/* Botão secundário: vidro, borda fina. */
+.tema-site .border-input.bg-background {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 600;
+}
+.tema-site input.border-input.bg-background,
+.tema-site textarea.border-input.bg-background {
+  font-weight: 400;
+}
+
+/* Luz ambiente no alto da página, como no hero. */
+.luz-ambiente {
+  background: radial-gradient(ellipse 100% 100% at 50% 0%, rgba(16, 185, 129, 0.15), transparent);
+}

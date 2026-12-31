@@ -8,6 +8,7 @@ import { CartaoPublicacao } from "../comunidade/Comunidade";
 import { Capa, ImagemCapa } from "../comunidade/Capas";
 import { LIMITES, Publicacao, StatusPub, TEMAS, Texto, decidirPublicacao, enviarImagem, faltando, salvarPublicacao, urlImagem } from "../comunidade/publicacoes";
 import { Cartao, Selo } from "../ui";
+import "../tema-site.css";
 import { avisarErro } from "../util";
 
 const ROTULO: Record<StatusPub, string> = { rascunho: "Rascunho", aguardando: "Aguardando aprovação", devolvida: "Devolvida", publicada: "Publicada", arquivada: "Fora do ar" };
@@ -106,7 +107,7 @@ const Editor = ({ inicial, fechar }: { inicial: Publicacao | null; fechar: () =>
                   onClick={() => mudar({ capa: c, imagem: undefined })}
                   className={cn("h-16 w-16 overflow-hidden rounded-xl ring-2 ring-offset-2", !t.imagem && t.capa === c ? "ring-emerald-600" : "ring-transparent")}
                 >
-                  <ImagemCapa capa={c} className="h-full w-full" />
+                  <ImagemCapa mini capa={c} className="h-full w-full" />
                 </button>
               ))}
               {t.imagem && <img src={urlImagem(t.imagem)} alt="Imagem enviada" className="h-16 w-16 rounded-xl object-cover ring-2 ring-emerald-600 ring-offset-2" />}
@@ -174,7 +175,7 @@ const Editor = ({ inicial, fechar }: { inicial: Publicacao | null; fechar: () =>
         </Cartao>
         <div>
           <p className="mb-2 text-sm font-semibold text-slate-700">Como o paciente vai ver</p>
-          <div className="max-w-[380px]">
+          <div className="tema-site max-w-[380px] rounded-3xl bg-[#0F1115] p-3 text-white">
             <CartaoPublicacao p={previa} previa />
           </div>
         </div>
@@ -195,7 +196,7 @@ const Leitura = ({ p, medico, editar, fechar }: { p: Publicacao; medico: boolean
         <ArrowLeft className="h-4 w-4" /> Comunidade
       </button>
       <div className="grid max-w-4xl items-start gap-6 lg:grid-cols-[380px_1fr]">
-        <div className="max-w-[380px]">
+        <div className="tema-site max-w-[380px] rounded-3xl bg-[#0F1115] p-3 text-white">
           <CartaoPublicacao p={p} previa />
         </div>
         <Cartao className="space-y-3">
@@ -291,7 +292,7 @@ const PainelComunidade = ({ medico, lista, erro }: { medico: boolean; lista: Pub
                   className="flex w-full items-center gap-3 border-b border-slate-100 p-3 text-left last:border-0 hover:bg-slate-50"
                 >
                   <span className="h-14 w-14 shrink-0 overflow-hidden rounded-xl">
-                    {p.imagem ? <img src={urlImagem(p.imagem)} alt="" className="h-full w-full object-cover" /> : <ImagemCapa capa={p.capa} className="h-full w-full" />}
+                    {p.imagem ? <img src={urlImagem(p.imagem)} alt="" className="h-full w-full object-cover" /> : <ImagemCapa mini capa={p.capa} className="h-full w-full" />}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold text-slate-900">{p.titulo}</span>

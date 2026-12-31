@@ -23,7 +23,7 @@ const NovoRemedio = ({ pacienteId, destaque = false }: { pacienteId: string; des
 
   if (!aberto)
     return (
-      <Button variant="outline" className="h-12 w-full rounded-2xl border-dashed text-base" onClick={() => setAberto(true)}>
+      <Button variant="outline" className="h-[48px] w-full rounded-2xl border-dashed text-base" onClick={() => setAberto(true)}>
         <Plus className="h-4 w-4" /> Incluir outro remédio
       </Button>
     );
@@ -66,7 +66,7 @@ const NovoRemedio = ({ pacienteId, destaque = false }: { pacienteId: string; des
         ))}
       </div>
       {faltaCondicao && <p role="alert" className="text-sm font-semibold text-amber-800">Toque em uma das opções acima para dizer para que serve.</p>}
-      <Button variant="outline" className="h-12 w-full rounded-xl" onClick={() => void incluir()} disabled={!novo.nome.trim() || ocupado}>
+      <Button variant="outline" className="h-[48px] w-full rounded-xl" onClick={() => void incluir()} disabled={!novo.nome.trim() || ocupado}>
         {ocupado ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Adicionar remédio
       </Button>
     </div>

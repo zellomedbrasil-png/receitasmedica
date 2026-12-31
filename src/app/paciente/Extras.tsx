@@ -24,7 +24,7 @@ export const Notificacoes = () => {
 
   return (
     <div>
-      <Titulo>Avisos</Titulo>
+      <Titulo sobre="Acompanhe">Seus avisos.</Titulo>
       {lista.length === 0 && (
         <Cartao className="text-center text-slate-500">
           <Bell className="mx-auto mb-2 h-8 w-8 text-slate-300" /> Nenhum aviso por enquanto.
@@ -94,7 +94,7 @@ export const Ajuda = () => {
   const [aberta, setAberta] = useState<number | null>(0);
   return (
     <div>
-      <Titulo voltar={r()}>Ajuda</Titulo>
+      <Titulo voltar={r()} sobre="Como funciona">Perguntas frequentes.</Titulo>
       <div className="space-y-2">
         {PERGUNTAS.map((q, i) => (
           <Cartao key={q.p} className="p-0">

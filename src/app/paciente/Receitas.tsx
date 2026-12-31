@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ROTULO_PLATAFORMA, Receita, dataCurta, useEstado } from "../dados";
 import { acoes } from "../acoes";
 import { r } from "../base";
-import { Cartao, Selo, Titulo } from "../ui";
+import { Cartao, Moldura, Selo, Titulo } from "../ui";
 import { avisarErro } from "../util";
 
 /** Abre o PDF assinado (no banco, por um link temporário de 5 minutos). */
@@ -45,28 +45,28 @@ const Receitas = () => {
   const lista = e.receitas.filter((x) => x.pacienteId === e.pacienteLogadoId);
   return (
     <div>
-      <Titulo sub="A receita digital chega no seu WhatsApp ou e-mail, com assinatura eletrônica. Aqui fica o registro de cada envio.">Receitas</Titulo>
+      <Titulo sobre="Com assinatura eletrônica" sub="A receita digital chega no seu WhatsApp ou e-mail, com assinatura eletrônica. Aqui fica o registro de cada envio.">Suas receitas.</Titulo>
       <div className="space-y-3">
         {lista.length === 0 && (
           <Cartao className="text-center text-slate-500">
             Nenhuma receita enviada ainda. Depois da teleconsulta, o envio aparece aqui.
-            <Button asChild className="mt-4 h-12 w-full rounded-2xl">
+            <Button asChild className="mt-4 h-[48px] w-full rounded-2xl">
               <Link to={r("/renovar")}>Pedir renovação</Link>
             </Button>
           </Cartao>
         )}
         {lista.map((rx) => (
           <Cartao key={rx.id}>
-            <div className="flex items-start gap-3">
-              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-600">
-                <FileCheck2 className="h-5 w-5" />
-              </div>
+            <div className="flex items-start gap-4">
+              <Moldura icone={FileCheck2} />
               <div className="min-w-0 flex-1">
-                <p className="font-bold text-slate-900">Receita enviada em {dataCurta(rx.enviadaEm)}</p>
+                <p className="font-semibold tracking-tight text-slate-900">Receita enviada em {dataCurta(rx.enviadaEm)}</p>
                 {rx.plataforma && <p className="text-sm text-slate-500">Emitida pela {ROTULO_PLATAFORMA[rx.plataforma]}</p>}
                 {rx.observacao && <p className="mt-0.5 text-sm text-slate-500">{rx.observacao}</p>}
+                <div className="mt-2">
+                  <Selo cor="verde">Enviada</Selo>
+                </div>
               </div>
-              <Selo cor="verde">Enviada</Selo>
             </div>
             {rx.pdf ? (
               <BotaoPdf receita={rx} className="mt-4 h-11 w-full rounded-xl" />

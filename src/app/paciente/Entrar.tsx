@@ -65,7 +65,7 @@ const Entrar = () => {
       <div className="mx-auto w-full max-w-md flex-1 px-6 pt-12">
         <Logo />
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-          <h1 className="mt-10 text-[2.1em] font-extrabold leading-[1.08] tracking-tight text-slate-900">
+          <h1 className="mt-10 titulo text-[2.2em] text-slate-900">
             Sua receita de uso contínuo, <span className="text-emerald-500">sem sair de casa.</span>
           </h1>
           <ul className="mt-6 space-y-3">
@@ -114,7 +114,7 @@ const Entrar = () => {
                   className="h-14 rounded-2xl text-lg"
                 />
               )}
-              <Button type="submit" className="h-14 w-full rounded-2xl text-base font-semibold" disabled={!destinoOk || ocupado}>
+              <Button type="submit" className="h-[54px] w-full rounded-2xl text-base font-semibold" disabled={!destinoOk || ocupado}>
                 {ocupado && <Loader2 className="h-4 w-4 animate-spin" />}
                 {porEmail ? "Receber código por e-mail" : "Receber código no WhatsApp"}
               </Button>
@@ -159,7 +159,7 @@ const Entrar = () => {
                 }}
                 className="h-14 rounded-2xl text-center text-2xl tracking-[0.5em]"
               />
-              <Button type="submit" className="h-14 w-full rounded-2xl text-base font-semibold" disabled={codigo.length !== 6 || ocupado}>
+              <Button type="submit" className="h-[54px] w-full rounded-2xl text-base font-semibold" disabled={codigo.length !== 6 || ocupado}>
                 {ocupado && <Loader2 className="h-4 w-4 animate-spin" />}
                 Continuar
               </Button>

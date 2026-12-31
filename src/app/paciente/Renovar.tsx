@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { AlertTriangle, ArrowLeft, CalendarCheck, Siren } from "lucide-react";
+import { ArrowRight, AlertTriangle, ArrowLeft, CalendarCheck, Siren } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { reservaValida, useEstado } from "../dados";
@@ -92,7 +92,7 @@ const Renovar = () => {
         <p className="mt-2 text-slate-500">
           {comprovante ? "A secretária confere o pagamento e o médico de plantão chama você pelo WhatsApp." : aguardando ? "Falta combinar o pagamento para confirmar." : "Para mudar o horário, abra a sala de espera."}
         </p>
-        <Button className="mt-5 h-12 w-full rounded-2xl" onClick={() => nav(r(`/consultas/${aberto.consultaId}`))}>
+        <Button className="mt-5 h-[48px] w-full rounded-2xl" onClick={() => nav(r(`/consultas/${aberto.consultaId}`))}>
           {comprovante ? "Ver minha consulta" : aguardando ? "Ver reserva e pagamento" : "Abrir sala de espera"}
         </Button>
       </Cartao>
@@ -166,7 +166,7 @@ const Renovar = () => {
         <span className="text-xs font-semibold text-slate-400">{etapa === 1 ? `Pergunta ${q + 1} de ${respondidas.length}` : `Etapa ${etapa + 1} de 4`}</span>
       </div>
       <Passos total={4} atual={etapa} />
-      <h1 className={cn("text-[1.4em] font-bold leading-tight tracking-tight text-slate-900", etapa === 0 ? "mb-2" : "mb-4")}>{titulos[etapa]}</h1>
+      <h1 className={cn("titulo text-[1.7em] text-slate-900", etapa === 0 ? "mb-3 mt-3" : "mb-4 mt-5")}>{titulos[etapa]}</h1>
 
       <motion.div key={`${etapa}-${q}`} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }} className={etapa === 0 ? "space-y-2" : "space-y-3"}>
         {etapa === 0 && (
@@ -282,8 +282,8 @@ const Renovar = () => {
         <>
           {/* Respondeu: o botão fica à vista, acima do menu, sem precisar rolar. Com sintoma novo não, para não cobrir o aviso do SAMU. */}
           <div className={cn("mt-4 rounded-2xl", podeAvancar && !(etapa === 1 && sintoma) && "sticky bottom-[calc(4.6rem+env(safe-area-inset-bottom))] z-10 bg-white")}>
-          <Button className="h-14 w-full rounded-2xl text-base font-semibold shadow-lg shadow-emerald-600/20" disabled={!podeAvancar} onClick={avancar}>
-            {etapa === 1 && q === respondidas.length - 1 ? "Ir para o pagamento" : "Continuar"}
+          <Button className="h-[54px] w-full rounded-2xl text-base font-semibold shadow-lg shadow-emerald-600/20" disabled={!podeAvancar} onClick={avancar}>
+            {etapa === 1 && q === respondidas.length - 1 ? "Ir para o pagamento" : "Continuar"} <ArrowRight className="h-4 w-4" />
           </Button>
           </div>
           {etapa === 1 && <p className="mt-2 px-1 text-center text-xs text-slate-400">A renovação é decidida pelo médico durante a consulta, sem garantia de receita.</p>}

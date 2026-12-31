@@ -8,7 +8,7 @@ import { acoes } from "../acoes";
 import { PROVEDOR } from "../pagamentos";
 import { ComprovanteEmConferencia } from "./Plantao";
 import { r } from "../base";
-import { Cartao, Marca, Selo, Titulo } from "../ui";
+import { Cartao, Marca, Moldura, Selo, Titulo } from "../ui";
 import { avisarErro, prazoTexto } from "../util";
 import { BotaoPdf } from "./Receitas";
 import SeletorHorario from "./SeletorHorario";
@@ -52,13 +52,13 @@ export const Pagar = ({ pedido, inicio, nome }: { pedido: Pedido; inicio: string
         </div>
         <div className="mt-5 flex items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Consulta avulsa</p>
+            <p className="sobretitulo">Consulta avulsa</p>
             <p className="mt-1 text-sm text-slate-500">Pix ou cartão, combinado direto com a clínica.</p>
           </div>
           <p className="shrink-0 text-[1.75em] font-extrabold leading-none tracking-tight text-slate-900">{reais(PLANO.avulsa)}</p>
         </div>
         <Button
-          className="mt-5 h-auto min-h-14 w-full whitespace-normal rounded-2xl bg-[#25D366] px-3 py-3 text-[0.9rem] font-bold leading-tight text-[#0F1115] shadow-lg shadow-[#25D366]/20 hover:bg-[#1ebe5b]"
+          className="mt-5 h-auto min-h-[54px] w-full whitespace-normal rounded-2xl bg-[#25D366] px-3 py-3 text-[0.9rem] font-bold leading-tight text-[#0F1115] shadow-lg shadow-[#25D366]/20 hover:bg-[#1ebe5b]"
           onClick={abrir}
           disabled={abrindo}
         >
@@ -83,16 +83,16 @@ export const Consultas = () => {
   const linha = (ped: Pedido) => {
     const c = e.consultas.find((x) => x.id === ped.consultaId);
     return (
-      <Link key={ped.id} to={r(`/consultas/${ped.consultaId}`)}>
-        <Cartao className="flex items-center gap-3">
-          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sky-50 text-sky-600">
-            <Video className="h-5 w-5" />
-          </div>
+      <Link key={ped.id} to={r(`/consultas/${ped.consultaId}`)} className="block">
+        <Cartao className="flex items-center gap-4">
+          <Moldura icone={Video} />
           <div className="min-w-0 flex-1">
-            <p className="font-bold first-letter:uppercase text-slate-900">{c ? quandoLongo(c.inicio) : dataCurta(ped.criadoEm)}</p>
+            <p className="font-semibold tracking-tight first-letter:uppercase text-slate-900">{c ? quandoLongo(c.inicio) : dataCurta(ped.criadoEm)}</p>
             <p className="text-sm text-slate-500">{ped.tipo === "consulta" ? "Consulta nova" : "Renovação de receita"}</p>
+            <div className="mt-2">
+              <Selo cor={COR_PEDIDO[ped.status]}>{ROTULO_PEDIDO[ped.status]}</Selo>
+            </div>
           </div>
-          <Selo cor={COR_PEDIDO[ped.status]}>{ROTULO_PEDIDO[ped.status]}</Selo>
           <ChevronRight className="h-4 w-4 shrink-0 text-slate-300" />
         </Cartao>
       </Link>
@@ -101,24 +101,24 @@ export const Consultas = () => {
 
   return (
     <div>
-      <Titulo sub="Teleconsultas por vídeo, de segunda a sexta, das 10h às 20h.">Consultas</Titulo>
+      <Titulo sobre="Teleconsulta médica" sub="Por vídeo, de segunda a sexta, das 10h às 20h.">Suas consultas.</Titulo>
       {meus.length === 0 && (
         <Cartao className="text-center">
           <p className="text-slate-500">Você ainda não marcou nenhuma consulta.</p>
-          <Button asChild className="mt-4 h-12 rounded-2xl">
+          <Button asChild className="mt-4 h-[48px] rounded-2xl">
             <Link to={r("/renovar")}>Pedir renovação</Link>
           </Button>
         </Cartao>
       )}
       {proximas.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-400">Próximas</h2>
+          <h2 className="sobretitulo">Próximas</h2>
           {proximas.map(linha)}
         </section>
       )}
       {anteriores.length > 0 && (
         <section className="mt-6 space-y-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-400">Anteriores</h2>
+          <h2 className="sobretitulo">Anteriores</h2>
           {anteriores.map(linha)}
         </section>
       )}
@@ -154,7 +154,7 @@ const TesteCamera = ({ onOk }: { onOk: () => void }) => {
       </div>
       {estado === "erro" && <p className="mt-2 text-sm text-red-600">Não conseguimos abrir a câmera. Libere a câmera e o microfone nas permissões do navegador.</p>}
       {estado !== "ok" && (
-        <Button variant="outline" className="mt-3 h-12 w-full rounded-xl" onClick={testar}>
+        <Button variant="outline" className="mt-3 h-[48px] w-full rounded-xl" onClick={testar}>
           <Camera className="h-4 w-4" /> Testar câmera e microfone
         </Button>
       )}
@@ -221,7 +221,7 @@ export const SalaEspera = () => {
           )}
           {pedido?.motivoNaoRenovado && (
             <div className="mt-3 rounded-2xl bg-slate-50 p-3 text-slate-700">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Orientação do médico</p>
+              <p className="sobretitulo">Orientação do médico</p>
               <p className="mt-1">{pedido.motivoNaoRenovado}</p>
             </div>
           )}
@@ -233,7 +233,7 @@ export const SalaEspera = () => {
             </div>
           )}
           {expirada && (
-            <Button className="mt-4 h-12 w-full rounded-2xl" onClick={() => nav(r("/renovar"))}>
+            <Button className="mt-4 h-[48px] w-full rounded-2xl" onClick={() => nav(r("/renovar"))}>
               Escolher novo horário
             </Button>
           )}
@@ -331,7 +331,7 @@ export const SalaEspera = () => {
             <SeletorHorario valor={novo} onChange={setNovo} />
             <div className="mt-4 flex gap-2">
               <Button
-                className="h-12 flex-1 rounded-xl"
+                className="h-[48px] flex-1 rounded-xl"
                 disabled={!novo || ocupado}
                 onClick={async () => {
                   if (novo && (await executar(() => acoes.remarcar(c.id, novo)))) {
@@ -342,7 +342,7 @@ export const SalaEspera = () => {
               >
                 Confirmar
               </Button>
-              <Button variant="outline" className="h-12 rounded-xl" onClick={() => setRemarcando(false)}>
+              <Button variant="outline" className="h-[48px] rounded-xl" onClick={() => setRemarcando(false)}>
                 Voltar
               </Button>
             </div>
@@ -350,13 +350,13 @@ export const SalaEspera = () => {
         ) : (
           <div className="flex gap-2">
             {!plantao && (
-              <Button variant="outline" className="h-12 flex-1 rounded-xl" onClick={() => setRemarcando(true)}>
+              <Button variant="outline" className="h-[48px] flex-1 rounded-xl" onClick={() => setRemarcando(true)}>
                 Remarcar
               </Button>
             )}
             <Button
               variant="ghost"
-              className={cn("h-12 rounded-xl text-slate-500", plantao && "flex-1")}
+              className={cn("h-[48px] rounded-xl text-slate-500", plantao && "flex-1")}
               disabled={ocupado}
               onClick={async () => {
                 const pergunta = plantao

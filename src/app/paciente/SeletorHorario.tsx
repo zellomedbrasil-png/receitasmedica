@@ -36,7 +36,7 @@ const SeletorHorario = ({ valor, onChange }: { valor: string | null; onChange: (
           )}
         >
           <span>
-            <span className="block text-xs font-semibold uppercase tracking-wide text-slate-400">Primeiro horário livre</span>
+            <span className="block sobretitulo">Primeiro horário livre</span>
             <span className="block font-bold first-letter:uppercase text-slate-900">{quandoLongo(primeiroIso!)}</span>
           </span>
           <span className={cn("shrink-0 rounded-full px-3 py-1 text-sm font-semibold", valor === primeiroIso ? "bg-emerald-600 text-white" : "bg-emerald-50 text-emerald-700")}>
@@ -71,7 +71,7 @@ const SeletorHorario = ({ valor, onChange }: { valor: string | null; onChange: (
           if (!lista.length) return null;
           return (
             <div key={nome}>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">{nome}</p>
+              <p className="mb-2 sobretitulo">{nome}</p>
               <div className="grid grid-cols-4 gap-2">
                 {lista.map((h) => {
                   const iso = h.toISOString();

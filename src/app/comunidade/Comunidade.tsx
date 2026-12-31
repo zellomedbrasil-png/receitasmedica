@@ -36,45 +36,47 @@ const Figura = ({ p, className }: { p: Publicacao; className?: string }) =>
 const Imagem = ({ p }: { p: Publicacao }) => (
   <div className="relative aspect-square overflow-hidden">
     <Figura p={p} className="h-full w-full" />
-    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/60 to-transparent px-5 pb-5 pt-12">
-      <h2 className="text-balance text-[1.4em] font-extrabold leading-tight tracking-tight text-white">{p.titulo}</h2>
+    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B0E10] via-[#0B0E10]/70 to-transparent px-6 pb-7 pt-20">
+      <p className="sobretitulo !text-[#34d399]">{p.tema}</p>
+      <h2 className="titulo mt-2 text-[1.75em] text-white">{p.titulo}</h2>
     </div>
   </div>
 );
 
 const Cabecalho = ({ p }: { p: Publicacao }) => (
-  <div className="flex items-center gap-3 px-4 py-3">
-    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[hsl(160,84%,39%)] text-[#0F1115]">
-      <Leaf className="h-5 w-5" aria-hidden="true" />
+  <div className="flex items-center gap-3 px-5 py-4">
+    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[hsl(160,84%,39%)] text-[#0F1115]">
+      <Leaf className="h-4 w-4" aria-hidden="true" />
     </span>
     <span className="min-w-0 flex-1 leading-tight">
-      <span className="block font-bold text-slate-900">receitas.site</span>
+      <span className="block font-semibold tracking-tight text-slate-900">receitas.site</span>
       <span className="block text-xs text-slate-500">
-        {p.tema} · {dataBr(p.data)}
+        {dataBr(p.data)}
       </span>
     </span>
-    {p.modelo && <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">Modelo</span>}
+    {p.modelo && <span className="shrink-0 text-xs font-medium text-amber-800">Modelo</span>}
   </div>
 );
 
+/** Ações discretas, só ícone fino e texto, como no rodapé de uma publicação. */
 const Acoes = ({ p }: { p: Publicacao }) => {
   const salvo = useSalvos().includes(p.id);
-  const estilo = "flex min-h-12 flex-auto items-center justify-center gap-2 rounded-xl px-3 font-semibold transition active:scale-[0.97]";
+  const estilo = "inline-flex min-h-11 items-center gap-2 text-[0.9em] font-medium text-slate-600 transition active:scale-[0.97]";
   return (
-    <div className="flex flex-wrap gap-2">
-      <button type="button" onClick={() => void compartilhar(p)} className={cn(estilo, "bg-emerald-50 text-emerald-700")}>
-        <Share2 className="h-5 w-5" /> Compartilhar
+    <div className="flex items-center justify-between border-t border-white/[0.07] pt-1">
+      <button type="button" onClick={() => void compartilhar(p)} className={estilo}>
+        <Share2 className="h-[18px] w-[18px] text-emerald-600" strokeWidth={1.75} /> Compartilhar
       </button>
-      <button type="button" onClick={() => alternarSalvo(p.id)} aria-pressed={salvo} className={cn(estilo, "bg-slate-100 text-slate-700")}>
-        <Bookmark className={cn("h-5 w-5", salvo && "fill-current text-emerald-600")} /> {salvo ? "Salvo" : "Salvar"}
+      <button type="button" onClick={() => alternarSalvo(p.id)} aria-pressed={salvo} className={estilo}>
+        <Bookmark className={cn("h-[18px] w-[18px] text-emerald-600", salvo && "fill-current")} strokeWidth={1.75} /> {salvo ? "Salvo" : "Salvar"}
       </button>
     </div>
   );
 };
 
 const FaleConosco = ({ titulo }: { titulo?: string }) => (
-  <Cartao>
-    <p className="font-bold text-slate-900">{titulo ? "Ficou com dúvida?" : "Sobre o que você quer ler?"}</p>
+  <Cartao className="p-6">
+    <p className="text-[1.1em] font-semibold tracking-tight text-slate-900">{titulo ? "Ficou com dúvida?" : "Sobre o que você quer ler?"}</p>
     <p className="mt-1 text-[0.95em] text-slate-500">
       {titulo ? "Fale com a nossa equipe no WhatsApp." : "Mande sua sugestão para a nossa equipe no WhatsApp."} A conversa é privada e não substitui a consulta.
     </p>
@@ -82,7 +84,7 @@ const FaleConosco = ({ titulo }: { titulo?: string }) => (
       href={linkWhatsappClinica(titulo ? `Olá! Li "${titulo}" na Comunidade do app e tenho uma dúvida.` : "Olá! Tenho uma sugestão de assunto para a Comunidade do app.")}
       target="_blank"
       rel="noreferrer"
-      className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 font-semibold text-slate-700"
+      className="mt-3 flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-white/[0.14] bg-white/[0.045] font-semibold text-slate-800"
     >
       <MessageCircle className="h-5 w-5" /> {titulo ? "Perguntar no WhatsApp" : "Sugerir um assunto"}
     </a>
@@ -97,32 +99,34 @@ export const Comunidade = () => {
   const lista = todas.filter((p) => filtro === "Tudo" || (filtro === "Salvos" ? salvos.includes(p.id) : p.tema === filtro));
   return (
     <div>
-      <Titulo sub="Saúde, remédios e notícias em textos curtos, com a fonte.">Comunidade</Titulo>
-      <div className="mb-4 flex flex-wrap gap-2">
+      <Titulo sobre="Comunidade" sub="Saúde, medicamentos e notícias em leitura breve, sempre com a fonte.">
+        Informação que <span className="text-emerald-600">cuida.</span>
+      </Titulo>
+      <div className="-mx-5 mb-6 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none]">
         {(["Tudo", ...TEMAS, "Salvos"] as const).map((f) => (
           <button
             key={f}
             type="button"
             aria-pressed={filtro === f}
             onClick={() => setFiltro(f)}
-            className={cn("min-h-11 rounded-full px-4 text-[0.9em] font-semibold", filtro === f ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700")}
+            className={cn("min-h-10 shrink-0 rounded-full border px-3.5 text-[0.82em] font-semibold transition", filtro === f ? "border-emerald-500/40 bg-emerald-500/[0.14] text-emerald-600" : "border-white/10 bg-white/[0.04] text-slate-600")}
           >
             {f}
           </button>
         ))}
       </div>
-      <div className="space-y-5">
+      <div className="space-y-6">
         {lista.map((p) => (
           <article key={p.id}>
             <Cartao className="overflow-hidden p-0">
               <Link to={r(`/comunidade/${p.id}`)} className="block">
                 <Cabecalho p={p} />
                 <Imagem p={p} />
-                <p className="px-4 pt-4 text-slate-700">
+                <p className="px-5 pt-5 leading-relaxed text-slate-600">
                   {p.resumo} <span className="whitespace-nowrap font-semibold text-emerald-600">Ler mais</span>
                 </p>
               </Link>
-              <div className="p-4">
+              <div className="px-5 pb-2 pt-4">
                 <Acoes p={p} />
               </div>
             </Cartao>
@@ -143,17 +147,17 @@ export const CartaoPublicacao = ({ p, previa = false }: { p: Publicacao; previa?
         <Cartao className="overflow-hidden p-0">
           <Cabecalho p={p} />
           <Imagem p={p} />
-          <div className="p-5">
+          <div className="px-6 pb-3 pt-6">
             <p className="text-lg leading-relaxed text-slate-800">{p.resumo}</p>
-            {p.topicos.length > 0 && <ol className="mt-4 space-y-3">
+            {p.topicos.length > 0 && <ol className="mt-6 space-y-4">
               {p.topicos.map((t, i) => (
                 <li key={t} className="flex gap-3 text-slate-700">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-emerald-50 text-sm font-bold text-emerald-700">{i + 1}</span>
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-emerald-500/[0.14] font-mono text-xs font-bold text-emerald-600">{i + 1}</span>
                   <span className="leading-relaxed">{t}</span>
                 </li>
               ))}
             </ol>}
-            {p.final && <p className="mt-4 rounded-2xl bg-slate-100 p-4 leading-relaxed text-slate-700">{p.final}</p>}
+            {p.final && <p className="mt-6 border-l-2 border-emerald-500/50 pl-4 leading-relaxed text-slate-600">{p.final}</p>}
             <a href={p.fonte.url} target="_blank" rel="noreferrer" className="mt-4 flex items-start gap-2 text-sm text-slate-500 underline">
               <ExternalLink className="mt-0.5 h-4 w-4 shrink-0" /> Fonte: {p.fonte.nome}
             </a>
@@ -194,9 +198,9 @@ export const ComunidadePublica = ({ aberta = false }: { aberta?: boolean }) => {
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
       <AvisoDemo />
       <div className="mx-auto max-w-md">
-        <header className="sticky top-0 z-20 flex items-center justify-between bg-slate-50/85 px-5 py-3 backdrop-blur-md">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/[0.07] bg-slate-50/85 px-5 py-3 backdrop-blur-xl">
           <Logo pequeno />
-          <Button asChild className="h-11 rounded-xl font-semibold">
+          <Button asChild className="h-10 rounded-xl px-4 text-[0.85em]">
             <Link to={r()}>Entrar no app</Link>
           </Button>
         </header>
@@ -214,15 +218,15 @@ export const BotaoComunidade = () => {
   const p = usePublicacoes().lista[0];
   return (
     <Link to={r("/comunidade")} className="block transition active:scale-[0.98]">
-      <Cartao className="flex items-center gap-4 p-3">
+      <Cartao className="flex items-center gap-4 p-4">
         {p && (
           <span className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl">
-            <Figura p={p} className="h-full w-full" />
+            {p.imagem ? <Figura p={p} className="h-full w-full" /> : <ImagemCapa mini capa={p.capa} className="h-full w-full" />}
           </span>
         )}
         <span className="min-w-0 flex-1">
-          <span className="block text-lg font-bold text-slate-900">Comunidade</span>
-          <span className="block text-sm leading-snug text-slate-500">{p ? p.titulo : "Saúde, remédios e notícias"}</span>
+          <span className="sobretitulo block">Comunidade</span>
+          <span className="mt-1 block font-semibold leading-snug tracking-tight text-slate-900">{p ? p.titulo : "Saúde, remédios e notícias"}</span>
         </span>
         <ChevronRight className="h-5 w-5 shrink-0 text-slate-400" />
       </Cartao>

@@ -150,17 +150,20 @@ const PacienteApp = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
-      <AvisoDemo />
-      <div className="mx-auto flex min-h-[calc(100dvh-24px)] max-w-md flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between bg-slate-50/85 px-5 py-3 backdrop-blur-md print:hidden">
+    <div className="relative min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
+      <div className="luz-ambiente pointer-events-none absolute inset-x-0 top-0 h-[420px]" aria-hidden="true" />
+      <div className="relative">
+        <AvisoDemo />
+      </div>
+      <div className="relative mx-auto flex min-h-[calc(100dvh-24px)] max-w-md flex-col">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/[0.07] bg-slate-50/85 px-5 py-3 backdrop-blur-xl print:hidden">
           <Link to={r()} aria-label="Início">
             <Logo pequeno />
           </Link>
           <Link
             to={r("/avisos")}
             aria-label={`Avisos${naoLidas ? `, ${naoLidas} novos` : ""}`}
-            className="relative grid h-10 w-10 place-items-center rounded-full bg-white text-slate-600 shadow-sm ring-1 ring-slate-200"
+            className="relative grid h-10 w-10 place-items-center rounded-xl bg-white/[0.05] text-slate-600 ring-1 ring-white/10"
           >
             <Bell className="h-5 w-5" />
             {naoLidas > 0 && (
@@ -169,7 +172,7 @@ const PacienteApp = () => {
           </Link>
         </header>
 
-        <main className="flex-1 px-5 pb-28 pt-2">
+        <main className="flex-1 px-5 pb-28 pt-3">
           <AnimatePresence mode="wait">
             <motion.div key={local.pathname} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
               <Routes location={local}>
@@ -204,7 +207,7 @@ const PacienteApp = () => {
               >
                 {({ isActive }) => (
                   <>
-                    <span className={cn("grid h-8 w-14 place-items-center rounded-full transition", isActive && "bg-emerald-50")}>
+                    <span className={cn("grid h-8 w-14 place-items-center rounded-full transition", isActive && "bg-emerald-500/[0.14]")}>
                       <Icone className="h-5 w-5" />
                     </span>
                     {rotulo}

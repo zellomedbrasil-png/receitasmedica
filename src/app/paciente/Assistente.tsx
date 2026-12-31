@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { AcaoChat, PREFIXO_ALERTA, ehAlerta, useEstado } from "../dados";
 import { acoes } from "../acoes";
-import {} from "../ui";
 import { avisarErro } from "../util";
 import { ROTULO_ACAO, responder } from "../assistente";
 
@@ -51,18 +50,18 @@ const Assistente = () => {
   };
 
   return (
-    <div className="flex h-[calc(100vh-200px)] flex-col">
+    <div className="flex h-[calc(100dvh-250px)] min-h-[360px] flex-col">
       <div className="mb-3 flex items-center gap-3">
-        <div className="grid h-10 w-10 place-items-center rounded-full bg-emerald-600 text-white">
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-600 text-white">
           <Bot className="h-5 w-5" />
         </div>
         <div>
-          <p className="font-semibold text-slate-900">Assistente receitas.site</p>
+          <p className="font-semibold tracking-tight text-slate-900">Assistente receitas.site</p>
           <p className="text-xs text-slate-500">Responde na hora · a equipe entra quando precisa</p>
         </div>
       </div>
 
-      <div className="flex-1 space-y-3 overflow-y-auto rounded-2xl bg-white p-3 ring-1 ring-slate-200">
+      <div className="flex-1 space-y-3 overflow-y-auto rounded-3xl bg-white/[0.03] p-4 ring-1 ring-white/[0.08]">
         {msgs.map((m) => (
           <div key={m.id} className={cn("flex flex-col", m.de === "paciente" ? "items-end" : "items-start")}>
             {m.de === "equipe" && (
