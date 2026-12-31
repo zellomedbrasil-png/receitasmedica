@@ -1,15 +1,9 @@
 import DadosEmpresa from "@/components/DadosEmpresa";
 import { PRECO_DEPOIS, comprarEbook, entregaEbook, fimDaOferta, precoEbook } from "@/lib/ebook";
 import { useCallback, useEffect, useRef, useState } from "react";
+import ebookCover from "@/assets/capa-ebook.png";
 import ebookHeroVideo from "@/assets/ebook-hero.mp4";
 import ebookCover3D from "@/assets/capa-ebook-3d.png";
-import capReceita from "@/assets/ebook-cap-receita.webp";
-import capSus from "@/assets/ebook-cap-sus.webp";
-import capFarmaciaPopular from "@/assets/ebook-cap-farmacia-popular.webp";
-import capDescontos from "@/assets/ebook-cap-descontos.webp";
-import capComparar from "@/assets/ebook-cap-comparar.webp";
-import capSeguranca from "@/assets/ebook-cap-seguranca.webp";
-import capPlano from "@/assets/ebook-cap-plano.webp";
 import paginaSumario from "@/assets/ebook-pagina-sumario.webp";
 import paginaComparacao from "@/assets/ebook-pagina-comparacao.webp";
 import paginaFicha from "@/assets/ebook-pagina-ficha.webp";
@@ -17,14 +11,19 @@ import { motion } from "framer-motion";
 import {
   Eye,
   BadgeCheck,
+  DollarSign,
   AlertTriangle,
+  Search,
   BookOpen,
+  CheckCircle2,
   ShieldCheck,
   CreditCard,
   Lock,
   Smartphone,
+  TrendingDown,
   FileText,
   ArrowRight,
+  MapPin,
   Stethoscope,
   GraduationCap,
   Award,
@@ -119,8 +118,8 @@ function CountdownTimer({ fim, aoTerminar }: { fim: number; aoTerminar: () => vo
   return (
     <div className="flex flex-col items-center gap-3">
       <div className="flex items-center gap-1.5">
-        <Clock className="w-5 h-5 shrink-0" style={{ color: "hsl(var(--emerald))" }} />
-        <p className="text-lg font-semibold" style={{ color: "hsl(var(--emerald))" }}>
+        <Clock className="w-3.5 h-3.5 shrink-0" style={{ color: "hsl(var(--emerald))" }} />
+        <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "hsl(var(--emerald))" }}>
           Sua oferta termina em
         </p>
       </div>
@@ -132,14 +131,14 @@ function CountdownTimer({ fim, aoTerminar }: { fim: number; aoTerminar: () => vo
             )}
             <div className="flex flex-col items-center">
               <div
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl flex items-center justify-center"
+                className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center"
                 style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.10)" }}
               >
-                <span className="text-3xl sm:text-4xl font-bold tabular-nums" style={{ color: "white" }}>
+                <span className="text-xl font-bold tabular-nums" style={{ color: "white" }}>
                   {u.v}
                 </span>
               </div>
-              <span className="text-base mt-1.5 font-medium" style={{ color: "rgba(255,255,255,0.80)" }}>
+              <span className="text-[10px] mt-1.5 uppercase tracking-wider font-medium" style={{ color: "rgba(255,255,255,0.3)" }}>
                 {u.l}
               </span>
             </div>
@@ -151,126 +150,126 @@ function CountdownTimer({ fim, aoTerminar }: { fim: number; aoTerminar: () => vo
 }
 
 /* ─── Data ──────────────────────────────────────────────────────────────── */
-const numeros = [
-  { valor: 27, rotulo: "páginas" },
-  { valor: 7, rotulo: "capítulos" },
-  { valor: 7, rotulo: "perguntas para levar à consulta" },
-  { valor: 2, rotulo: "fichas para preencher" },
+const painPoints = [
+  {
+    Icon: DollarSign,
+    num: "01",
+    title: "O mesmo remédio tem até 3 preços diferentes no balcão",
+    desc: "Genérico, Similar ou Referência — e ninguém te explica qual escolher. O guia mostra quais trocas a Anvisa permite e como comparar o preço final.",
+    dark: false,
+  },
+  {
+    Icon: AlertTriangle,
+    num: "02",
+    title: "O 'desconto do CPF' é uma armadilha disfarçada",
+    desc: "Você acredita que está economizando. Na realidade, está entregando seu perfil de consumo para que a farmácia venda ainda mais para você.",
+    dark: false,
+  },
+  {
+    Icon: Search,
+    num: "03",
+    title: "Dinheiro desperdiçado por pura falta de informação",
+    desc: "O SUS e grandes laboratórios mantêm programas que cobrem medicamentos de alto custo. Quem não sabe como pedir, simplesmente não recebe.",
+    dark: true,
+  },
 ];
 
-/** Capítulos e fotos conforme o PDF vendido (edição de 2026, 27 páginas). */
+/** Capítulos conforme o PDF vendido (edição de 2026, 27 páginas). */
 const chapters = [
-  { img: capReceita, title: "Entenda a receita", desc: "O que conferir na caixa." },
-  { img: capSus, title: "Como pedir pelo SUS", desc: "Onde ir e quais papéis levar." },
-  { img: capFarmaciaPopular, title: "Farmácia Popular", desc: "O que sai de graça e como retirar." },
-  { img: capDescontos, title: "Descontos de laboratório", desc: "Quando vale a pena se cadastrar." },
-  { img: capComparar, title: "Compare o preço final", desc: "A conta certa, com frete e tudo." },
-  { img: capSeguranca, title: "Compra e uso seguro", desc: "Como não cair em loja falsa." },
-  { img: capPlano, title: "Seu plano de ação", desc: "A lista para usar antes de pagar." },
+  {
+    Icon: FileText,
+    etiqueta: "Capítulo 1",
+    title: "Entenda a receita",
+    desc: "Os quatro pontos para conferir na caixa, quando dá para levar outra marca e por que dois remédios com o mesmo número podem ser diferentes.",
+    highlight: false,
+  },
+  {
+    Icon: MapPin,
+    etiqueta: "Capítulo 2",
+    title: "Como pedir pelo SUS",
+    desc: "Onde procurar, a pasta de documentos do alto custo (CEAF) e o que fazer enquanto o pedido é analisado.",
+    highlight: false,
+  },
+  {
+    Icon: CheckCircle2,
+    etiqueta: "Capítulo 3",
+    title: "Farmácia Popular",
+    desc: "O que o programa cobre de graça, o que levar para a retirada e o que responder se a farmácia disser não.",
+    highlight: true,
+  },
+  {
+    Icon: TrendingDown,
+    etiqueta: "Capítulo 4",
+    title: "Descontos de laboratório",
+    desc: "Como usar os programas de benefício (PBMs) e por que um desconto de 40% pode sair mais caro que o preço sem cadastro.",
+    highlight: false,
+  },
+  {
+    Icon: Search,
+    etiqueta: "Capítulo 5",
+    title: "Compare o preço final",
+    desc: "A conta certa entre caixas, frete e transporte, e como consultar o preço máximo que a farmácia pode cobrar.",
+    highlight: false,
+  },
+  {
+    Icon: ShieldCheck,
+    etiqueta: "Capítulo 6",
+    title: "Compra e uso seguro",
+    desc: "Três verificações antes de comprar pela internet, como guardar o remédio e como agir se algo parecer errado.",
+    highlight: false,
+  },
+  {
+    Icon: Stethoscope,
+    etiqueta: "Capítulo 7",
+    title: "Seu plano de ação",
+    desc: "O checklist para usar antes de pagar e 7 perguntas para levar à consulta.",
+    highlight: false,
+  },
+  {
+    Icon: BookOpen,
+    etiqueta: "Extras",
+    title: "Fichas e fontes oficiais",
+    desc: "Duas fichas preenchíveis, de cotação e de próxima retirada, e links diretos para os canais oficiais.",
+    highlight: false,
+  },
 ];
 
 const paginas = [
-  { src: paginaSumario, alt: "Página do sumário do e-book, com os sete capítulos" },
-  { src: paginaComparacao, alt: "Página do e-book que compara o preço de 60 comprimidos em duas lojas" },
-  { src: paginaFicha, alt: "Página do e-book com a ficha de cotação para preencher" },
+  { src: paginaSumario, legenda: "Sumário com links", alt: "Página do sumário do e-book, com os sete capítulos" },
+  { src: paginaComparacao, legenda: "Exemplo de comparação", alt: "Página do e-book que compara o preço de 60 comprimidos em duas lojas" },
+  { src: paginaFicha, legenda: "Ficha preenchível", alt: "Página do e-book com a ficha de cotação para preencher" },
 ];
 
-const perguntas = (entrega: string) => [
+const perguntas = (resposta: string) => [
   {
-    q: "O conteúdo vem de fontes oficiais?",
-    a: "Sim. O guia traz links do Ministério da Saúde, da Anvisa e de outros canais oficiais.",
+    category: "Sobre o conteúdo",
+    q: "O conteúdo é baseado em fontes oficiais?",
+    a: "Sim. O guia termina com links para canais oficiais, como Ministério da Saúde, Anvisa, CMED e Conitec. São caminhos que existem, são públicos, mas que ninguém te ensina a usar. Listas e regras mudam, por isso cada link leva você à fonte.",
   },
   {
-    q: "Serve para o meu remédio?",
-    a: "O guia ensina a conferir. O que sai de graça ou com desconto depende do remédio, da receita e das regras de cada programa.",
+    category: "Sobre o conteúdo",
+    q: "Serve para qualquer tipo de medicamento?",
+    a: "Serve para quem compra ou retira remédios com receita. O guia explica a Farmácia Popular, o pedido de medicamentos de alto custo pelo SUS e os programas de desconto dos laboratórios. A cobertura depende do remédio, da receita e dos critérios de cada programa.",
   },
   {
-    q: "É difícil de entender?",
-    a: "Não. A linguagem é simples, com exemplos e uma lista para usar na próxima compra.",
+    category: "Sobre o conteúdo",
+    q: "Precisa ter formação em saúde para entender?",
+    a: "Não. O guia foi escrito com linguagem direta e exemplos práticos. Há um checklist ao final para você usar na próxima compra — sem precisar decifrar nada.",
   },
   {
-    q: "Como recebo o e-book?",
-    a: `${entrega} É um PDF. Abre no celular, no tablet e no computador.`,
+    category: "Compra e acesso",
+    q: "Como recebo o e-book depois que comprar?",
+    a: `${resposta} Formato PDF, compatível com celular, tablet e computador.`,
   },
   {
-    q: "E se eu não gostar?",
-    a: "Você tem 7 dias para pedir o dinheiro de volta. Devolvemos 100% do valor pago pelo e-book.",
+    category: "Compra e acesso",
+    q: "E se eu não ficar satisfeito?",
+    a: "Garantia incondicional de 7 dias. Se por qualquer motivo o material não atender às suas expectativas, devolvemos 100% do valor pago — sem burocracia, sem perguntas, sem processo complicado.",
   },
   {
-    q: "O que é o receitas.site?",
-    a: "Uma plataforma de telemedicina para renovar receitas. Este e-book é uma publicação dela e não inclui consulta.",
-  },
-];
-
-/* Botão principal: letra branca sobre verde mais escuro, para ler de longe. */
-const BOTAO =
-  "flex items-center justify-center gap-3 w-full rounded-2xl px-5 py-5 text-xl font-bold leading-tight text-center text-white transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl active:scale-[0.98]";
-const estiloBotao = {
-  background: "linear-gradient(180deg, #0B9A6D 0%, #047857 100%)",
-  border: "1px solid rgba(110,231,183,0.45)",
-  boxShadow: "0 0 50px hsl(var(--emerald)/0.45), 0 4px 24px rgba(0,0,0,0.4)",
-};
-
-/* Três ilustrações da seção do balcão. */
-const Etiquetas = () => (
-  <div className="flex flex-col gap-2.5 w-full max-w-[230px]">
-    {["Referência", "Similar", "Genérico"].map((nome, i) => (
-      <div
-        key={nome}
-        className="flex items-center justify-between rounded-xl px-4 py-2.5 text-lg font-semibold text-white"
-        style={{
-          background: "rgba(255,255,255,0.07)",
-          border: "1px solid rgba(255,255,255,0.14)",
-          transform: `translateX(${(i - 1) * 10}px)`,
-        }}
-      >
-        {nome}
-        {i === 2 ? (
-          <span className="rounded-md px-2 text-base font-black" style={{ background: "#FACC15", color: "#111827" }}>G</span>
-        ) : (
-          <span style={{ color: "rgba(255,255,255,0.80)" }}>R$ ?</span>
-        )}
-      </div>
-    ))}
-  </div>
-);
-
-const Comparacao = () => (
-  <div className="grid grid-cols-2 gap-3 w-full max-w-[270px] text-center">
-    <div className="rounded-2xl px-2 py-4" style={{ background: "rgba(255,80,80,0.10)", border: "1px solid rgba(255,80,80,0.30)" }}>
-      <p className="text-base" style={{ color: "#FFC2C2" }}>40% de<br />desconto</p>
-      <p className="text-3xl font-extrabold mt-1" style={{ color: "#FF9A9A" }}>R$ 60</p>
-    </div>
-    <div className="rounded-2xl px-2 py-4" style={{ background: "hsl(var(--emerald)/0.14)", border: "1px solid hsl(var(--emerald)/0.45)" }}>
-      <p className="text-base" style={{ color: "#A7F3D0" }}>sem<br />cadastro</p>
-      <p className="text-3xl font-extrabold mt-1" style={{ color: "#34D399" }}>R$ 54</p>
-    </div>
-  </div>
-);
-
-const DeGraca = () => (
-  <div className="relative flex flex-col items-center">
-    <div className="absolute inset-0 scale-150 rounded-full blur-3xl" style={{ background: "hsl(var(--emerald)/0.30)" }} />
-    <p className="relative text-7xl font-black tracking-tight" style={{ color: "#34D399" }}>R$ 0</p>
-    <p className="relative text-lg font-semibold text-white">na Farmácia Popular</p>
-  </div>
-);
-
-const painPoints = [
-  {
-    Visual: Etiquetas,
-    title: "O mesmo remédio, três opções no balcão",
-    desc: "Saiba qual troca é permitida.",
-  },
-  {
-    Visual: Comparacao,
-    title: "O “desconto do CPF” pode sair mais caro",
-    desc: "Exemplo do guia: compare sempre os dois preços.",
-  },
-  {
-    Visual: DeGraca,
-    title: "Tem remédio de graça e ninguém te avisa",
-    desc: "Veja se o seu está na lista e o que levar.",
+    category: "Parceria",
+    q: "O que é o receitas.site e qual a relação com este e-book?",
+    a: "O receitas.site é uma plataforma de saúde digital especializada em renovação de receitas e acesso a serviços médicos online. Este e-book é uma publicação oficial em parceria com a plataforma — todo o conteúdo foi desenvolvido pela equipe editorial e revisado por profissionais de saúde cadastrados.",
   },
 ];
 
@@ -324,22 +323,23 @@ const Ebook = () => {
 
       {/* ── 1. TRUST BAR ─────────────────────────────────────────────────── */}
       <div
-        className="py-3 px-4 text-center text-base flex items-center justify-center gap-2 flex-wrap"
+        className="py-2.5 px-4 text-center text-xs flex items-center justify-center gap-2 flex-wrap"
         style={{ background: "hsl(var(--emerald)/0.10)", borderBottom: "1px solid hsl(var(--emerald)/0.20)" }}
       >
         <BadgeCheck className="w-3.5 h-3.5 shrink-0" style={{ color: "hsl(var(--emerald))" }} />
         <span style={{ color: "rgba(255,255,255,0.65)" }}>
-          E-book <span className="font-semibold text-white">O Código da Farmácia</span>
+          Conteúdo oficial em parceria com{" "}
+          <span className="font-semibold" style={{ color: "hsl(var(--emerald))" }}>receitas.site</span>
         </span>
         <span style={{ color: "rgba(255,255,255,0.25)" }}>·</span>
         <span className="flex items-center gap-1 font-medium" style={{ color: "rgba(255, 200, 100, 0.80)" }}>
           <AlertTriangle className="w-3 h-3 shrink-0" />
-          {oferta ? `R$ ${preco} por 24 horas` : "PDF de 27 páginas"}
+          {oferta ? "Oferta de 24 horas" : "E-book em PDF"}
         </span>
       </div>
 
       {/* ── 2. HERO ──────────────────────────────────────────────────────── */}
-      <section className="relative pt-12 pb-14 lg:pt-24 lg:pb-20 overflow-hidden">
+      <section className="relative pt-20 pb-20 lg:pt-32 lg:pb-28 overflow-hidden">
         {/* Radial glow bg */}
         <div
           className="absolute w-[900px] h-[900px] top-[-200px] left-1/2 -translate-x-1/2 pointer-events-none"
@@ -354,12 +354,12 @@ const Ebook = () => {
               {/* Eyebrow badge */}
               <SR delay={0}>
                 <div
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6 w-fit"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-8 w-fit"
                   style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.10)" }}
                 >
-                  <Eye className="w-4 h-4 shrink-0" style={{ color: "hsl(var(--emerald))" }} />
-                  <span className="text-base font-medium tracking-tight" style={{ color: "rgba(255,255,255,0.85)" }}>
-                    Publicação oficial receitas.site
+                  <Eye className="w-3.5 h-3.5" style={{ color: "hsl(var(--emerald))" }} />
+                  <span className="text-xs font-medium tracking-tight" style={{ color: "rgba(255,255,255,0.6)" }}>
+                    Publicação oficial receitas.site{oferta && " · Oferta de 24 horas"}
                   </span>
                 </div>
               </SR>
@@ -380,29 +380,43 @@ const Ebook = () => {
               </SR>
 
               <SR delay={0.16}>
-                <p className="text-xl leading-relaxed mb-8" style={{ color: "rgba(255,255,255,0.88)" }}>
-                  Aprenda a pagar menos e a descobrir o que você pode retirar <strong className="text-white">de graça.</strong>
+                <p className="text-lg leading-relaxed mb-10" style={{ color: "rgba(255,255,255,0.55)", fontWeight: 300 }}>
+                  A equipe do receitas.site mapeou um sistema invisível por trás do SUS, das PBMs e das farmácias — e ele está ditando quanto você gasta todo mês.{" "}
+                  <strong style={{ color: "rgba(255,255,255,0.85)", fontWeight: 500 }}>
+                    Descubra como funciona e como virar esse jogo a seu favor.
+                  </strong>
                 </p>
               </SR>
 
               <SR delay={0.22}>
-                <a href="#oferta" className={BOTAO} style={estiloBotao}>
-                  <Lock className="w-5 h-5 shrink-0" />
-                  Quero Acessar o Código
-                  <ArrowRight className="w-6 h-6 shrink-0" />
+                <a
+                  href="#oferta"
+                  className="inline-flex items-center justify-center gap-2.5 rounded-2xl px-8 py-4 text-base font-bold w-full sm:w-auto transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl active:scale-95 mb-4"
+                  style={{
+                    background: "hsl(var(--emerald))",
+                    color: "white",
+                    boxShadow: "0 0 40px hsl(var(--emerald)/0.35), 0 4px 20px rgba(0,0,0,0.3)",
+                  }}
+                >
+                  <Lock className="w-4 h-4 shrink-0" />
+                  Quero Acessar o Código Agora
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </a>
+                <p className="text-xs" style={{ color: "rgba(255,255,255,0.35)" }}>
+                  ✔ {entrega.curta} &nbsp;·&nbsp; ✔ Garantia de 7 dias
+                </p>
               </SR>
 
               <SR delay={0.3}>
-                <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <div className="mt-10 flex flex-wrap items-center gap-5">
                   {[
                     { Icon: ShieldCheck, label: "Compra Segura" },
                     { Icon: Lock, label: "SSL Ativo" },
                     { Icon: BadgeCheck, label: "Garantia 7 Dias" },
                   ].map(({ Icon, label }) => (
-                    <div key={label} className="flex items-center gap-2">
-                      <Icon className="w-5 h-5" style={{ color: "hsl(var(--emerald))" }} />
-                      <span className="text-base font-semibold" style={{ color: "rgba(255,255,255,0.85)" }}>{label}</span>
+                    <div key={label} className="flex items-center gap-1.5 opacity-40 hover:opacity-70 transition-opacity">
+                      <Icon className="w-3.5 h-3.5" style={{ color: "hsl(var(--emerald))" }} />
+                      <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: "rgba(255,255,255,0.7)" }}>{label}</span>
                     </div>
                   ))}
                 </div>
@@ -429,7 +443,7 @@ const Ebook = () => {
                     loop
                     muted
                     playsInline
-                    className="w-64 md:w-80 rounded-2xl object-cover"
+                    className="w-52 md:w-72 rounded-2xl object-cover"
                     style={{ border: "1px solid rgba(255,255,255,0.10)" }}
                   />
                   {/* Shine overlay */}
@@ -444,153 +458,166 @@ const Ebook = () => {
         </div>
       </section>
 
-      {/* ── 3. NÚMEROS DO GUIA ───────────────────────────────────────────── */}
-      <section className="py-10" style={{ background: "#070A0D", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-        <div className="max-w-5xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-8 text-center">
-          {numeros.map((n) => (
-            <div key={n.rotulo}>
-              <AnimatedNumber value={n.valor} />
-              <p className="mt-1 text-lg leading-snug" style={{ color: "rgba(255,255,255,0.85)" }}>{n.rotulo}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── 4. O BALCÃO ──────────────────────────────────────────────────── */}
-      <section className="py-16 md:py-20" style={{ background: "#14181F", borderTop: "1px solid rgba(255,255,255,0.06)", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-        <div className="max-w-6xl mx-auto px-6">
+      {/* ── 3. DOR INVISÍVEL ─────────────────────────────────────────────── */}
+      <section className="py-20" style={{ background: "#14181F", borderTop: "1px solid rgba(255,255,255,0.06)", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+        <div className="max-w-5xl mx-auto px-6">
           <SR>
-            <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-10 md:mb-14 text-white">
-              O balcão da farmácia{" "}
-              <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, hsl(var(--emerald)), hsl(var(--emerald-glow)))" }}>não é transparente.</span>
-            </h2>
-          </SR>
-          <div className="grid md:grid-cols-3 gap-5">
-            {painPoints.map(({ Visual, title, desc }, i) => (
-              <SR key={title} delay={i * 0.1}>
-                <div
-                  className="rounded-3xl overflow-hidden h-full flex flex-col transition-all duration-300 hover:-translate-y-1"
-                  style={{ background: "linear-gradient(145deg, #1C2030, #14181F)", border: "1px solid rgba(255,255,255,0.10)" }}
-                >
-                  <div
-                    className="h-56 px-6 flex items-center justify-center overflow-hidden"
-                    style={{ background: "radial-gradient(circle at 50% 40%, hsl(var(--emerald)/0.16), rgba(7,10,13,0.75) 75%)" }}
-                  >
-                    <Visual />
-                  </div>
-                  <div className="p-6 md:p-7">
-                    <h3 className="text-2xl font-bold tracking-tight leading-snug mb-2 text-white">{title}</h3>
-                    <p className="text-lg leading-relaxed" style={{ color: "rgba(255,255,255,0.80)" }}>{desc}</p>
-                  </div>
-                </div>
-              </SR>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── 5. CAPÍTULOS ─────────────────────────────────────────────────── */}
-      <section className="py-16 md:py-20" style={{ background: "#0F1115" }}>
-        <div className="max-w-6xl mx-auto px-6">
-          <SR>
-            <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-10 md:mb-14 text-white">
-              O que o receitas.site{" "}
-              <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, hsl(var(--emerald)), hsl(var(--emerald-glow)))" }}>vai revelar para você:</span>
-            </h2>
-          </SR>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {chapters.map((c, i) => (
-              <SR key={c.title} delay={(i % 3) * 0.09}>
-                <article
-                  className="group relative h-64 sm:h-72 rounded-3xl overflow-hidden flex items-end"
-                  style={{ border: "1px solid rgba(255,255,255,0.12)", boxShadow: "0 24px 60px rgba(0,0,0,0.45)" }}
-                >
-                  <img
-                    src={c.img}
-                    alt=""
-                    width={717}
-                    height={434}
-                    loading="lazy"
-                    className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(7,10,13,0) 25%, rgba(7,10,13,0.88) 66%, #070A0D 100%)" }} />
-                  <div className="relative p-6 w-full">
-                    <p className="text-base font-bold mb-1" style={{ color: "#34D399" }}>Capítulo {i + 1}</p>
-                    <h3 className="text-2xl font-bold tracking-tight text-white">{c.title}</h3>
-                    <p className="text-lg mt-1" style={{ color: "rgba(255,255,255,0.88)" }}>{c.desc}</p>
-                  </div>
-                </article>
-              </SR>
-            ))}
-            <SR delay={0.09} className="lg:col-span-2">
-              <article
-                className="relative h-64 sm:h-72 rounded-3xl overflow-hidden flex items-end"
-                style={{ background: "linear-gradient(135deg, #0B3B2C, #0F1520 70%)", border: "1px solid hsl(var(--emerald)/0.40)" }}
+            <div className="mb-16">
+              <h2
+                className="text-3xl md:text-4xl font-extrabold tracking-tight mb-3"
+                style={{ color: "white" }}
               >
-                <img
-                  src={paginaFicha}
-                  alt=""
-                  loading="lazy"
-                  className="absolute w-40 sm:w-48 right-6 lg:right-40 top-8 rotate-[8deg] rounded-xl"
-                  style={{ boxShadow: "0 24px 60px rgba(0,0,0,0.6)" }}
-                />
-                <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(7,10,13,0) 25%, rgba(7,10,13,0.86) 72%, #070A0D 100%)" }} />
-                <div className="relative p-6">
-                  <p className="text-base font-bold mb-1" style={{ color: "#34D399" }}>E mais</p>
-                  <h3 className="text-2xl font-bold tracking-tight text-white">Fichas e links oficiais</h3>
-                  <p className="text-lg mt-1" style={{ color: "rgba(255,255,255,0.88)" }}>Para anotar preços e a próxima retirada.</p>
+                O balcão da farmácia{" "}
+                <span
+                  className="bg-clip-text text-transparent"
+                  style={{ backgroundImage: "linear-gradient(90deg, hsl(var(--emerald)), hsl(var(--emerald-glow)))" }}
+                >
+                  não é transparente.
+                </span>
+              </h2>
+              <p style={{ color: "rgba(255,255,255,0.45)", fontWeight: 300 }}>
+                Muita gente perde dinheiro sem perceber — todo mês.
+              </p>
+            </div>
+          </SR>
+
+          <div className="grid md:grid-cols-3 gap-5">
+            {painPoints.map((card, i) => (
+              <SR key={card.num} delay={i * 0.1}>
+                <div
+                  className="rounded-3xl p-8 relative overflow-hidden h-full transition-all duration-300 hover:-translate-y-1"
+                  style={
+                    card.dark
+                      ? { background: "linear-gradient(145deg, #1C2030, #14181F)", border: "1px solid rgba(255,255,255,0.08)" }
+                      : { background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }
+                  }
+                >
+                  {card.dark && (
+                    <div
+                      className="absolute top-0 right-0 w-60 h-60 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"
+                      style={{ background: "hsl(var(--emerald)/0.18)" }}
+                    />
+                  )}
+                  <div className="relative z-10">
+                    <div
+                      className="w-11 h-11 rounded-2xl flex items-center justify-center mb-6 text-xs font-bold font-mono"
+                      style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.10)", color: "rgba(255,255,255,0.5)" }}
+                    >
+                      {card.num}
+                    </div>
+                    <h3 className="text-lg font-semibold mb-3 tracking-tight" style={{ color: "white" }}>
+                      {card.title}
+                    </h3>
+                    <p className="text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.45)" }}>
+                      {card.desc}
+                    </p>
+                    {card.dark && (
+                      <div className="mt-8 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider" style={{ color: "hsl(var(--emerald))" }}>
+                        <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: "hsl(var(--emerald))" }} />
+                        O mais relatado pelos leitores
+                      </div>
+                    )}
+                  </div>
+                  <card.Icon
+                    className="absolute -bottom-5 -right-5 w-[140px] h-[140px] -rotate-[15deg] pointer-events-none"
+                    strokeWidth={0.5}
+                    style={{ color: "rgba(255,255,255,0.04)" }}
+                  />
                 </div>
-              </article>
-            </SR>
+              </SR>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── 6. POR DENTRO ────────────────────────────────────────────────── */}
-      <section className="pt-16 pb-20 overflow-hidden relative" style={{ background: "#070A0D" }}>
-        <div
-          className="absolute w-[900px] h-[900px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
-          style={{ background: "radial-gradient(circle, hsl(var(--emerald)/0.16) 0%, transparent 62%)" }}
-        />
-        <div className="max-w-5xl mx-auto px-6 relative z-10">
+      {/* ── 4. REVELAÇÃO ─────────────────────────────────────────────────── */}
+      <section className="py-20" style={{ background: "#0F1115" }}>
+        <div className="max-w-5xl mx-auto px-6">
           <SR>
-            <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-center mb-10 md:mb-14 text-white">
-              Veja <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, hsl(var(--emerald)), hsl(var(--emerald-glow)))" }}>por dentro</span>
-            </h2>
+            <div className="mb-16">
+              <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-3" style={{ color: "white" }}>
+                O que o receitas.site{" "}
+                <span
+                  className="bg-clip-text text-transparent"
+                  style={{ backgroundImage: "linear-gradient(90deg, hsl(var(--emerald)), hsl(var(--emerald-glow)))" }}
+                >
+                  vai revelar para você:
+                </span>
+              </h2>
+              <p style={{ color: "rgba(255,255,255,0.45)", fontWeight: 300 }}>Informação apurada, sem jargão — só o que realmente funciona na prática.</p>
+            </div>
           </SR>
-          <SR>
-            <div className="relative mx-auto w-full max-w-[760px] aspect-[4/5] sm:aspect-[7/5]">
+
+          <div className="grid md:grid-cols-2 gap-5">
+            {chapters.map((c, i) => (
+              <SR key={c.title} delay={(i % 2) * 0.09}>
+                <div
+                  className="rounded-3xl p-8 relative overflow-hidden h-full transition-all duration-300 hover:-translate-y-1"
+                  style={
+                    c.highlight
+                      ? { background: "linear-gradient(145deg, #1a2535, #0F1520)", border: "1px solid rgba(255,255,255,0.09)" }
+                      : { background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }
+                  }
+                >
+                  {c.highlight && (
+                    <div
+                      className="absolute top-0 right-0 w-64 h-64 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"
+                      style={{ background: "hsl(var(--emerald)/0.15)" }}
+                    />
+                  )}
+                  <div className="relative z-10">
+                    <div
+                      className="w-11 h-11 rounded-2xl flex items-center justify-center mb-6"
+                      style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.10)" }}
+                    >
+                      {c.highlight
+                        ? <BookOpen className="w-5 h-5" style={{ color: "hsl(var(--emerald))" }} strokeWidth={1.5} />
+                        : <CheckCircle2 className="w-5 h-5" style={{ color: "hsl(var(--emerald))" }} />
+                      }
+                    </div>
+                    <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: "hsl(var(--emerald))" }}>{c.etiqueta}</p>
+                    <h3 className="text-lg font-semibold mb-2 tracking-tight" style={{ color: "white" }}>{c.title}</h3>
+                    <p className="text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.45)" }}>{c.desc}</p>
+                  </div>
+                  <c.Icon
+                    className="absolute -bottom-5 -right-5 w-[130px] h-[130px] -rotate-[15deg] pointer-events-none"
+                    strokeWidth={0.4}
+                    style={{ color: "rgba(255,255,255,0.04)" }}
+                  />
+                </div>
+              </SR>
+            ))}
+          </div>
+
+          {/* Amostra do produto: três páginas do PDF */}
+          <SR className="mt-16">
+            <h3 className="text-xl md:text-2xl font-bold tracking-tight mb-2" style={{ color: "white" }}>Veja por dentro</h3>
+            <p className="mb-8" style={{ color: "rgba(255,255,255,0.45)", fontWeight: 300 }}>
+              PDF de 27 páginas, com 7 capítulos, 2 fichas preenchíveis e links oficiais.
+            </p>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
               {paginas.map((p, i) => (
-                <img
-                  key={p.src}
-                  src={p.src}
-                  alt={p.alt}
-                  width={600}
-                  height={960}
-                  loading="lazy"
-                  className={`absolute top-1/2 -translate-y-1/2 h-auto rounded-2xl transition-transform duration-500 ${
-                    [
-                      "left-0 w-[46%] sm:w-[36%] -rotate-[9deg] hover:rotate-0",
-                      "left-1/2 -translate-x-1/2 w-[66%] sm:w-[43%] z-10 hover:scale-[1.03]",
-                      "right-0 w-[46%] sm:w-[36%] rotate-[9deg] hover:rotate-0",
-                    ][i]
-                  }`}
-                  style={{ border: "1px solid rgba(255,255,255,0.14)", boxShadow: "0 30px 80px rgba(0,0,0,0.75)" }}
-                />
+                <figure key={p.legenda} className={i === 0 ? "col-span-2 md:col-span-1 mx-auto w-1/2 md:w-full" : ""}>
+                  <img
+                    src={p.src}
+                    alt={p.alt}
+                    width={600}
+                    height={960}
+                    loading="lazy"
+                    className="w-full h-auto rounded-2xl transition-transform duration-300 hover:-translate-y-1"
+                    style={{ border: "1px solid rgba(255,255,255,0.10)", boxShadow: "0 24px 60px rgba(0,0,0,0.5)" }}
+                  />
+                  <figcaption className="mt-3 text-center text-xs" style={{ color: "rgba(255,255,255,0.55)" }}>{p.legenda}</figcaption>
+                </figure>
               ))}
             </div>
           </SR>
-          <SR className="mt-12 max-w-md mx-auto">
-            <a href="#oferta" className={BOTAO} style={estiloBotao}>
-              Quero o meu por R$ {preco}
-              <ArrowRight className="w-6 h-6 shrink-0" />
-            </a>
-          </SR>
         </div>
       </section>
 
+
       {/* ── 7. AUTORIDADE ────────────────────────────────────────────────── */}
-      <section className="py-14 md:py-20" style={{ background: "#14181F", borderTop: "1px solid rgba(255,255,255,0.06)", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+      <section className="py-20" style={{ background: "#14181F", borderTop: "1px solid rgba(255,255,255,0.06)", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
         <div className="max-w-4xl mx-auto px-6">
           <SR>
             <div
@@ -620,10 +647,10 @@ const Ebook = () => {
                     ].map(({ Icon, label }) => (
                       <div
                         key={label}
-                        className="flex items-center gap-2 px-4 py-3 rounded-xl text-base"
-                        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)", color: "rgba(255,255,255,0.80)" }}
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs"
+                        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)", color: "rgba(255,255,255,0.55)" }}
                       >
-                        <Icon className="w-5 h-5 shrink-0" style={{ color: "hsl(var(--emerald))" }} />
+                        <Icon className="w-3.5 h-3.5 shrink-0" style={{ color: "hsl(var(--emerald))" }} />
                         {label}
                       </div>
                     ))}
@@ -633,7 +660,7 @@ const Ebook = () => {
                 {/* Text */}
                 <div>
                   <p
-                    className="text-base font-bold mb-3"
+                    className="text-xs font-bold uppercase tracking-widest mb-3"
                     style={{ color: "hsl(var(--emerald))" }}
                   >
                     Médico · Fundador do receitas.site
@@ -641,15 +668,20 @@ const Ebook = () => {
                   <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight mb-4" style={{ color: "white" }}>
                     Fui a fundo no sistema de saúde e descobri o que ninguém te conta.
                   </h2>
-                  <p className="text-lg leading-relaxed mb-6" style={{ color: "rgba(255,255,255,0.85)" }}>
-                    Muita gente paga por remédio que poderia retirar de graça. Este guia mostra como conferir.
+                  <p className="leading-relaxed mb-4 font-light" style={{ color: "rgba(255,255,255,0.5)" }}>
+                    Após anos de prática clínica, ficou evidente que a maioria dos pacientes paga valores abusivos por medicamentos aos quais têm direito gratuito — simplesmente porque ninguém conta essa informação.
+                  </p>
+                   <p className="leading-relaxed mb-6 font-light" style={{ color: "rgba(255,255,255,0.5)" }}>
+                    Em parceria com o{" "}
+                    <strong style={{ color: "white", fontWeight: 500 }}>receitas.site</strong>
+                    {" "}— plataforma de saúde digital especializada em acesso a serviços médicos online —, reuniu neste guia tudo o que farmácias, laboratórios e operadoras preferem que você não saiba.
                   </p>
                   <div
-                    className="inline-flex items-center gap-2 text-base font-medium px-4 py-2 rounded-full"
-                    style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.09)", color: "rgba(255,255,255,0.80)" }}
+                    className="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-full"
+                    style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.09)", color: "rgba(255,255,255,0.6)" }}
                   >
                     <BadgeCheck className="w-4 h-4" style={{ color: "hsl(var(--emerald))" }} />
-                    Publicação oficial receitas.site
+                    Publicação oficial · Parceria receitas.site
                   </div>
                 </div>
               </div>
@@ -683,14 +715,14 @@ const Ebook = () => {
                   <FileText className="w-5 h-5" style={{ color: "hsl(var(--emerald))" }} />
                 </div>
                 <div>
-                  <p className="text-base font-semibold mb-1" style={{ color: "hsl(var(--emerald))" }}>
+                  <p className="text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: "hsl(var(--emerald))" }}>
                     receitas.site
                   </p>
-                  <p className="text-xl font-bold text-white leading-snug">
+                  <p className="text-base font-bold text-white leading-snug">
                     Precisa renovar uma receita médica?
                   </p>
-                  <p className="text-lg mt-1" style={{ color: "rgba(255,255,255,0.80)" }}>
-                    De segunda a sexta, das 10h às 20h.
+                  <p className="text-sm mt-0.5" style={{ color: "rgba(255,255,255,0.45)" }}>
+                    Atendimento de segunda a sexta, das 10h às 20h. Receita digital válida em todo o Brasil.
                   </p>
                 </div>
               </div>
@@ -700,7 +732,7 @@ const Ebook = () => {
                 href="https://receitas.site"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-shrink-0 inline-flex items-center gap-2 rounded-xl px-6 py-4 text-lg font-bold transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
+                className="flex-shrink-0 inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
                 style={{
                   background: "hsl(var(--emerald)/0.15)",
                   border: "1px solid hsl(var(--emerald)/0.4)",
@@ -716,7 +748,7 @@ const Ebook = () => {
       </section>
 
       {/* ── 8. PITCH FINAL / OFERTA ──────────────────────────────────────── */}
-      <section id="oferta" className="py-16 md:py-24 relative overflow-hidden" style={{ background: "#070A0D" }}>
+      <section id="oferta" className="py-24 relative overflow-hidden" style={{ background: "#070A0D" }}>
         {/* Big glow bg */}
         <div
           className="absolute w-[900px] h-[900px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
@@ -725,7 +757,7 @@ const Ebook = () => {
 
         <div className="max-w-5xl mx-auto px-6 relative z-10">
           {/* Section header — centered above grid */}
-          <SR className="text-center mb-10 md:mb-14">
+          <SR className="text-center mb-16">
             <div
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-8"
               style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.10)" }}
@@ -734,8 +766,8 @@ const Ebook = () => {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: "hsl(var(--emerald))" }} />
                 <span className="relative inline-flex rounded-full h-2 w-2" style={{ background: "hsl(var(--emerald))" }} />
               </span>
-              <span className="text-base font-medium tracking-tight" style={{ color: "rgba(255,255,255,0.85)" }}>
-                {oferta ? "Oferta de 24 horas" : "E-book em PDF"}
+              <span className="text-xs font-medium tracking-tight" style={{ color: "rgba(255,255,255,0.55)" }}>
+                {oferta ? "Oferta de 24 horas" : "E-book em PDF"} · {entrega.curta}
               </span>
             </div>
 
@@ -748,8 +780,9 @@ const Ebook = () => {
                 tranquilidade financeira?
               </span>
             </h2>
-            <p className="text-xl leading-relaxed max-w-2xl mx-auto" style={{ color: "rgba(255,255,255,0.85)" }}>
-              Confira antes de pagar o próximo remédio.
+            <p className="text-lg leading-relaxed font-light max-w-2xl mx-auto" style={{ color: "rgba(255,255,255,0.45)" }}>
+              Um desconto de 40% pode sair mais caro que o preço sem cadastro.{" "}
+              <strong style={{ color: "white", fontWeight: 500 }}>Aprenda a conferir isso no balcão.</strong>
             </p>
           </SR>
 
@@ -783,7 +816,7 @@ const Ebook = () => {
                   <img
                     src={ebookCover3D}
                     alt="Mockup 3D do E-book: O Código da Farmácia"
-                    className="w-72 md:w-80 lg:w-[24rem] object-contain select-none"
+                    className="w-64 md:w-80 lg:w-[22rem] object-contain select-none"
                     style={{ mixBlendMode: "normal" }}
                     draggable={false}
                   />
@@ -796,7 +829,7 @@ const Ebook = () => {
               {/* Price card */}
               <SR delay={0.14}>
                 <div
-                  className="rounded-3xl p-6 md:p-10 relative overflow-hidden"
+                  className="rounded-3xl p-8 md:p-10 relative overflow-hidden"
                   style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.09)" }}
                 >
                   <div
@@ -804,25 +837,25 @@ const Ebook = () => {
                     style={{ background: "hsl(var(--emerald)/0.18)" }}
                   />
                   <div className="relative z-10">
-                    <p className="text-lg font-medium mb-2" style={{ color: "rgba(255,255,255,0.80)" }}>
+                    <p className="text-xs uppercase tracking-widest font-medium mb-4" style={{ color: "rgba(255,255,255,0.4)" }}>
                       Valor do investimento
                     </p>
                     <div className="flex flex-wrap items-center gap-x-5 mb-3">
                       <span
-                        className="text-7xl font-extrabold tracking-tight whitespace-nowrap"
+                        className="text-6xl font-extrabold tracking-tight whitespace-nowrap"
                         style={{ color: "hsl(var(--emerald))" }}
                       >
                         R$ {preco}
                       </span>
                       {oferta && (
-                        <span className="text-xl" style={{ color: "rgba(255,255,255,0.85)" }}>
+                        <span className="text-lg font-light" style={{ color: "rgba(255,255,255,0.55)" }}>
                           por 24 horas
                         </span>
                       )}
                     </div>
                     {oferta && (
                     <div
-                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-lg font-bold mb-5"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold mb-5"
                       style={{ background: "hsl(var(--emerald)/0.15)", color: "hsl(var(--emerald))" }}
                     >
                       R$ {PRECO_DEPOIS} depois
@@ -834,9 +867,9 @@ const Ebook = () => {
                       className="flex items-start gap-2.5 rounded-2xl px-4 py-3 mb-6 text-left"
                       style={{ background: "rgba(220, 50, 50, 0.08)", border: "1px solid rgba(220, 50, 50, 0.25)" }}
                     >
-                      <AlertTriangle className="w-6 h-6 shrink-0 mt-0.5" style={{ color: "#FF9A9A" }} />
-                      <p className="text-lg leading-relaxed" style={{ color: "#FFC2C2" }}>
-                        <strong style={{ color: "#FFD5D5", fontWeight: 700 }}>Não sei até quando este material ficará disponível.</strong>{" "}
+                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "rgba(255, 90, 90, 0.90)" }} />
+                      <p className="text-xs leading-relaxed" style={{ color: "rgba(255, 110, 110, 0.80)" }}>
+                        <strong style={{ color: "rgba(255, 130, 130, 1)", fontWeight: 600 }}>Não sei até quando este material ficará disponível.</strong>{" "}
                         O preço vai subir para R$ {PRECO_DEPOIS}.
                       </p>
                     </div>
@@ -860,19 +893,23 @@ const Ebook = () => {
                   href={comprarEbook(oferta)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={BOTAO}
-                  style={estiloBotao}
+                  className="flex items-center justify-center gap-3 w-full rounded-2xl py-5 text-lg font-bold transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl active:scale-[0.98]"
+                  style={{
+                    background: "hsl(var(--emerald))",
+                    color: "white",
+                    boxShadow: "0 0 50px hsl(var(--emerald)/0.4), 0 4px 24px rgba(0,0,0,0.4)",
+                  }}
                 >
-                  <BookOpen className="w-6 h-6 shrink-0" />
-                  Comprar o E-book por R$ {preco}
-                  <ArrowRight className="w-6 h-6 shrink-0" />
+                  <BookOpen className="w-5 h-5 shrink-0" />
+                  Comprar o E-book por R$ {preco} Agora
+                  <ArrowRight className="w-5 h-5 shrink-0" />
                 </a>
               </SR>
 
               <SR delay={0.24}>
                 <div
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-lg w-full justify-center"
-                  style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.09)", color: "rgba(255,255,255,0.80)" }}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm w-full justify-center"
+                  style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.09)", color: "rgba(255,255,255,0.5)" }}
                 >
                   <ShieldCheck className="w-4 h-4 shrink-0" style={{ color: "hsl(var(--emerald))" }} />
                   <span>
@@ -891,10 +928,10 @@ const Ebook = () => {
                   ].map(({ Icon, label }) => (
                     <div
                       key={label}
-                      className="flex items-center gap-2 px-4 py-2 rounded-full text-base"
-                      style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.80)" }}
+                      className="flex items-center gap-2 px-4 py-2 rounded-full text-xs"
+                      style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.4)" }}
                     >
-                      <Icon className="w-5 h-5" />
+                      <Icon className="w-3.5 h-3.5" />
                       {label}
                     </div>
                   ))}
@@ -906,29 +943,50 @@ const Ebook = () => {
       </section>
 
       {/* ── 9. FAQ ───────────────────────────────────────────────────────── */}
-      <section className="py-16 md:py-24" style={{ background: "#0F1115" }}>
+      <section className="py-24" style={{ background: "#0F1115" }}>
         <div className="max-w-3xl mx-auto px-6">
           <SR>
-            <div className="mb-6">
-                            <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight" style={{ color: "white" }}>
+            <div className="mb-14">
+              <p className="text-xs font-semibold uppercase tracking-widest mb-3" style={{ color: "hsl(var(--emerald))" }}>Dúvidas</p>
+              <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight" style={{ color: "white" }}>
                 Perguntas frequentes
               </h2>
             </div>
           </SR>
 
           <SR delay={0.1}>
-            <Accordion type="single" collapsible>
-              {faqs.map(({ q, a }) => (
-                <AccordionItem key={q} value={q} style={{ borderColor: "rgba(255,255,255,0.14)" }}>
-                  <AccordionTrigger className="text-left text-xl font-semibold hover:no-underline py-6 gap-4 text-white [&>svg]:h-6 [&>svg]:w-6">
-                    {q}
-                  </AccordionTrigger>
-                  <AccordionContent className="text-lg leading-relaxed pb-6" style={{ color: "rgba(255,255,255,0.85)" }}>
-                    {a}
-                  </AccordionContent>
-                </AccordionItem>
+            <div className="space-y-1">
+              {faqs.map(({ q, a, category }, i) => (
+                <div key={i}>
+                  {/* Category label — show only when changes */}
+                  {(i === 0 || faqs[i - 1].category !== category) && (
+                    <p className="text-[10px] uppercase tracking-widest font-semibold pt-6 pb-2 first:pt-0" style={{ color: "rgba(255,255,255,0.22)" }}>
+                      {category}
+                    </p>
+                  )}
+                  <Accordion type="single" collapsible>
+                    <AccordionItem
+                      value={`faq-${i}`}
+                      className="border-0"
+                      style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}
+                    >
+                      <AccordionTrigger
+                        className="text-left font-medium text-sm hover:no-underline py-5 gap-4"
+                        style={{ color: "rgba(255,255,255,0.80)" }}
+                      >
+                        {q}
+                      </AccordionTrigger>
+                      <AccordionContent
+                        className="text-sm leading-relaxed pb-5"
+                        style={{ color: "rgba(255,255,255,0.42)" }}
+                      >
+                        {a}
+                      </AccordionContent>
+                    </AccordionItem>
+                  </Accordion>
+                </div>
               ))}
-            </Accordion>
+            </div>
           </SR>
 
         </div>
@@ -942,9 +1000,9 @@ const Ebook = () => {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-8">
             <div>
               <p className="font-semibold text-sm tracking-tight" style={{ color: "rgba(255,255,255,0.85)" }}>receitas.site</p>
-              <p className="text-sm mt-0.5" style={{ color: "rgba(255,255,255,0.65)" }}>O Código da Farmácia · Publicação oficial</p>
+              <p className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.25)" }}>O Código da Farmácia · Publicação oficial</p>
             </div>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <div className="flex items-center gap-5">
               {[
                 ["Termos de Uso", "/termos"],
                 ["Privacidade", "/privacidade"],
@@ -954,8 +1012,8 @@ const Ebook = () => {
                 <a
                   key={l}
                   href={href}
-                  className="text-base hover:opacity-60 transition-opacity"
-                  style={{ color: "rgba(255,255,255,0.65)" }}
+                  className="text-xs hover:opacity-60 transition-opacity"
+                  style={{ color: "rgba(255,255,255,0.30)" }}
                 >
                   {l}
                 </a>
@@ -971,31 +1029,31 @@ const Ebook = () => {
             {["Visa", "Mastercard", "Pix"].map((p) => (
               <span
                 key={p}
-                className="text-sm px-2.5 py-1 rounded-md"
-                style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)", color: "rgba(255,255,255,0.65)" }}
+                className="text-[11px] px-2.5 py-1 rounded-md"
+                style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)", color: "rgba(255,255,255,0.30)" }}
               >
                 {p}
               </span>
             ))}
             <span
-              className="flex items-center gap-1 text-sm px-2.5 py-1 rounded-md"
+              className="flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-md"
               style={{ background: "hsl(var(--emerald)/0.08)", border: "1px solid hsl(var(--emerald)/0.18)", color: "hsl(var(--emerald))" }}
             >
               <Lock className="w-2.5 h-2.5" /> Ambiente seguro · SSL
             </span>
-            <span className="text-sm ml-auto" style={{ color: "rgba(255,255,255,0.65)" }}>
+            <span className="text-[11px] ml-auto" style={{ color: "rgba(255,255,255,0.18)" }}>
               © 2026 receitas.site
             </span>
           </div>
 
-          <DadosEmpresa className="mb-6 space-y-1 text-sm leading-relaxed text-white/70" />
+          <DadosEmpresa className="mb-6 space-y-1 text-[11px] leading-relaxed text-white/40" />
 
           {/* Disclaimer jurídico */}
           <p
             className="leading-relaxed"
-            style={{ color: "rgba(255,255,255,0.65)", fontSize: "14px" }}
+            style={{ color: "rgba(255,255,255,0.15)", fontSize: "10.5px" }}
           >
-            <strong style={{ color: "rgba(255,255,255,0.65)", fontWeight: 600 }}>Aviso Legal:</strong> Este material tem finalidade exclusivamente informativa e educativa, nos termos do art. 5º, XIV da Constituição Federal. Não constitui prescrição médica, orientação terapêutica individualizada nem promessa de resultado financeiro. As informações sobre programas governamentais e benefícios de laboratórios são públicas e baseadas em regulamentações vigentes do Ministério da Saúde e da Anvisa. O acesso aos programas citados está sujeito a critérios clínicos e disponibilidade por município. <strong style={{ color: "rgba(255,255,255,0.65)", fontWeight: 600 }}>Nunca interrompa um tratamento ou substitua medicamentos sem avaliação do seu médico.</strong> Em caso de dúvida, consulte um profissional de saúde habilitado. O produto é protegido pela Lei nº 9.610/1998 (Lei de Direitos Autorais). Proibida reprodução total ou parcial sem autorização expressa. Compra sujeita ao Código de Defesa do Consumidor (Lei nº 8.078/1990) — direito de arrependimento em até 7 dias corridos.
+            <strong style={{ color: "rgba(255,255,255,0.22)", fontWeight: 600 }}>Aviso Legal:</strong> Este material tem finalidade exclusivamente informativa e educativa, nos termos do art. 5º, XIV da Constituição Federal. Não constitui prescrição médica, orientação terapêutica individualizada nem promessa de resultado financeiro. As informações sobre programas governamentais e benefícios de laboratórios são públicas e baseadas em regulamentações vigentes do Ministério da Saúde e da Anvisa. O acesso aos programas citados está sujeito a critérios clínicos e disponibilidade por município. <strong style={{ color: "rgba(255,255,255,0.22)", fontWeight: 600 }}>Nunca interrompa um tratamento ou substitua medicamentos sem avaliação do seu médico.</strong> Em caso de dúvida, consulte um profissional de saúde habilitado. O produto é protegido pela Lei nº 9.610/1998 (Lei de Direitos Autorais). Proibida reprodução total ou parcial sem autorização expressa. Compra sujeita ao Código de Defesa do Consumidor (Lei nº 8.078/1990) — direito de arrependimento em até 7 dias corridos.
           </p>
         </div>
       </footer>
