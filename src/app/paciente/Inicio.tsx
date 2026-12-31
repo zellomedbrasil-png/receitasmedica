@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { CalendarClock, ChevronRight, Clock, Stethoscope, FileCheck2, HelpCircle, MessageCircle, RefreshCw, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { lerRascunho } from "./rascunho";
 import { PLANO, reais, dataCurta, minutosParaPagar, quandoLongo, reservaValida, useEstado } from "../dados";
 import { r } from "../base";
 import { Cartao, Selo } from "../ui";
@@ -22,6 +23,10 @@ const Inicio = () => {
   const consulta = aberto ? e.consultas.find((c) => c.id === aberto.consultaId) : undefined;
   const aguardando = aberto?.status === "aguardando_pagamento";
   const plantao = aguardando && !!aberto?.comprovante;
+  // Pedido começado e não enviado: leva de volta ao ponto em que a pessoa parou.
+  const renovando = (lerRascunho<{ passo: number }>("renovacao", p.id).passo ?? 0) > 0;
+  const consultando = lerRascunho<{ passo: number }>("consulta", p.id).passo !== undefined;
+  const continuar = aberto ? null : renovando ? r("/renovar") : consultando ? r("/nova-consulta") : null;
 
   return (
     <div className="space-y-4">
@@ -29,6 +34,13 @@ const Inicio = () => {
         <p className="text-[0.95em] text-slate-500">{saudacao()},</p>
         <h1 className="text-[1.9em] font-bold leading-tight tracking-tight text-slate-900">{p.nome.split(" ")[0]}</h1>
       </motion.div>
+
+      {continuar && (
+        <Link to={continuar} className="block rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700 p-5 text-white shadow-lg">
+          <p className="text-[1.3em] font-bold">Continuar meu pedido</p>
+          <p className="mt-1 text-[0.95em] text-white/90">Você começou e ainda não enviou. Toque para voltar de onde parou.</p>
+        </Link>
+      )}
 
       {aberto && consulta && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>

@@ -13,18 +13,32 @@ import { r } from "../base";
 import { Cartao, Marca, Opcao, Passos } from "../ui";
 import { avisarErro } from "../util";
 import NovoRemedio from "./NovoRemedio";
+import { lerRascunho, limparRascunho, useGuardarRascunho } from "./rascunho";
 import { PlantaoEnviado, TelaComprovante, TelaPagamento } from "./Plantao";
 
 const SimNao = ({ valor, set, sim = "Sim", nao = "Não" }: { valor: boolean | null; set: (v: boolean) => void; sim?: string; nao?: string }) => (
-  <div className="mt-3 grid grid-cols-2 gap-2">
-    <Opcao ativo={valor === false} onClick={() => set(false)}>
+  <div className="mt-4 grid gap-3">
+    <Opcao ativo={valor === false} onClick={() => set(false)} className="min-h-16 text-center text-lg">
       {nao}
     </Opcao>
-    <Opcao ativo={valor === true} onClick={() => set(true)}>
+    <Opcao ativo={valor === true} onClick={() => set(true)} className="min-h-16 text-center text-lg">
       {sim}
     </Opcao>
   </div>
 );
+
+type Rascunho = {
+  passo: number;
+  pergunta: number;
+  sel: string[];
+  controlado: boolean | null;
+  sintoma: boolean | null;
+  dose: boolean | null;
+  obs: string;
+  humor: boolean | null;
+  pensamentos: boolean | null;
+  alertaEnviado: boolean;
+};
 
 const Renovar = () => {
   const e = useEstado();
@@ -32,20 +46,25 @@ const Renovar = () => {
   const p = e.pacientes.find((x) => x.id === e.pacienteLogadoId)!;
   const ativos = p.medicamentos.filter((m) => m.ativo);
 
-  const [passo, setPasso] = useState(0);
-  const [sel, setSel] = useState<string[]>(ativos.filter((m) => !ehAntibiotico(m.nome)).map((m) => m.id));
-  const [controlado, setControlado] = useState<boolean | null>(null);
-  const [sintoma, setSintoma] = useState<boolean | null>(null);
-  const [dose, setDose] = useState<boolean | null>(null);
-  const [obs, setObs] = useState("");
-  const [humor, setHumor] = useState<boolean | null>(null);
-  const [pensamentos, setPensamentos] = useState<boolean | null>(null);
-  const [alertaEnviado, setAlertaEnviado] = useState(false);
+  // Volta de onde parou, se a página fechou enquanto a pessoa pagava no banco.
+  const [salvo] = useState(() => lerRascunho<Rascunho>("renovacao", p.id));
+  const [passo, setPasso] = useState(salvo.passo ?? 0);
+  const [pergunta, setPergunta] = useState(salvo.pergunta ?? 0);
+  const [sel, setSel] = useState<string[]>(
+    salvo.sel?.filter((id) => ativos.some((m) => m.id === id)) ?? ativos.filter((m) => !ehAntibiotico(m.nome)).map((m) => m.id),
+  );
+  const [controlado, setControlado] = useState<boolean | null>(salvo.controlado ?? null);
+  const [sintoma, setSintoma] = useState<boolean | null>(salvo.sintoma ?? null);
+  const [dose, setDose] = useState<boolean | null>(salvo.dose ?? null);
+  const [obs, setObs] = useState(salvo.obs ?? "");
+  const [humor, setHumor] = useState<boolean | null>(salvo.humor ?? null);
+  const [pensamentos, setPensamentos] = useState<boolean | null>(salvo.pensamentos ?? null);
+  const [alertaEnviado, setAlertaEnviado] = useState(salvo.alertaEnviado ?? false);
   const [enviado, setEnviado] = useState<{ consultaId: string; whatsapp: string } | null>(null);
   // Cada tela nova abre no topo, com o título à vista.
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [passo, enviado]);
+  }, [passo, pergunta, enviado]);
 
   // Remédio incluído aqui mesmo já entra marcado.
   const idsAtivos = ativos.map((m) => m.id).join(",");
@@ -59,6 +78,7 @@ const Renovar = () => {
   }, [idsAtivos]);
 
   const aberto = e.pedidos.find((x) => x.pacienteId === p.id && (x.status === "agendado" || reservaValida(x)));
+  useGuardarRascunho("renovacao", p.id, { passo, pergunta, sel, controlado, sintoma, dose, obs, humor, pensamentos, alertaEnviado }, passo > 0 && !aberto && !enviado);
   if (aberto && !enviado) {
     const comprovante = aberto.status === "aguardando_pagamento" && !!aberto.comprovante;
     const aguardando = aberto.status === "aguardando_pagamento";
@@ -93,8 +113,25 @@ const Renovar = () => {
       avisarErro(err);
     }
   };
-  const triagemOk = controlado !== null && sintoma !== null && dose !== null && (!temAntidepressivo || (humor !== null && pensamentos !== null)) && !risco;
-  const podeAvancar = [sel.length > 0, triagemOk][passo];
+  // Uma pergunta por tela. As duas do antidepressivo ficam juntas: quem responde "sim" na primeira ainda vê a segunda.
+  const respondidas = [controlado !== null, sintoma !== null, dose !== null, ...(temAntidepressivo ? [humor !== null && pensamentos !== null && !risco] : [])];
+  const triagemOk = respondidas.every(Boolean);
+  const q = Math.min(pergunta, respondidas.length - 1);
+  // Rascunho antigo ou remédio trocado: ninguém chega ao pagamento sem remédio ou com pergunta em aberto.
+  const etapa = sel.length === 0 ? 0 : passo > 1 && !triagemOk ? 1 : passo;
+  const podeAvancar = etapa === 0 ? sel.length > 0 : respondidas[q];
+  const avancar = () => {
+    if (etapa === 1 && q < respondidas.length - 1) return setPergunta(q + 1);
+    // Volta para a pergunta que ainda falta, se houver.
+    if (etapa === 1 && !triagemOk) return setPergunta(respondidas.indexOf(false));
+    if (etapa === 0) setPergunta(0);
+    setPasso(etapa + 1);
+  };
+  const voltar = () => {
+    if (etapa === 1 && q > 0) return setPergunta(q - 1);
+    if (etapa === 2) setPergunta(respondidas.length - 1);
+    setPasso(etapa - 1);
+  };
   const titulos = ["Quais remédios renovar?", "Perguntas de segurança", "Pagamento da consulta", "Envie o comprovante"];
   const nomesSel = ativos.filter((m) => sel.includes(m.id)).map((m) => m.nome);
 
@@ -116,22 +153,22 @@ const Renovar = () => {
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        {passo === 0 ? (
+        {etapa === 0 ? (
           <Link to={r()} className="flex items-center gap-1 text-sm font-medium text-slate-500">
             <ArrowLeft className="h-4 w-4" /> Início
           </Link>
         ) : (
-          <button onClick={() => setPasso(passo - 1)} className="flex items-center gap-1 text-sm font-medium text-slate-500">
+          <button onClick={voltar} className="flex items-center gap-1 text-sm font-medium text-slate-500">
             <ArrowLeft className="h-4 w-4" /> Voltar
           </button>
         )}
-        <span className="text-xs font-semibold text-slate-400">Etapa {passo + 1} de 4</span>
+        <span className="text-xs font-semibold text-slate-400">{etapa === 1 ? `Pergunta ${q + 1} de ${respondidas.length}` : `Etapa ${etapa + 1} de 4`}</span>
       </div>
-      <Passos total={4} atual={passo} />
-      <h1 className="mb-4 text-[1.6em] font-bold leading-tight tracking-tight text-slate-900">{titulos[passo]}</h1>
+      <Passos total={4} atual={etapa} />
+      <h1 className="mb-4 text-[1.6em] font-bold leading-tight tracking-tight text-slate-900">{titulos[etapa]}</h1>
 
-      <motion.div key={passo} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }} className="space-y-3">
-        {passo === 0 && (
+      <motion.div key={`${etapa}-${q}`} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }} className="space-y-3">
+        {etapa === 0 && (
           <>
             {ativos.map((m) => {
               const ativo = sel.includes(m.id);
@@ -169,10 +206,11 @@ const Renovar = () => {
           </>
         )}
 
-        {passo === 1 && (
+        {etapa === 1 && (
           <>
+            {q === 0 && (
             <Cartao>
-              <p className="font-semibold text-slate-900">Algum dos remédios é de receita azul ou amarela?</p>
+              <p className="text-lg font-semibold text-slate-900">Algum dos remédios é de receita azul ou amarela?</p>
               <p className="mt-1 text-sm text-slate-500">Receita azul ou amarela, como alguns calmantes, remédios para dormir, para emagrecer ou para dor forte.</p>
               <SimNao valor={controlado} set={setControlado} />
               {controlado && (
@@ -182,8 +220,10 @@ const Renovar = () => {
                 </div>
               )}
             </Cartao>
+            )}
+            {q === 1 && (
             <Cartao>
-              <p className="font-semibold text-slate-900">Está com algum sintoma novo ou piora recente?</p>
+              <p className="text-lg font-semibold text-slate-900">Está com algum sintoma novo ou piora recente?</p>
               <p className="mt-1 text-sm text-slate-500">Dor no peito, falta de ar, desmaio, pressão ou glicemia muito alteradas.</p>
               <SimNao valor={sintoma} set={setSintoma} nao="Não, estou bem" />
               {sintoma && (
@@ -196,13 +236,16 @@ const Renovar = () => {
                 </div>
               )}
             </Cartao>
+            )}
+            {q === 2 && (
             <Cartao>
-              <p className="font-semibold text-slate-900">Algum médico mudou a dose desde a última receita?</p>
+              <p className="text-lg font-semibold text-slate-900">Algum médico mudou a dose desde a última receita?</p>
               <SimNao valor={dose} set={setDose} />
               <Textarea className="mt-3 rounded-xl text-base" placeholder="Quer contar algo para o médico? (opcional)" value={obs} onChange={(ev) => setObs(ev.target.value)} />
             </Cartao>
-            {temAntidepressivo && (
-              <Cartao>
+            )}
+            {q === 3 && temAntidepressivo && (
+            <Cartao>
                 <p className="font-semibold text-slate-900">Sobre o antidepressivo</p>
                 <p className="mt-3 text-[0.95em] text-slate-800">Nas últimas semanas, seu humor piorou?</p>
                 <SimNao
@@ -222,21 +265,24 @@ const Renovar = () => {
                 />
               </Cartao>
             )}
-            {risco && <ApoioRisco equipeAvisada={alertaEnviado} />}
+            {q === 3 && risco && <ApoioRisco equipeAvisada={alertaEnviado} />}
           </>
         )}
 
-        {passo === 2 && <TelaPagamento nome={p.nome} tipo="renovacao" resumo={nomesSel.join(" · ")} onPago={() => setPasso(3)} />}
+        {etapa === 2 && <TelaPagamento nome={p.nome} tipo="renovacao" resumo={nomesSel.join(" · ")} onPago={() => setPasso(3)} />}
 
-        {passo === 3 && <TelaComprovante nome={p.nome} tipo="renovacao" enviar={enviar} onEnviado={(consultaId, whatsapp) => setEnviado({ consultaId, whatsapp })} />}
+        {etapa === 3 && <TelaComprovante nome={p.nome} tipo="renovacao" enviar={enviar} onEnviado={(consultaId, whatsapp) => {
+              limparRascunho("renovacao", p.id);
+              setEnviado({ consultaId, whatsapp });
+            }} />}
       </motion.div>
 
-      {passo < 2 && (
-        <div className="sticky bottom-20 mt-6 bg-gradient-to-t from-slate-50 via-slate-50 pt-3">
-          <Button className="h-14 w-full rounded-2xl text-base font-semibold shadow-lg shadow-emerald-600/20" disabled={!podeAvancar} onClick={() => setPasso(passo + 1)}>
-            {passo === 1 ? "Ir para o pagamento" : "Continuar"}
+      {etapa < 2 && (
+        <div className="mt-6">
+          <Button className="h-14 w-full rounded-2xl text-base font-semibold shadow-lg shadow-emerald-600/20" disabled={!podeAvancar} onClick={avancar}>
+            {etapa === 1 && q === respondidas.length - 1 ? "Ir para o pagamento" : "Continuar"}
           </Button>
-          {passo === 1 && <p className="mt-2 px-1 text-center text-xs text-slate-400">A renovação é decidida pelo médico durante a consulta, sem garantia de receita.</p>}
+          {etapa === 1 && <p className="mt-2 px-1 text-center text-xs text-slate-400">A renovação é decidida pelo médico durante a consulta, sem garantia de receita.</p>}
         </div>
       )}
     </div>

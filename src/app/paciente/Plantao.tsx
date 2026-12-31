@@ -118,41 +118,33 @@ const Atendente = ({ nome, tipo }: { nome: string; tipo: TipoPedido }) => (
   </a>
 );
 
-const PASSOS = ["Pague por Pix ou cartão", "Anexe o comprovante aqui no app", "O médico de plantão chama você no WhatsApp"];
-
 /** Tela 1: pagamento. Só avança por "Já paguei: anexar comprovante". */
 export const TelaPagamento = ({ nome, tipo, resumo, onPago }: { nome: string; tipo: TipoPedido; resumo: string; onPago: () => void }) => {
   const [aba, setAba] = useState<"pix" | "cartao">("pix");
+  // Depois de copiar o Pix ou abrir o cartão, o destaque passa para "Já paguei".
+  const [pagando, setPagando] = useState(false);
+  const [mostrarCodigo, setMostrarCodigo] = useState(false);
   const copiar = async () => {
     try {
       await navigator.clipboard.writeText(PIX_COPIA_E_COLA);
-      toast.success("Código Pix copiado!");
+      toast.success("Código Pix copiado! Agora abra o app do seu banco.");
     } catch {
-      toast.error("Não foi possível copiar. Use o QR Code.");
+      setMostrarCodigo(true);
+      toast.error("Não foi possível copiar sozinho. Segure o dedo no código que apareceu e toque em copiar.");
     }
+    setPagando(true);
   };
   return (
     <div className="space-y-3">
       <MedicoPlantao />
 
-      <Cartao>
-        <ol className="space-y-2.5">
-          {PASSOS.map((t, i) => (
-            <li key={t} className="flex items-center gap-3 text-[0.95em] text-slate-700">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-emerald-50 text-sm font-bold text-emerald-700">{i + 1}</span>
-              {t}
-            </li>
-          ))}
-        </ol>
-      </Cartao>
-
       <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
-        <div className="flex items-end justify-between gap-3 p-5 pb-4">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Consulta avulsa · {rotuloTipo(tipo)}</p>
-            <p className="mt-1 truncate text-sm text-slate-500">{resumo}</p>
+        <div className="p-5 pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <p className="font-semibold text-slate-900">{tipo === "consulta" ? "Consulta nova" : "Consulta de renovação"}</p>
+            <p className="shrink-0 text-[1.75em] font-extrabold leading-none tracking-tight text-slate-900">{reais(PLANO.avulsa)}</p>
           </div>
-          <p className="shrink-0 text-[1.9em] font-extrabold leading-none tracking-tight text-slate-900">{reais(PLANO.avulsa)}</p>
+          <p className="mt-1 line-clamp-2 text-sm text-slate-500">{resumo}</p>
         </div>
         <div className="mx-5 grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1" role="tablist">
           {(
@@ -174,20 +166,33 @@ export const TelaPagamento = ({ nome, tipo, resumo, onPago }: { nome: string; ti
         </div>
         <div className="p-5">
           {aba === "pix" ? (
-            <div className="flex flex-col items-center">
-              <div className="rounded-2xl bg-[#ffffff] p-3">
-                <img src={qrPix} alt="QR Code Pix da consulta de R$ 39" className="h-44 w-44" />
-              </div>
-              <p className="mt-3 text-center text-sm text-slate-500">Abra o app do seu banco, escolha Pix e leia o QR Code, ou copie o código.</p>
-              <Button variant="outline" className="mt-3 h-12 w-full rounded-2xl text-[0.95em] font-semibold" onClick={copiar}>
-                <Copy className="h-4 w-4" /> Copiar código Pix
+            <div>
+              <Button variant={pagando ? "outline" : "default"} className="h-14 w-full rounded-2xl text-lg font-bold" onClick={() => void copiar()}>
+                {pagando && !mostrarCodigo ? <CheckCircle2 className="h-5 w-5" /> : <Copy className="h-5 w-5" />} {pagando && !mostrarCodigo ? "Copiado. Copiar de novo" : "Copiar código Pix"}
               </Button>
+              {mostrarCodigo && <p className="mt-3 select-all break-all rounded-xl bg-slate-100 p-3 text-sm text-slate-700">{PIX_COPIA_E_COLA}</p>}
+              <ol className="mt-4 space-y-2 text-[0.95em] text-slate-700">
+                {["Toque em copiar código Pix.", "Abra o app do seu banco e escolha Pix copia e cola.", "Pague, volte aqui e anexe o comprovante."].map((t, i) => (
+                  <li key={t} className="flex gap-3">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-emerald-50 text-sm font-bold text-emerald-700">{i + 1}</span>
+                    {t}
+                  </li>
+                ))}
+              </ol>
+              <details className="mt-3">
+                <summary className="flex min-h-11 cursor-pointer items-center justify-center gap-2 text-sm font-semibold text-slate-500">
+                  <QrCode className="h-4 w-4" /> Está no computador? Ver o QR Code
+                </summary>
+                <div className="mx-auto mt-2 w-fit rounded-2xl bg-[#ffffff] p-3">
+                  <img src={qrPix} alt="QR Code Pix da consulta de R$ 39" className="h-44 w-44" />
+                </div>
+              </details>
             </div>
           ) : (
             <div>
-              <p className="text-sm text-slate-500">Pague com cartão de crédito na página segura da InfinitePay. Depois, tire um print da tela de pagamento aprovado.</p>
-              <Button asChild variant="outline" className="mt-3 h-12 w-full rounded-2xl text-[0.95em] font-semibold">
-                <a href={CHECKOUT_CARTAO} target="_blank" rel="noreferrer">
+              <p className="text-sm text-slate-500">Pague com cartão de crédito na página segura da InfinitePay. Depois, tire um print da tela de pagamento aprovado, volte aqui e anexe.</p>
+              <Button asChild variant={pagando ? "outline" : "default"} className="mt-3 h-14 w-full rounded-2xl text-lg font-bold">
+                <a href={CHECKOUT_CARTAO} target="_blank" rel="noreferrer" onClick={() => setPagando(true)}>
                   <CreditCard className="h-4 w-4" /> Pagar com cartão
                 </a>
               </Button>
@@ -196,20 +201,22 @@ export const TelaPagamento = ({ nome, tipo, resumo, onPago }: { nome: string; ti
         </div>
         <p className="flex items-start gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3 text-xs leading-relaxed text-slate-500">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+          Depois do comprovante, o médico de plantão chama você no WhatsApp para iniciar a consulta.{" "}
           {tipo === "consulta"
             ? "O médico decide o tratamento durante a consulta. A consulta não garante receita."
             : "A receita depende da avaliação do médico. Se ele não puder renovar, devolvemos 100% do valor."}
         </p>
       </div>
 
-      <AvaliacoesTrustpilot />
-
-      <div className="sticky bottom-[4.5rem] z-10 space-y-1 bg-[#0F1115] pb-1 pt-2 shadow-[0_-18px_18px_#0F1115]">
-        <Button className="h-14 w-full rounded-2xl text-base font-bold shadow-lg shadow-emerald-600/20" onClick={onPago}>
+      {/* Só acompanha a tela depois que a pessoa começou a pagar, para não cobrir o Pix. */}
+      <div className={pagando ? "sticky bottom-[4.5rem] z-10 space-y-1 bg-[#0F1115] pb-1 pt-2 shadow-[0_-18px_18px_#0F1115]" : "space-y-1"}>
+        <Button variant={pagando ? "default" : "outline"} className="h-auto min-h-14 w-full whitespace-normal rounded-2xl text-base font-bold" onClick={onPago}>
           <Paperclip className="h-5 w-5" /> Já paguei: anexar comprovante
         </Button>
         <Atendente nome={nome} tipo={tipo} />
       </div>
+
+      <AvaliacoesTrustpilot />
     </div>
   );
 };

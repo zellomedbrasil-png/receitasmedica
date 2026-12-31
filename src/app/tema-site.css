@@ -32,8 +32,8 @@
   /* escala slate do projeto (variáveis): claro vira escuro */
   --slate-900: 0 0% 100%;
   --slate-800: 0 0% 93%;
-  --slate-500: 220 8% 64%;
-  --slate-400: 220 7% 50%;
+  --slate-500: 220 9% 74%;
+  --slate-400: 220 8% 66%;
   --slate-200: 222 10% 19%;
   --slate-100: 222 12% 14%;
   --slate-50: 225 17% 7%;
@@ -200,4 +200,10 @@
 /* sombras claras não aparecem no escuro: troca por um brilho verde discreto */
 .tema-site .shadow-emerald-600\/20 {
   --tw-shadow-color: rgba(16, 185, 129, 0.25);
+}
+
+/* Público de 50 a 65 anos: nada de letra miúda (base de 18px em PacienteApp). */
+.tema-site .text-xs {
+  font-size: 0.8rem;
+  line-height: 1.15rem;
 }

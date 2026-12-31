@@ -43,7 +43,8 @@ const usePwa = () => {
 /** "Letra maior" aumenta a fonte base de todo o app. */
 const useLetra = (grande: boolean) => {
   useEffect(() => {
-    document.documentElement.style.fontSize = grande ? "18px" : "";
+    // Padrão já maior (Dr. Roberto, 31/12/2026: público de 50 a 65 anos); "Letra maior" aumenta mais.
+    document.documentElement.style.fontSize = grande ? "20px" : "18px";
     return () => {
       document.documentElement.style.fontSize = "";
     };
@@ -187,7 +188,7 @@ const PacienteApp = () => {
                 key={para}
                 to={para}
                 end={fim}
-                className={({ isActive }) => cn("flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold", isActive ? "text-emerald-600" : "text-slate-400")}
+                className={({ isActive }) => cn("flex flex-col items-center gap-1 py-2 text-xs font-semibold", isActive ? "text-emerald-600" : "text-slate-400")}
               >
                 {({ isActive }) => (
                   <>

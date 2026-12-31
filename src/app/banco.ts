@@ -14,6 +14,7 @@
  */
 import { createClient, type RealtimeChannel } from "@supabase/supabase-js";
 import type { Acoes } from "./acoes";
+import { limparRascunhos } from "./paciente/rascunho";
 import {
   AcaoChat,
   Consulta,
@@ -370,6 +371,7 @@ export const acoesBanco: Acoes = {
   },
 
   sair: async () => {
+    limparRascunhos();
     await sb().auth.signOut();
     await carregar();
   },

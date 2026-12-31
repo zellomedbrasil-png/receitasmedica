@@ -37,6 +37,7 @@ import {
   validarComprovante,
 } from "./dados";
 import { acoesBanco } from "./banco";
+import { limparRascunhos } from "./paciente/rascunho";
 
 export { LOGIN_CANAL } from "./dados";
 
@@ -140,7 +141,10 @@ const horarioOcupado = (e: Estado, inicio: string, ignorar?: string) =>
   e.consultas.some((c) => c.id !== ignorar && new Date(c.inicio).getTime() === new Date(inicio).getTime() && (c.status === "agendada" || c.status === "reservada"));
 
 export const acoesDemo: Acoes = {
-  restaurarExemplo: () => salvar({ ...dadosDeExemplo(), equipe: lerEstado().equipe }),
+  restaurarExemplo: () => {
+    limparRascunhos();
+    salvar({ ...dadosDeExemplo(), equipe: lerEstado().equipe });
+  },
   alternarLetraGrande: () => atualizar((e) => ({ ...e, letraGrande: !e.letraGrande })),
 
   enviarCodigo: async () => undefined,
@@ -155,7 +159,10 @@ export const acoesDemo: Acoes = {
     atualizar((x) => ({ ...x, sessaoSemCadastro: LOGIN_CANAL === "email" ? { email: destino.trim() } : { whatsapp: soDigitos(destino) } }));
     return "cadastro";
   },
-  sair: async () => atualizar((e) => ({ ...e, pacienteLogadoId: null, sessaoSemCadastro: null })),
+  sair: async () => {
+    limparRascunhos();
+    atualizar((e) => ({ ...e, pacienteLogadoId: null, sessaoSemCadastro: null }));
+  },
 
   criarConta: async (d) => {
     const e = lerEstado();
