@@ -187,7 +187,7 @@ export const acoesDemo: Acoes = {
         msg(
           id,
           "assistente",
-          `Boas-vindas, ${d.nome.split(" ")[0]}! Eu sou o assistente do receitas.site. Por aqui você pede a renovação da receita, reserva o horário da teleconsulta e acompanha tudo.`,
+          `Boas-vindas, ${d.nome.split(" ")[0]}! Eu sou o assistente do receitas.site. Por aqui você pede a renovação da receita, paga a teleconsulta e acompanha tudo.`,
           ["renovar", "ajuda"],
         ),
       ],
@@ -346,12 +346,14 @@ export const acoesDemo: Acoes = {
         msg(
           p.pacienteId,
           "equipe",
-          `Pagamento confirmado! Sua teleconsulta está marcada para ${quandoLongo(c.inicio)}. O link do Google Meet chega pelo seu WhatsApp antes do horário.`,
+          p.comprovante
+            ? "Pagamento confirmado! Você está na fila do médico de plantão, que chama você pelo WhatsApp do cadastro com o link do Google Meet."
+            : `Pagamento confirmado! Sua teleconsulta está marcada para ${quandoLongo(c.inicio)}. O link do Google Meet chega pelo seu WhatsApp antes do horário.`,
           ["consultas"],
         ),
       ],
     };
-    salvar({ ...novo, notificacoes: notificar(novo, p.pacienteId, "Consulta confirmada", quandoLongo(c.inicio), `/consultas/${c.id}`) });
+    salvar({ ...novo, notificacoes: notificar(novo, p.pacienteId, p.comprovante ? "Pagamento confirmado" : "Consulta confirmada", p.comprovante ? "O médico de plantão chama você pelo WhatsApp." : quandoLongo(c.inicio), `/consultas/${c.id}`) });
   },
 
   registrarLinkEnviado: async (consultaId) => atualizar((e) => ({ ...e, consultas: e.consultas.map((c) => (c.id === consultaId ? { ...c, linkEnviadoEm: agora() } : c)) })),

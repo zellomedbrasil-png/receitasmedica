@@ -42,7 +42,7 @@ const Inicio = () => {
             <p className="text-xs font-semibold uppercase tracking-wide text-white/80">
               {plantao ? "Comprovante enviado · em conferência" : aguardando ? "Horário reservado · falta o pagamento" : "Sua teleconsulta está confirmada"}
             </p>
-            <p className="mt-1 text-[1.3em] font-bold first-letter:uppercase">{quandoLongo(consulta.inicio)}</p>
+            <p className="mt-1 text-[1.3em] font-bold first-letter:uppercase">{plantao ? "Na fila do médico de plantão" : quandoLongo(consulta.inicio)}</p>
             <div className="mt-4 flex items-center justify-between gap-3">
               <span className={cn("inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-2.5 text-sm font-bold", aguardando ? "text-orange-700" : "text-emerald-700")}>
                 {aguardando ? <Clock className="h-4 w-4" /> : <Video className="h-4 w-4" />} {plantao ? "Ver consulta" : aguardando ? "Combinar pagamento" : "Abrir sala de espera"}
@@ -82,7 +82,7 @@ const Inicio = () => {
         ) : (
           <Cartao className="border-emerald-200 bg-gradient-to-br from-white to-emerald-50">
             <p className="text-[1.15em] font-bold text-slate-900">Vamos renovar a sua receita?</p>
-            <p className="mt-1 text-[0.95em] text-slate-500">Escolha os remédios e o horário. O médico atende você por vídeo e decide a renovação na consulta.</p>
+            <p className="mt-1 text-[0.95em] text-slate-500">Escolha os remédios, responda 3 perguntas e pague. O médico de plantão chama você por vídeo e decide a renovação na consulta.</p>
             {!aberto && (
               <Button className="mt-4 h-12 w-full rounded-2xl text-base" onClick={() => nav(r("/renovar"))}>
                 Pedir renovação

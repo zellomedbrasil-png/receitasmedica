@@ -188,6 +188,8 @@ export const SalaEspera = () => {
           ? `Faltam ${min} min`
           : "Está na hora";
   const reservada = c.status === "reservada" && !!pedido && reservaValida(pedido);
+  // Plantão (31/12/2026): pedido com comprovante não tem horário marcado; o médico chama pelo WhatsApp.
+  const plantao = !!pedido?.comprovante;
 
   const executar = async (f: () => Promise<unknown>) => {
     setOcupado(true);
@@ -248,20 +250,36 @@ export const SalaEspera = () => {
 
   return (
     <div className="space-y-4">
-      <Titulo voltar={r("/consultas")} sub={reservada ? "Seu horário está guardado. Falta o pagamento." : "Prepare-se para a teleconsulta."}>
-        {reservada ? "Reserva" : "Sala de espera"}
+      <Titulo
+        voltar={r("/consultas")}
+        sub={
+          plantao
+            ? reservada
+              ? "Você está na fila. A secretária confere o pagamento."
+              : "Pagamento confirmado. O médico de plantão chama você pelo WhatsApp."
+            : reservada
+              ? "Seu horário está guardado. Falta o pagamento."
+              : "Prepare-se para a teleconsulta."
+        }
+      >
+        {plantao ? "Sua consulta" : reservada ? "Reserva" : "Sala de espera"}
       </Titulo>
 
       <div className="rounded-3xl border border-emerald-200 bg-gradient-to-br from-[#123326] to-[#16191f] p-5 text-white">
         <p className="flex items-center gap-2 text-sm text-white/70">
-          <Clock className="h-4 w-4" /> {faltaTexto}
+          <Clock className="h-4 w-4" /> {plantao ? (reservada ? "Na fila · comprovante em conferência" : "Na fila do médico de plantão") : faltaTexto}
         </p>
-        <p className="mt-1 text-[1.3em] font-bold first-letter:uppercase">{quandoLongo(c.inicio)}</p>
+        <p className="mt-1 text-[1.3em] font-bold first-letter:uppercase">
+          {plantao ? `${pedido?.tipo === "consulta" ? "Consulta nova" : "Renovação de receita"} · plantão` : quandoLongo(c.inicio)}
+        </p>
+        {plantao && pedido?.comprovanteEm && <p className="text-sm text-white/70">Comprovante enviado {dataHora(pedido.comprovanteEm)}</p>}
         <p className="text-sm text-white/70">{meds.map((m) => m.nome).join(" · ")}</p>
         {!reservada && (
           <div className="mt-4 flex gap-3 rounded-2xl bg-white/10 p-3 text-sm text-white/80">
             <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
-            {c.linkEnviadoEm ? (
+            {plantao && !c.linkEnviadoEm ? (
+              <span>O médico de plantão chama você pelo WhatsApp do seu cadastro com o link do Google Meet. Deixe o celular por perto.</span>
+            ) : c.linkEnviadoEm ? (
               <span>A equipe enviou o link do Google Meet no seu WhatsApp em {dataHora(c.linkEnviadoEm)}. No horário, abra a conversa e toque no link.</span>
             ) : (
               <span>O link do Google Meet chega pelo seu WhatsApp antes do horário da consulta. Fique de olho nas mensagens da clínica.</span>
@@ -331,20 +349,27 @@ export const SalaEspera = () => {
           </>
         ) : (
           <div className="flex gap-2">
-            <Button variant="outline" className="h-12 flex-1 rounded-xl" onClick={() => setRemarcando(true)}>
-              Remarcar
-            </Button>
+            {!plantao && (
+              <Button variant="outline" className="h-12 flex-1 rounded-xl" onClick={() => setRemarcando(true)}>
+                Remarcar
+              </Button>
+            )}
             <Button
               variant="ghost"
-              className="h-12 rounded-xl text-slate-500"
+              className={cn("h-12 rounded-xl text-slate-500", plantao && "flex-1")}
               disabled={ocupado}
               onClick={async () => {
-                if (window.confirm(reservada ? "Cancelar esta reserva?" : "Cancelar esta consulta? Se já pagou, fale com a clínica sobre o reembolso.")) {
+                const pergunta = plantao
+                  ? "Cancelar este pedido? Como você já pagou, fale com a secretária pelo WhatsApp sobre o reembolso."
+                  : reservada
+                    ? "Cancelar esta reserva?"
+                    : "Cancelar esta consulta? Se já pagou, fale com a clínica sobre o reembolso.";
+                if (window.confirm(pergunta)) {
                   if (await executar(() => acoes.cancelarConsulta(c.id))) nav(r("/consultas"));
                 }
               }}
             >
-              {reservada ? "Cancelar reserva" : "Cancelar consulta"}
+              {plantao ? "Cancelar pedido" : reservada ? "Cancelar reserva" : "Cancelar consulta"}
             </Button>
           </div>
         )}

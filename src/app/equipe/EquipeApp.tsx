@@ -1484,10 +1484,11 @@ const EquipeApp = () => {
                   Aguardando pagamento
                 </h2>
                 <p className="mb-2 text-sm text-slate-500">
-                  Confirme pelo WhatsApp da clínica e marque “Pago”. Sem
-                  pagamento em 2 horas, o horário é liberado sozinho.
+                  Plantão: abra “Ver comprovante”, confira o valor na conta e
+                  marque “Pago”. O pedido com comprovante não vence; o médico
+                  de plantão chama o paciente pelo WhatsApp do cadastro.
                 </p>
-                {lista(aguardando, "Nenhuma reserva aguardando pagamento.")}
+                {lista(aguardando, "Nenhum pedido aguardando pagamento.")}
               </section>
               <section>
                 <h2 className="mb-2 font-semibold text-slate-700">

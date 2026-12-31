@@ -26,7 +26,7 @@ const Assinatura = () => {
         </div>
         <p className="mt-1 text-2xl font-bold text-slate-900">{reais(PLANO.avulsa)}</p>
         <p className="mt-2 text-sm text-slate-600">
-          Pagamento único, com uma teleconsulta, seja de renovação (com todos os seus remédios contínuos elegíveis) ou consulta nova. O pagamento é combinado com a clínica pelo WhatsApp depois de reservar o horário.
+          Pagamento único, com uma teleconsulta, seja de renovação (com todos os seus remédios contínuos elegíveis) ou consulta nova. Você paga por Pix ou cartão no app e anexa o comprovante.
         </p>
       </Cartao>
 

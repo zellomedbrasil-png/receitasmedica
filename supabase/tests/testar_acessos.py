@@ -287,6 +287,7 @@ def main(dsn: str) -> None:
     igual("atendente vê o comprovante", ok(T, "atendente lê comprovante", "select comprovante_path from equipe_agenda where consulta_id = %s", (conP,))[0][0], f"{pacB}/comp.jpg")
     pedP = ok(T, "atendente lê pedido do plantão", "select pedido_id from equipe_agenda where consulta_id = %s", (conP,))[0][0]
     ok(T, "atendente confirma o pagamento do plantão", "select confirmar_pagamento(%s, 'pix')", (pedP,))
+    igual("plantão pago avisa a fila, sem horário", len(ok(B, "B lê mensagem do plantão pago", "select id from mensagens where texto like 'Pagamento confirmado! Você está na fila%%'")), 1)
     erro(anon, "sem login pede plantão", plantao, (tri_c, "x/comp.jpg"))
     ok(B, "B cancela o plantão", "select cancelar_consulta(%s)", (conP,))
 

@@ -12,7 +12,7 @@ import { avisarErro, mascaraTelefone } from "../util";
 import Cadastro from "./Cadastro";
 
 const BENEFICIOS = [
-  { icone: CalendarCheck, texto: "Teleconsulta de renovação ou consulta nova no horário que você escolhe, de segunda a sexta" },
+  { icone: CalendarCheck, texto: "Teleconsulta de renovação ou consulta nova com o médico de plantão, de segunda a sexta" },
   { icone: FileCheck2, texto: "Receita digital enviada no seu WhatsApp ou e-mail, com cópia aqui no app" },
   { icone: MessageCircle, texto: "Assistente e equipe no chat, sem fila de telefone" },
 ];

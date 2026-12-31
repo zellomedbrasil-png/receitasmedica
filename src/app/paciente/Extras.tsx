@@ -54,11 +54,11 @@ export const Notificacoes = () => {
 const PERGUNTAS = [
   {
     p: "Como funciona a renovação?",
-    r: "Você escolhe os remédios que já usa, responde 3 perguntas de segurança e reserva o horário. Depois combina o pagamento com a clínica pelo WhatsApp. No horário, o médico atende você por vídeo (Google Meet). Se ele avaliar que pode renovar, a receita digital é enviada no seu WhatsApp ou e-mail.",
+    r: "Você escolhe os remédios que já usa, responde 3 perguntas de segurança, paga por Pix ou cartão e anexa o comprovante no app. Você entra na fila e o médico de plantão chama você pelo WhatsApp do cadastro para a consulta por vídeo (Google Meet). Se ele avaliar que pode renovar, a receita digital é enviada no seu WhatsApp ou e-mail.",
   },
   {
     p: "Quanto custa e como pago?",
-    r: `A consulta avulsa custa ${reais(PLANO.avulsa)}, pagamento único, com uma teleconsulta, seja de renovação ou consulta nova. Ao reservar o horário, o app abre o WhatsApp da clínica para você combinar o pagamento (Pix ou cartão). O horário fica guardado por 2 horas; quando a equipe confirma o pagamento, a consulta fica marcada. O plano mensal de ${reais(PLANO.valor)} chega em breve.`,
+    r: `A consulta avulsa custa ${reais(PLANO.avulsa)}, pagamento único, com uma teleconsulta, seja de renovação ou consulta nova. Você paga por Pix ou cartão na própria tela do app e anexa o comprovante. A secretária confere o pagamento e o médico de plantão chama você pelo WhatsApp. O plano mensal de ${reais(PLANO.valor)} chega em breve.`,
   },
   {
     p: "E se eu desistir ou a receita não for renovada?",
@@ -74,11 +74,11 @@ const PERGUNTAS = [
   },
   {
     p: "Quais são os horários de atendimento?",
-    r: "De segunda a sexta, das 10h às 20h (horário de Brasília). Na hora de marcar, o app mostra só os horários em que o médico está disponível.",
+    r: "De segunda a sexta, das 10h às 20h (horário de Brasília). Fora desse horário, você pode pagar e enviar o comprovante; o atendimento começa no próximo horário.",
   },
   {
     p: "Como entro na consulta?",
-    r: "Antes do horário, a equipe envia o link do Google Meet no seu WhatsApp. No computador, abre no navegador. No celular, o Meet pede para instalar o aplicativo na primeira vez. Use a sala de espera do app para testar câmera e microfone antes.",
+    r: "O médico de plantão envia o link do Google Meet no seu WhatsApp. No computador, abre no navegador. No celular, o Meet pede para instalar o aplicativo na primeira vez. Use a sala de espera do app para testar câmera e microfone antes.",
   },
   {
     p: "E se o médico não renovar?",

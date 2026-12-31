@@ -85,3 +85,45 @@ begin
 end $$;
 
 commit;
+
+-- Textos do plantão: confirmação de pagamento sem horário marcado e boas-vindas sem "reservar horário".
+create or replace function public.confirmar_pagamento(p_pedido uuid, p_metodo text default 'pix') returns void
+language plpgsql security definer set search_path = public as $$
+declare pe public.pedidos; c public.consultas;
+begin
+  if not public.eh_equipe() then raise exception 'Só a equipe confirma pagamento.' using errcode = '42501'; end if;
+  if p_metodo not in ('pix', 'cartao', 'outro') then raise exception 'Forma de pagamento inválida.' using errcode = 'P0001'; end if;
+  perform public.expirar_reservas();
+  select * into pe from public.pedidos where id = p_pedido for update;
+  if pe.id is null then raise exception 'Pedido não encontrado.' using errcode = 'P0001'; end if;
+  select * into c from public.consultas where pedido_id = pe.id for update;
+  if pe.status = 'expirado' then
+    -- Pagou depois das 2 horas: confirma só se o horário ainda estiver livre.
+    perform public.validar_horario(c.inicio, c.id);
+  elsif pe.status <> 'aguardando_pagamento' then
+    raise exception 'Este pedido não está aguardando pagamento.' using errcode = 'P0001';
+  end if;
+  update public.pedidos set status = 'agendado', pago_em = now(), reservado_ate = null, concluido_em = null where id = pe.id;
+  update public.consultas set status = 'agendada' where id = c.id;
+  update public.pagamentos set status = 'pago', metodo = p_metodo, confirmado_por = auth.uid()
+    where pedido_id = pe.id and status in ('pendente', 'estornado');
+  insert into public.mensagens (paciente_id, de, texto, acoes) values (pe.paciente_id, 'equipe',
+    case when pe.comprovante_path is not null
+      then 'Pagamento confirmado! Você está na fila do médico de plantão, que chama você pelo WhatsApp do cadastro com o link do Google Meet.'
+      else 'Pagamento confirmado! Sua teleconsulta está marcada para ' || public.quando(c.inicio) || '. O link do Google Meet chega pelo seu WhatsApp antes do horário.' end,
+    array['consultas']);
+  perform public.avisar(pe.paciente_id, case when pe.comprovante_path is not null then 'Pagamento confirmado' else 'Consulta confirmada' end,
+    case when pe.comprovante_path is not null then 'O médico de plantão chama você pelo WhatsApp.' else public.quando(c.inicio) end, '/consultas/' || c.id);
+end $$;
+
+
+create or replace function public.ao_cadastrar() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.assinaturas (paciente_id) values (new.id) on conflict do nothing;
+  insert into public.mensagens (paciente_id, de, texto, acoes) values (new.id, 'assistente',
+    'Boas-vindas, ' || split_part(new.nome, ' ', 1) || '! Eu sou o assistente do receitas.site. Por aqui você pede a renovação da receita, paga a teleconsulta e acompanha tudo.',
+    array['renovar', 'ajuda']);
+  perform public.avisar(new.id, 'Conta criada', 'Seu cadastro está pronto. Quando quiser, peça a renovação da sua receita.', '/renovar');
+  return new;
+end $$;

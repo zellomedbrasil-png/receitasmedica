@@ -46,14 +46,14 @@ export const responder = (entrada: string): Resposta => {
   if (textoMencionaAntibiotico(entrada)) {
     return {
       texto:
-        "Antibiótico não é renovação: é uma consulta nova, para avaliar o quadro, como uma infecção. Você conta os sintomas, reserva a teleconsulta e o médico decide o tratamento, sem garantia de receita. A consulta avulsa custa R$ 39.",
+        "Antibiótico não é renovação: é uma consulta nova, para avaliar o quadro, como uma infecção. Você conta os sintomas, paga, anexa o comprovante e o médico de plantão decide o tratamento, sem garantia de receita. A consulta avulsa custa R$ 39.",
       acoes: ["quadro", "humano"],
     };
   }
   if (tem(t, "renov", "receita venc", "nova receita", "acabou", "acabando")) {
     return {
       texto:
-        "Vamos fazer o pedido de renovação. Se você ainda não tem tratamento ou tem um quadro novo, peça uma consulta nova, também a R$ 39. Você escolhe os remédios, responde 3 perguntas rápidas e reserva o horário da teleconsulta. A consulta avulsa custa R$ 39, combinada com a clínica pelo WhatsApp.",
+        "Vamos fazer o pedido de renovação. Se você ainda não tem tratamento ou tem um quadro novo, peça uma consulta nova, também a R$ 39. Você escolhe os remédios, responde 3 perguntas rápidas, paga a consulta avulsa de R$ 39 por Pix ou cartão e anexa o comprovante. O médico de plantão chama você pelo WhatsApp.",
       acoes: ["renovar"],
     };
   }
@@ -66,14 +66,14 @@ export const responder = (entrada: string): Resposta => {
   }
   if (tem(t, "consulta", "horario", "meet", "link", "video", "chamada", "remarcar")) {
     return {
-      texto: "Suas consultas ficam na aba Consultas, onde você também pode remarcar. O link do Google Meet chega pelo seu WhatsApp antes do horário.",
+      texto: "Suas consultas ficam na aba Consultas. O médico de plantão chama você pelo WhatsApp do cadastro com o link do Google Meet.",
       acoes: ["consultas", "humano"],
     };
   }
   if (tem(t, "assinatura", "plano", "cancelar", "cartao", "cobranca", "pagamento", "mensalidade", "boleto", "pix")) {
     return {
       texto:
-        "A consulta avulsa custa R$ 39. Depois de reservar o horário, o app abre o WhatsApp da clínica para combinar o pagamento (Pix ou cartão), e a consulta é confirmada quando a equipe recebe. O plano mensal de R$ 29 chega em breve.",
+        "A consulta avulsa custa R$ 39. Você paga por Pix ou cartão na tela do app e anexa o comprovante; a secretária confere e o médico de plantão chama você pelo WhatsApp. O plano mensal de R$ 29 chega em breve.",
       acoes: ["consultas", "assinatura"],
     };
   }
