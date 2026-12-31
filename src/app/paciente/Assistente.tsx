@@ -66,7 +66,7 @@ const Assistente = () => {
         {msgs.map((m) => (
           <div key={m.id} className={cn("flex flex-col", m.de === "paciente" ? "items-end" : "items-start")}>
             {m.de === "equipe" && (
-              <span className="mb-1 flex items-center gap-1 text-[11px] font-medium text-sky-700">
+              <span className="mb-1 flex items-center gap-1 text-xs font-medium text-sky-700">
                 <UserRound className="h-3 w-3" /> Equipe
               </span>
             )}
@@ -112,7 +112,7 @@ const Assistente = () => {
           <Send className="h-4 w-4" />
         </Button>
       </form>
-      <p className="mt-2 text-center text-[11px] text-slate-400">O assistente não dá orientação médica. Em emergência, ligue 192.</p>
+      <p className="mt-2 text-center text-xs text-slate-400">O assistente não dá orientação médica. Em emergência, ligue 192.</p>
     </div>
   );
 };

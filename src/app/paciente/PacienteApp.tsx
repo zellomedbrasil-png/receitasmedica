@@ -188,7 +188,7 @@ const PacienteApp = () => {
                 key={para}
                 to={para}
                 end={fim}
-                className={({ isActive }) => cn("flex flex-col items-center gap-1 py-2 text-xs font-semibold", isActive ? "text-emerald-600" : "text-slate-400")}
+                className={({ isActive }) => cn("flex flex-col items-center gap-1 py-2 text-xs max-[359px]:!text-[0.68rem] font-semibold", isActive ? "text-emerald-600" : "text-slate-400")}
               >
                 {({ isActive }) => (
                   <>

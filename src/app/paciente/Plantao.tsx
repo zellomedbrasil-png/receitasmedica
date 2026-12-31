@@ -50,9 +50,9 @@ export const MedicoPlantao = () => {
     return () => clearInterval(t);
   }, []);
   return (
-    <div className="flex items-center gap-3 rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-[#123326] to-[#16191f] p-4">
+    <div className="flex items-center gap-3 rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-[#123326] to-[#16191f] px-4 py-3">
       <div className="relative shrink-0">
-        <div className="grid h-14 w-14 place-items-center rounded-full bg-emerald-500 text-lg font-extrabold text-[#0F1115]">RA</div>
+        <div className="grid h-11 w-11 place-items-center rounded-full bg-emerald-500 text-base font-extrabold text-[#0F1115]">RA</div>
         <span className={`absolute bottom-0 right-0 h-4 w-4 rounded-full border-2 border-[#16191f] ${online ? "bg-[#22c55e]" : "bg-slate-400"}`}>
           {online && <span className="absolute inset-0 animate-ping rounded-full bg-[#22c55e] opacity-60" />}
         </span>
@@ -62,7 +62,7 @@ export const MedicoPlantao = () => {
           Dr. Roberto Arcanjo{" "}
           {online && <span className="animate-pulse text-sm font-bold text-[#4ade80]">(Online)</span>}
         </p>
-        <p className="text-sm text-white/70">Médico de plantão · CRM-CE 26.155</p>
+        <p className="text-sm text-white/70">Médico de plantão · <span className="whitespace-nowrap">CRM-CE 26.155</span></p>
         {!online && (
           <p className="mt-1 text-sm font-semibold text-white/80">
             Atendimento a partir das 10h{proximoAtendimento() === "hoje" ? "" : ` de ${proximoAtendimento()}`}
@@ -139,7 +139,7 @@ export const TelaPagamento = ({ nome, tipo, resumo, onPago }: { nome: string; ti
       <MedicoPlantao />
 
       <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
-        <div className="p-5 pb-4">
+        <div className="p-4 pb-3">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <p className="font-semibold text-slate-900">{tipo === "consulta" ? "Consulta nova" : "Consulta de renovação"}</p>
             <p className="shrink-0 text-[1.75em] font-extrabold leading-none tracking-tight text-slate-900">{reais(PLANO.avulsa)}</p>
@@ -164,11 +164,11 @@ export const TelaPagamento = ({ nome, tipo, resumo, onPago }: { nome: string; ti
             </button>
           ))}
         </div>
-        <div className="p-5">
+        <div className="p-4">
           {aba === "pix" ? (
             <div>
               <Button variant={pagando ? "outline" : "default"} className="h-14 w-full rounded-2xl text-lg font-bold" onClick={() => void copiar()}>
-                {pagando && !mostrarCodigo ? <CheckCircle2 className="h-5 w-5" /> : <Copy className="h-5 w-5" />} {pagando && !mostrarCodigo ? "Copiado. Copiar de novo" : "Copiar código Pix"}
+                {pagando && !mostrarCodigo ? <CheckCircle2 className="h-5 w-5" /> : <Copy className="h-5 w-5" />} {pagando && !mostrarCodigo ? "Código copiado" : "Copiar código Pix"}
               </Button>
               {mostrarCodigo && <p className="mt-3 select-all break-all rounded-xl bg-slate-100 p-3 text-sm text-slate-700">{PIX_COPIA_E_COLA}</p>}
               <ol className="mt-4 space-y-2 text-[0.95em] text-slate-700">
@@ -276,7 +276,6 @@ export const TelaComprovante = ({
 
   return (
     <div className="space-y-3">
-      <MedicoPlantao />
       <input
         ref={entrada}
         type="file"
@@ -291,7 +290,7 @@ export const TelaComprovante = ({
       {!arquivo ? (
         <button
           onClick={() => entrada.current?.click()}
-          className="flex w-full flex-col items-center gap-2 rounded-3xl border-2 border-dashed border-emerald-500/50 bg-white px-5 py-9 text-center"
+          className="flex w-full flex-col items-center gap-2 rounded-3xl border-2 border-dashed border-emerald-500/50 bg-white px-5 py-6 text-center"
         >
           <span className="grid h-16 w-16 place-items-center rounded-full bg-emerald-50 text-emerald-700">
             <Upload className="h-7 w-7" />
@@ -326,13 +325,15 @@ export const TelaComprovante = ({
         Ao enviar, você entra na fila do médico de plantão. O comprovante fica guardado com segurança no app e abrimos o WhatsApp da secretária com a mensagem pronta: é só tocar em enviar lá.
       </p>
 
-      <div className="sticky bottom-[4.5rem] z-10 space-y-1 bg-[#0F1115] pb-1 pt-2 shadow-[0_-18px_18px_#0F1115]">
+      {/* Fica no lugar, sem acompanhar a tela: em celular pequeno cobria a área de anexar. */}
+      <div className="space-y-1 pt-1">
         <Button className="h-auto min-h-14 w-full whitespace-normal rounded-2xl py-3 text-base font-bold shadow-lg shadow-emerald-600/20" disabled={!arquivo || ocupado} onClick={() => void confirmar()}>
           {ocupado ? <Loader2 className="h-5 w-5 animate-spin" /> : <MessageCircle className="h-5 w-5" />}
           {arquivo ? "Enviar comprovante e avisar a secretária" : "Anexe o comprovante para continuar"}
         </Button>
         <Atendente nome={nome} tipo={tipo} />
       </div>
+      <MedicoPlantao />
     </div>
   );
 };
@@ -352,7 +353,7 @@ export const PlantaoEnviado = ({ consultaId, whatsapp, telefone }: { consultaId:
       <p className="mt-2 text-sm text-slate-500">Deixe o celular por perto. Se o número estiver errado, avise a secretária.</p>
     </Cartao>
     <MedicoPlantao />
-    <Button asChild className="h-14 w-full rounded-2xl bg-[#25D366] text-base font-bold text-[#0F1115] hover:bg-[#1ebe5b]">
+    <Button asChild className="h-auto min-h-14 w-full whitespace-normal rounded-2xl bg-[#25D366] text-center text-base font-bold text-[#0F1115] hover:bg-[#1ebe5b]">
       <a href={whatsapp} target="_blank" rel="noreferrer">
         <MessageCircle className="h-5 w-5" /> Abrir o WhatsApp da secretária
       </a>

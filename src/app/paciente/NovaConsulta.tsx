@@ -100,7 +100,7 @@ const NovaConsulta = () => {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         {etapa === 0 && q === 0 ? (
           <Link to={r()} className="flex items-center gap-1 text-sm font-medium text-slate-500">
             <ArrowLeft className="h-4 w-4" /> Início
@@ -113,7 +113,7 @@ const NovaConsulta = () => {
         <span className="text-xs font-semibold text-slate-400">{etapa === 0 ? `Pergunta ${q + 1} de ${respondidas.length}` : `Etapa ${etapa + 1} de 4`}</span>
       </div>
       <Passos total={4} atual={etapa} />
-      <h1 className="mb-1 text-[1.6em] font-bold leading-tight tracking-tight text-slate-900">{titulos[etapa]}</h1>
+      <h1 className="mb-1 text-[1.4em] font-bold leading-tight tracking-tight text-slate-900">{titulos[etapa]}</h1>
       {etapa === 0 && q === 0 && <p className="mb-4 text-[0.95em] text-slate-500">Consulta nova, para quem ainda não tem tratamento ou apresenta um quadro novo, como uma infecção. O médico avalia e decide o tratamento.</p>}
 
       <motion.div key={`${etapa}-${q}`} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }} className="mt-4 space-y-3">
@@ -153,11 +153,11 @@ const NovaConsulta = () => {
             {q === 3 && (
             <Cartao>
               <p className="text-lg font-semibold text-slate-900">Teve febre?</p>
-              <div className="mt-4 grid gap-3">
-                <Opcao ativo={febre === false} onClick={() => setFebre(false)} className="min-h-16 text-center text-lg">
+              <div className="mt-3 grid gap-2">
+                <Opcao ativo={febre === false} onClick={() => setFebre(false)} className="min-h-14 text-center text-lg">
                   Não
                 </Opcao>
-                <Opcao ativo={febre === true} onClick={() => setFebre(true)} className="min-h-16 text-center text-lg">
+                <Opcao ativo={febre === true} onClick={() => setFebre(true)} className="min-h-14 text-center text-lg">
                   Sim
                 </Opcao>
               </div>
@@ -176,11 +176,11 @@ const NovaConsulta = () => {
         {etapa === 1 && (
           <Cartao>
             <p className="text-lg font-semibold text-slate-900">Está com falta de ar, dor no peito, confusão, desmaio, manchas roxas na pele ou febre acima de 39 °C que não baixa?</p>
-            <div className="mt-4 grid gap-3">
-              <Opcao ativo={alarme === false} onClick={() => setAlarme(false)} className="min-h-16 text-center text-lg">
+            <div className="mt-3 grid gap-2">
+              <Opcao ativo={alarme === false} onClick={() => setAlarme(false)} className="min-h-14 text-center text-lg">
                 Não
               </Opcao>
-              <Opcao ativo={alarme === true} onClick={() => setAlarme(true)} className="min-h-16 text-center text-lg">
+              <Opcao ativo={alarme === true} onClick={() => setAlarme(true)} className="min-h-14 text-center text-lg">
                 Sim
               </Opcao>
             </div>
@@ -204,7 +204,7 @@ const NovaConsulta = () => {
       </motion.div>
 
       {etapa < 2 && (
-        <div className="mt-6">
+        <div className="mt-4">
           <Button className="h-14 w-full rounded-2xl text-base font-semibold shadow-lg shadow-emerald-600/20" disabled={!podeAvancar} onClick={avancar}>
             {etapa === 1 ? "Ir para o pagamento" : "Continuar"}
           </Button>

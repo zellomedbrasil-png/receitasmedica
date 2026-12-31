@@ -80,12 +80,12 @@ const Inicio = () => {
             <p className="mt-2 text-[0.95em] text-slate-500">
               Veja a validade na própria receita digital, que chegou no seu WhatsApp ou e-mail. Peça a renovação com antecedência.
             </p>
-            <div className="mt-4 flex gap-2">
-              <Button variant="outline" className="h-11 flex-1 rounded-xl" onClick={() => nav(r("/receitas"))}>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button variant="outline" className="h-12 flex-auto rounded-xl" onClick={() => nav(r("/receitas"))}>
                 <FileCheck2 className="h-4 w-4" /> Minhas receitas
               </Button>
               {!aberto && (
-                <Button className="h-11 flex-1 rounded-xl" onClick={() => nav(r("/renovar"))}>
+                <Button className="h-12 flex-auto rounded-xl" onClick={() => nav(r("/renovar"))}>
                   <RefreshCw className="h-4 w-4" /> Renovar
                 </Button>
               )}

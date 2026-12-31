@@ -17,11 +17,11 @@ import { lerRascunho, limparRascunho, useGuardarRascunho } from "./rascunho";
 import { PlantaoEnviado, TelaComprovante, TelaPagamento } from "./Plantao";
 
 const SimNao = ({ valor, set, sim = "Sim", nao = "Não" }: { valor: boolean | null; set: (v: boolean) => void; sim?: string; nao?: string }) => (
-  <div className="mt-4 grid gap-3">
-    <Opcao ativo={valor === false} onClick={() => set(false)} className="min-h-16 text-center text-lg">
+  <div className="mt-3 grid gap-2">
+    <Opcao ativo={valor === false} onClick={() => set(false)} className="min-h-14 text-center text-lg">
       {nao}
     </Opcao>
-    <Opcao ativo={valor === true} onClick={() => set(true)} className="min-h-16 text-center text-lg">
+    <Opcao ativo={valor === true} onClick={() => set(true)} className="min-h-14 text-center text-lg">
       {sim}
     </Opcao>
   </div>
@@ -152,7 +152,7 @@ const Renovar = () => {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         {etapa === 0 ? (
           <Link to={r()} className="flex items-center gap-1 text-sm font-medium text-slate-500">
             <ArrowLeft className="h-4 w-4" /> Início
@@ -165,7 +165,7 @@ const Renovar = () => {
         <span className="text-xs font-semibold text-slate-400">{etapa === 1 ? `Pergunta ${q + 1} de ${respondidas.length}` : `Etapa ${etapa + 1} de 4`}</span>
       </div>
       <Passos total={4} atual={etapa} />
-      <h1 className="mb-4 text-[1.6em] font-bold leading-tight tracking-tight text-slate-900">{titulos[etapa]}</h1>
+      <h1 className="mb-4 text-[1.4em] font-bold leading-tight tracking-tight text-slate-900">{titulos[etapa]}</h1>
 
       <motion.div key={`${etapa}-${q}`} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }} className="space-y-3">
         {etapa === 0 && (
@@ -241,7 +241,7 @@ const Renovar = () => {
             <Cartao>
               <p className="text-lg font-semibold text-slate-900">Algum médico mudou a dose desde a última receita?</p>
               <SimNao valor={dose} set={setDose} />
-              <Textarea className="mt-3 rounded-xl text-base" placeholder="Quer contar algo para o médico? (opcional)" value={obs} onChange={(ev) => setObs(ev.target.value)} />
+              <Textarea rows={2} className="mt-3 min-h-14 rounded-xl text-base" placeholder="Quer contar algo para o médico? (opcional)" value={obs} onChange={(ev) => setObs(ev.target.value)} />
             </Cartao>
             )}
             {q === 3 && temAntidepressivo && (
@@ -278,7 +278,7 @@ const Renovar = () => {
       </motion.div>
 
       {etapa < 2 && (
-        <div className="mt-6">
+        <div className="mt-4">
           <Button className="h-14 w-full rounded-2xl text-base font-semibold shadow-lg shadow-emerald-600/20" disabled={!podeAvancar} onClick={avancar}>
             {etapa === 1 && q === respondidas.length - 1 ? "Ir para o pagamento" : "Continuar"}
           </Button>

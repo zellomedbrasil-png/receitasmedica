@@ -54,7 +54,7 @@ export const AvisoDemo = ({ escuro = false }: { escuro?: boolean }) =>
   );
 
 export const Rodape = () => (
-  <div className="px-4 py-6 text-center text-[11px] leading-relaxed text-slate-400 print:hidden">
+  <div className="px-4 py-6 text-center text-xs leading-relaxed text-slate-400 print:hidden">
     <p className="mb-2 flex justify-center gap-3 font-medium text-slate-500">
       <a href={linkLegal("termos")} target="_blank" rel="noreferrer" className="underline">
         Termos de uso
@@ -90,7 +90,7 @@ export const Opcao = ({ ativo, onClick, children, className }: { ativo: boolean;
 );
 
 export const Passos = ({ total, atual }: { total: number; atual: number }) => (
-  <div className="mb-5 flex gap-1.5" aria-label={`Etapa ${atual + 1} de ${total}`}>
+  <div className="mb-3 flex gap-1.5" aria-label={`Etapa ${atual + 1} de ${total}`}>
     {Array.from({ length: total }).map((_, i) => (
       <div key={i} className={cn("h-1.5 flex-1 rounded-full transition-colors", i <= atual ? "bg-emerald-500" : "bg-slate-200")} />
     ))}
