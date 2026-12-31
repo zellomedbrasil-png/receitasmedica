@@ -7,6 +7,7 @@ import { lerRascunho } from "./rascunho";
 import { PLANO, reais, dataCurta, minutosParaPagar, quandoLongo, reservaValida, useEstado } from "../dados";
 import { r } from "../base";
 import { Cartao, Selo } from "../ui";
+import { BotaoComunidade } from "../comunidade/Comunidade";
 import { prazoTexto } from "../util";
 
 const saudacao = () => {
@@ -110,6 +111,8 @@ const Inicio = () => {
         <Atalho icone={CalendarClock} titulo="Consultas" sub="Horários e pagamento" para={r("/consultas")} />
         <Atalho icone={Stethoscope} titulo="Consulta nova" sub="Sem tratamento ou quadro novo" para={r("/nova-consulta")} />
       </motion.div>
+
+      <BotaoComunidade />
 
       <Link to={r("/ajuda")}>
         <Cartao className="mt-1 flex items-center gap-3 py-4">

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { reservaValida, useEstado } from "../dados";
 import { acoes } from "../acoes";
+import { cn } from "@/lib/utils";
 import { r } from "../base";
 import { Cartao, Opcao, Passos } from "../ui";
 import { lerRascunho, limparRascunho, useGuardarRascunho } from "./rascunho";
@@ -204,12 +205,15 @@ const NovaConsulta = () => {
       </motion.div>
 
       {etapa < 2 && (
-        <div className="mt-4">
+        <>
+          {/* Respondeu: o botão fica à vista, acima do menu, sem precisar rolar. */}
+          <div className={cn("mt-4 rounded-2xl", podeAvancar && "sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-10 bg-white")}>
           <Button className="h-14 w-full rounded-2xl text-base font-semibold shadow-lg shadow-emerald-600/20" disabled={!podeAvancar} onClick={avancar}>
             {etapa === 1 ? "Ir para o pagamento" : "Continuar"}
           </Button>
+          </div>
           {etapa === 1 && <p className="mt-2 px-1 text-center text-xs text-slate-400">O médico decide o tratamento durante a consulta. A consulta não garante receita.</p>}
-        </div>
+        </>
       )}
     </div>
   );

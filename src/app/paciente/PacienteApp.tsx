@@ -19,6 +19,7 @@ import Perfil from "./Perfil";
 import { Consultas, SalaEspera } from "./Consultas";
 import Receitas from "./Receitas";
 import { Ajuda, Notificacoes } from "./Extras";
+import { Comunidade, ComunidadePublica, PublicacaoAberta } from "../comunidade/Comunidade";
 import "../tema-site.css";
 
 /** Liga o manifesto do app instalável e o ícone do iPhone só dentro do app. */
@@ -131,6 +132,15 @@ const PacienteApp = () => {
   }
 
   if (!logado) {
+    // A Comunidade abre sem login, para o link compartilhado funcionar.
+    if (local.pathname.startsWith(r("/comunidade")))
+      return (
+        <Routes>
+          <Route path="comunidade" element={<ComunidadePublica />} />
+          <Route path="comunidade/:id" element={<ComunidadePublica aberta />} />
+          <Route path="*" element={<Navigate to={r()} replace />} />
+        </Routes>
+      );
     return (
       <div className="min-h-screen bg-white font-sans">
         <AvisoDemo />
@@ -173,6 +183,8 @@ const PacienteApp = () => {
                 <Route path="assinatura" element={<Assinatura />} />
                 <Route path="perfil" element={<Perfil />} />
                 <Route path="avisos" element={<Notificacoes />} />
+                <Route path="comunidade" element={<Comunidade />} />
+                <Route path="comunidade/:id" element={<PublicacaoAberta />} />
                 <Route path="ajuda" element={<Ajuda />} />
                 <Route path="*" element={<Navigate to={r()} replace />} />
               </Routes>
