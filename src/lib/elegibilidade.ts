@@ -1,8 +1,8 @@
 /**
  * Regras do quiz de elegibilidade (/quiz).
  *
- * Fonte das regras fixas: CLAUDE.md do repositório (não renovar controle
- * especial nem antibiótico; serviço só para tratamento contínuo já
+ * Fonte das regras fixas: CLAUDE.md do repositório (controle especial, de
+ * receita branca, azul ou amarela, é avaliado na consulta; serviço só para tratamento contínuo já
  * estabelecido). A lista completa de elegibilidade ainda depende de decisão do
  * Dr. Roberto: para mudar o que entra ou sai, edite as opções e `avaliar`.
  */
@@ -56,8 +56,8 @@ export const PERGUNTAS: Pergunta[] = [
 ];
 
 export type Resultado =
-  | { tipo: "provavel"; ressalva: boolean }
-  | { tipo: "nao_elegivel"; motivo: "controlado" | "antibiotico" | "inicio" }
+  | { tipo: "provavel"; ressalva: boolean; controlado?: boolean }
+  | { tipo: "nao_elegivel"; motivo: "antibiotico" | "inicio" }
   | { tipo: "urgencia" }
   | { tipo: "duvida" };
 
@@ -70,10 +70,11 @@ export type Respostas = Partial<Record<Pergunta["id"], Resposta>>;
  */
 export const avaliar = (r: Respostas): Resultado | null => {
   if (r.sintomas === "sim") return { tipo: "urgencia" };
-  if (r.tipo === "controlado") return { tipo: "nao_elegivel", motivo: "controlado" };
   if (r.tipo === "antibiotico") return { tipo: "nao_elegivel", motivo: "antibiotico" };
   if (r.uso === "primeira_vez") return { tipo: "nao_elegivel", motivo: "inicio" };
   if (!r.uso || !r.tipo || !r.sintomas) return null;
   if (r.tipo === "nao_sei") return { tipo: "duvida" };
+  if (r.tipo === "controlado") return { tipo: "provavel", ressalva: false, controlado: true };
+
   return { tipo: "provavel", ressalva: r.tipo === "outro_continuo" };
 };

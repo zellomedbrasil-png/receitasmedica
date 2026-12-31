@@ -23,6 +23,9 @@ const TelaResultado = ({ resultado, refazer }: { resultado: Resultado; refazer: 
         ...(resultado.ressalva
           ? ["Como o seu remédio não está entre os mais comuns, o médico confirma no início do atendimento se ele pode ser renovado online."]
           : []),
+        ...(resultado.controlado
+          ? ["Remédio de receita azul, amarela ou branca em duas vias só é renovado se o médico considerar seguro e indicado na consulta."]
+          : []),
         "Para agilizar, tenha em mãos a receita anterior ou a caixa do remédio.",
       ];
       cta = (
@@ -40,13 +43,7 @@ const TelaResultado = ({ resultado, refazer }: { resultado: Resultado; refazer: 
     case "nao_elegivel":
       Icone = XCircle;
       cor = "text-white/40";
-      if (resultado.motivo === "controlado") {
-        titulo = "Esse tipo de remédio não renovamos online.";
-        texto = [
-          "Medicamentos de controle especial (receita amarela, azul ou branca em duas vias) não fazem parte do nosso serviço.",
-          "Procure o médico que acompanha o seu tratamento para a renovação.",
-        ];
-      } else if (resultado.motivo === "antibiotico") {
+      if (resultado.motivo === "antibiotico") {
         titulo = "Antibiótico não é renovado online.";
         texto = [
           "Antibiótico é um tratamento por tempo limitado e depende da avaliação do quadro atual. Por isso não faz parte do serviço.",

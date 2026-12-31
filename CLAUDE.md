@@ -41,7 +41,7 @@ Rota nova: registrar em `src/App.tsx` acima da rota `*`, chamar `useSeo` (`src/l
 - Toda página pública mostra o responsável técnico: Dr. Roberto Arcanjo, CRM-CE 26.155.
 - Nunca "grátis" para serviço médico (a fralda é gratuita pelo programa; o laudo é pago).
 - Sem promessa de resultado ou prazo garantido; sem "especialista"; sem "regulamentado pelo CFM" (use "conforme a Res. CFM 2.314/2022").
-- Remédios (regra do Dr. Roberto, 22/12/2026): receita azul (B) e amarela (A), nunca. Antidepressivos, outros controlados de receita branca e antibióticos podem, sempre com avaliação médica na consulta e sem prometer a receita.
+- Remédios (regra do Dr. Roberto, 31/12/2026): receita azul (B), amarela (A) e branca de controle especial, antidepressivos e antibióticos podem, sempre com avaliação médica na consulta e sem prometer a receita.
 
 ## Como trabalhar
 - Mudança pequena e aprovada: commit e push na `main`, com o ok do dono.

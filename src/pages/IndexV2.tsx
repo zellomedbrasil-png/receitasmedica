@@ -146,11 +146,11 @@ const renovamos: { label: string; category: string; aviso?: string }[] = [
   { label: "Colesterol elevado", category: "Cardiovascular" },
   { label: "Anticoncepcional oral", category: "Saúde da Mulher" },
   { label: "Asma / DPOC em fase estável", category: "Respiratória" },
-  { label: "Insônia", category: "Neurologia", aviso: "Remédio de receita azul não é renovado." },
+  { label: "Insônia", category: "Neurologia", aviso: "Inclui remédio de receita azul, com avaliação do médico." },
+  { label: "Receita azul (B) e amarela (A)", category: "Controle especial", aviso: "Somente se o médico considerar seguro e indicado na consulta." },
 ];
 
 const naoRenovamos = [
-  "Medicamentos de receita azul (B) e amarela (A)",
   "Situações de urgência ou emergência médica",
   "Atestados, laudos e relatórios médicos",
 ];
@@ -220,11 +220,11 @@ const faqs = [
   },
   {
     q: "Quais medicamentos podem ter a receita renovada?",
-    a: "Renovamos receitas de uso contínuo para condições estáveis já diagnosticadas, como hipertensão, diabetes, hipotireoidismo, dislipidemia, depressão e ansiedade, insônia, anticoncepcionais e asma/DPOC em fase estável, entre outros. Isso inclui antidepressivos e outros controlados de receita branca, mas não os de receita azul ou amarela. Antibióticos podem ser prescritos quando a avaliação na consulta indicar. A avaliação é individual e cabe ao médico a decisão final.",
+    a: "Renovamos receitas de uso contínuo para condições estáveis já diagnosticadas, como hipertensão, diabetes, hipotireoidismo, dislipidemia, depressão e ansiedade, insônia, anticoncepcionais e asma/DPOC em fase estável, entre outros. Isso inclui antidepressivos, outros controlados de receita branca e remédios de receita azul ou amarela, se o médico considerar seguro e indicado. Antibióticos podem ser prescritos quando a avaliação na consulta indicar. A avaliação é individual e cabe ao médico a decisão final.",
   },
   {
     q: "O que são receitas de controle especial? Posso renovar?",
-    a: "Depende do tipo. São receitas de medicamentos da Portaria SVS/MS 344/98. Os de receita branca, como os antidepressivos, podem ser renovados se o médico considerar seguro e indicado na consulta. Os de receita azul (B) e amarela (A), como benzodiazepínicos, opioides e anfetaminas, não são prescritos neste atendimento.",
+    a: "Sim, com avaliação médica. São receitas de medicamentos da Portaria SVS/MS 344/98: as brancas em duas vias, as azuis (B) e as amarelas (A). Podem ser renovadas se o médico considerar seguro e indicado na consulta, sem garantia de receita. Tenha em mãos a receita anterior ou a caixa do remédio.",
   },
   {
     q: "Como funciona o reembolso?",
@@ -913,9 +913,8 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                     <strong style={{ color: "#f87171" }}>
                       Aviso legal:
                     </strong>{" "}
-                    Medicamentos de receita amarela (A) e azul (B), da Portaria
-                    SVS/MS 344/98, não são prescritos neste atendimento.
-                    Antidepressivos, outros controlados de receita branca e
+                    Medicamentos de receita amarela (A), azul (B) e branca de
+                    controle especial, da Portaria SVS/MS 344/98, e
                     antibióticos dependem da avaliação do médico na consulta,
                     sem garantia de receita.
                   </div>
@@ -1367,7 +1366,8 @@ export default function IndexV2({ video = true }: { video?: boolean }) {
                 </p>
                 <p>
                   Medicamentos de receita amarela (A) e azul (B), da Portaria
-                  SVS/MS 344/98, não são prescritos neste atendimento. Dados pessoais tratados em conformidade com a{" "}
+                  SVS/MS 344/98, dependem da avaliação do médico na consulta,
+                  sem garantia de receita. Dados pessoais tratados em conformidade com a{" "}
                   <strong style={{ color: "rgba(255,255,255,0.40)" }}>
                     LGPD (Lei 13.709/2018)
                   </strong>
