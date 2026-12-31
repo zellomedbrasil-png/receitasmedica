@@ -4,12 +4,11 @@ O receitas.site é operado por Clínica Dr. Roberto Arcanjo Ltda - ME, CNPJ 55.4
 
 ## 2. O que o serviço faz
 
-Oferecemos teleconsulta para avaliar a continuidade de tratamentos de uso contínuo já diagnosticados, inclusive com antidepressivos e outros medicamentos de receita branca de controle especial. Também atendemos consulta nova, para quem ainda não tem tratamento ou apresenta um quadro novo. Antibióticos podem ser prescritos quando a avaliação médica na consulta indicar. A receita só é emitida se o médico considerar o tratamento seguro e indicado. O pagamento remunera a avaliação médica e não garante a emissão de receita.
+Oferecemos teleconsulta para avaliar a continuidade de tratamentos de uso contínuo já diagnosticados, inclusive com antidepressivos e outros medicamentos de controle especial, de receita branca, azul (B) ou amarela (A). Também atendemos consulta nova, para quem ainda não tem tratamento ou apresenta um quadro novo. Antibióticos podem ser prescritos quando a avaliação médica na consulta indicar. A receita só é emitida se o médico considerar o tratamento seguro e indicado. O pagamento remunera a avaliação médica e não garante a emissão de receita.
 
 ## 3. O que o serviço não faz
 
 - Não atende urgência nem emergência. Em caso de dor no peito, falta de ar, desmaio, fraqueza súbita ou outro sinal grave, ligue 192 (SAMU) ou vá ao pronto-socorro.
-- Não prescreve medicamentos de receita azul (B) ou amarela (A).
 - Não substitui o acompanhamento presencial com o seu médico.
 
 ## 4. Quem pode usar
@@ -48,4 +47,4 @@ A clínica responde pelos serviços que presta, nos termos da lei. A compra do r
 
 Mudanças relevantes nestes termos são avisadas no site ou no aplicativo antes de valer. Aplica-se a lei brasileira, e o consumidor pode acionar a Justiça no foro do seu domicílio.
 
-Versão de 22 de dezembro de 2026.
+Versão de 31 de dezembro de 2026.

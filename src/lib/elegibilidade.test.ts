@@ -12,11 +12,17 @@ describe("avaliar", () => {
     expect(avaliar({ uso: "primeira_vez" })).toEqual({ tipo: "nao_elegivel", motivo: "inicio" });
   });
 
-  it("não renova controle especial nem antibiótico", () => {
-    expect(avaliar({ uso: "ja_uso", tipo: "controlado" })).toEqual({
-      tipo: "nao_elegivel",
-      motivo: "controlado",
+  it("receita azul, amarela ou branca especial segue, depois da pergunta de sintomas", () => {
+    expect(avaliar({ uso: "ja_uso", tipo: "controlado" })).toBeNull();
+    expect(avaliar({ uso: "ja_uso", tipo: "controlado", sintomas: "nao" })).toEqual({
+      tipo: "provavel",
+      ressalva: false,
+      controlado: true,
     });
+    expect(avaliar({ uso: "primeira_vez", tipo: "controlado" })).toEqual({ tipo: "nao_elegivel", motivo: "inicio" });
+  });
+
+  it("não renova antibiótico", () => {
     expect(avaliar({ uso: "ja_uso", tipo: "antibiotico" })).toEqual({
       tipo: "nao_elegivel",
       motivo: "antibiotico",
